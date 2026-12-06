@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load erp %}{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1><div class="actions"><a class="btn" href="{% url 'user_list' %}">Kembali</a></div></div>
+<div class="panel" style="max-width:760px"><form method="post" autocomplete="off" enctype="multipart/form-data">{% csrf_token %}{% include "partials/form_errors.html" %}
+<div class="form-grid">{% field form.username %}{% field form.full_name %}{% field form.email %}{% field form.branch %}{% field form.sales_code %}{% field form.signature_title %}
+<div class="full">{% field form.roles %}</div>{% field form.password %}<div>{% field form.is_active %}</div><div>{% field form.super_sales %}</div><div>{% field form.super_finance %}</div></div>
+<h2 style="margin-top:.8rem">Tanda tangan</h2>
+{% include "accounts/_signature_preview.html" with u=target %}
+<div class="form-grid">{% field form.signature %}<div>{% field form.remove_signature %}</div></div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan</button></div></form></div>
+{% endblock %}

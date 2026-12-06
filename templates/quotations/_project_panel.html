@@ -1,0 +1,23 @@
+{# Satu panel penawaran project (v1.10.109): nama, material, jasa, harga dicetak. pf = form panel. #}
+<div class="panel-block">
+<div class="panel panel-name"><div class="panel-head"><label for="{{ pf.name.id_for_label }}"><b>Nama panel</b></label>{{ pf.name }}<span class="muted js-panel-hint" style="font-size:.85rem">Kosongkan bila penawaran hanya satu kelompok.</span><span style="flex:1"></span><span style="display:none">{{ pf.DELETE }}</span><button class="btn btn-sm btn-danger js-panel-remove" type="button" title="Hapus panel ini beserta isinya">Hapus panel</button></div>
+{% for e in pf.name.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
+<div class="panel"><div class="panel-head"><h2>A. Material</h2><span class="muted" style="font-size:.85rem">Ketik SKU → deskripsi, harga P1 & stok terisi. Barang non-katalog: isi harga dasar (Rp) + FP × manual.</span></div>
+<div class="table-wrap lines-wrap"><table class="table lines-table proj-lines mat-lines"><thead><tr><th class="int c-type">Type</th><th class="c-desc">Description</th><th class="c-qty">Qty</th><th class="c-uom">UOM</th><th class="c-brand">Brand</th><th class="int c-base">Harga dasar</th><th class="int c-fp">FP</th><th class="int num c-price">@Price</th><th class="int num c-total">Total</th><th class="c-stock">Stock</th><th class="c-x"></th></tr></thead>
+<tbody>{% for f in mat_forms %}{% include "quotations/_project_line.html" with sec="material" %}{% endfor %}</tbody>
+<tfoot><tr><td colspan="8" class="num">Jumlah material</td><td class="num mat-sum">0</td><td colspan="2"></td></tr></tfoot></table></div>
+<button class="btn js-add" data-sec="material" type="button">+ Tambah material</button></div>
+
+<div class="panel"><div class="panel-head"><h2>B. Jasa / Engineering</h2><span class="muted" style="font-size:.85rem">Biaya dasar per hari / lot × faktor (mis. Up 2% = × 1,02).</span></div>
+<div class="table-wrap lines-wrap"><table class="table lines-table proj-lines svc-lines"><thead><tr><th class="c-desc">Pekerjaan</th><th class="c-qty">Qty</th><th class="c-uom">UOM</th><th class="int c-base">Biaya dasar</th><th class="int c-fp">FP</th><th class="int num c-price">@Price</th><th class="int num c-total">Total</th><th class="c-x"></th></tr></thead>
+<tbody>{% for f in svc_forms %}{% include "quotations/_project_line.html" with sec="service" %}{% endfor %}</tbody>
+<tfoot><tr><td colspan="6" class="num">Jumlah jasa</td><td class="num svc-sum">0</td><td></td></tr></tfoot></table></div>
+<button class="btn js-add" data-sec="service" type="button">+ Tambah jasa</button></div>
+
+<div class="panel"><h2>Harga <span class="js-panel-label">panel</span></h2>
+<div class="table-wrap"><table class="table proj-sum"><thead><tr><th></th><th class="num">Hitungan</th><th class="num">+ SF</th><th class="num">Dicetak</th></tr></thead><tbody>
+<tr><td>Material</td><td class="num sum-mat">0</td><td class="num sf-mat">0</td><td class="num">{{ pf.material_price }}{% for e in pf.material_price.errors %}<div class="err">{{ e }}</div>{% endfor %}</td></tr>
+<tr><td>Jasa</td><td class="num sum-svc">0</td><td class="num sf-svc">0</td><td class="num">{{ pf.service_price }}{% for e in pf.service_price.errors %}<div class="err">{{ e }}</div>{% endfor %}</td></tr>
+<tr class="grand"><td><b>Total</b></td><td class="num sum-panel">0</td><td class="num sf-panel">0</td><td class="num"><b class="print-panel">0</b></td></tr></tbody></table></div>
+</div>
+</div>

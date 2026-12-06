@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Surat jalan{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Surat Jalan</h1><div class="actions"><a class="btn" href="{% url 'warranty' %}">Cek garansi (SN)</a></div></div>
+<div class="tabs" style="display:flex;gap:.4rem;margin-bottom:.8rem;flex-wrap:wrap"><a class="btn {% if tab == 'pending' %}btn-primary{% endif %}" href="?tab=pending">Belum dikirim</a><a class="btn {% if tab == 'indent' %}btn-primary{% endif %}" href="?tab=indent">PO Indent{% if indent_count %} <span class="badge b-warn">{{ indent_count }}</span>{% endif %}</a><a class="btn {% if tab == 'all' %}btn-primary{% endif %}" href="?tab=all">Semua surat jalan</a></div>
+{% if tab == "indent" %}{% include "delivery/_po_indent.html" %}{% else %}
+<div class="panel"><form class="filters" method="get"><input type="hidden" name="tab" value="{{ tab }}"><div class="f grow"><label>Cari</label><input class="input" name="q" value="{{ q }}" placeholder="{% if tab == 'pending' %}No. pesanan, customer, PO, tipe{% else %}No. SJ, customer, pesanan, PO, tipe, serial number{% endif %}" autofocus></div><button class="btn">Cari</button></form>
+{% if tab == "pending" %}
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Pesanan</th><th>Tanggal</th><th>Customer</th><th>Gudang</th><th class="num">Terkirim</th><th></th></tr></thead><tbody>
+{% for s in page %}<tr><td data-label="Pesanan"><b>{{ s.number }}</b>{% if s.customer_po %}<br><small class="muted">PO {{ s.customer_po }}</small>{% endif %}</td><td data-label="Tanggal">{{ s.date|tgl }}</td><td data-label="Customer">{{ s.customer_name }}</td><td data-label="Gudang">{{ s.warehouse.name }}</td>
+<td data-label="Terkirim" class="num">{{ s.sent|qty }} / {{ s.ordered|qty }}</td><td><a class="btn btn-sm btn-primary" href="{% url 'delivery_create' s.pk %}">Buat surat jalan</a></td></tr>
+{% empty %}<tr><td colspan="6" class="empty">Semua pesanan terkonfirmasi sudah terkirim.</td></tr>{% endfor %}</tbody></table></div>
+{% else %}
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>No. SJ</th><th>Tanggal</th><th>Kepada</th><th>Pesanan</th><th>Gudang</th><th></th></tr></thead><tbody>
+{% for d in page %}<tr class="{% if d.is_void %}row-muted{% endif %}"><td data-label="No. SJ"><a href="{% url 'delivery_detail' d.pk %}"><b>{{ d.number }}</b></a>{% if d.is_void %} <span class="badge b-grey">Batal</span>{% endif %}</td><td data-label="Tanggal">{{ d.date|tgl }}</td><td data-label="Kepada">{{ d.ship_to_name }}</td><td data-label="Pesanan">{{ d.sale.number }}{% if d.customer_po %}<br><small class="muted">PO {{ d.customer_po }}</small>{% endif %}</td><td data-label="Gudang">{{ d.warehouse.name }}</td><td class="nowrap">{% if not d.is_void %}<a class="btn btn-sm" href="{% url 'delivery_edit' d.pk %}">Ubah</a> {% endif %}<a class="btn btn-sm" href="{% url 'delivery_xlsx' d.pk %}">Excel</a> <a class="btn btn-sm" href="{% url 'delivery_pdf' d.pk %}">PDF</a></td></tr>
+{% empty %}<tr><td colspan="6" class="empty">Belum ada surat jalan.</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% include "partials/pagination.html" %}</div>
+{% endif %}
+{% endblock %}

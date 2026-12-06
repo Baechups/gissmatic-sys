@@ -1,0 +1,17 @@
+{
+  "name": "ERP Gissmatic",
+  "short_name": "ERP Gissmatic",
+  "description": "ERP Gissmatic Automatisierung Pte Ltd",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1e3054",
+  "theme_color": "#1e3054",
+  "icons": [
+    {"src": "img/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "img/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "img/app-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

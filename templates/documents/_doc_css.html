@@ -1,0 +1,97 @@
+<style>
+@page {
+  size: 215mm 330mm;
+  margin: 40mm 14mm 26mm 14mm;
+  @top-center { content: element(kop); width: 100%; vertical-align: bottom; padding-bottom: 3mm; }
+  @bottom-center { content: element(foot); width: 100%; vertical-align: top; }
+  @bottom-right { content: counter(page) "/" counter(pages); font: 7.5pt "Liberation Sans", sans-serif; color: #888; margin-top: 14mm; }
+}
+.doc { font-family: "Liberation Serif", "Times New Roman", serif; font-size: 11.5pt; color: #000; line-height: 1.3; }
+.doc * { box-sizing: border-box; }
+.doc .kop { position: running(kop); }
+.doc .kop img, .doc .foot img { width: 100%; display: block; }
+.doc .foot { position: running(foot); }
+.doc .kop-screen { margin-bottom: 4mm; }
+.doc table { border-collapse: collapse; }
+.doc .head-grid { width: 100%; margin: 2mm 0 5mm; }
+/* Kepala penawaran: kiri NO/Hal/Telp, kanan tanggal + Kepada Yth. (font sans, tidak tebal) */
+.doc .qhead { width: 100%; margin: 0 0 6mm; font-family: Carlito, Calibri, "Liberation Sans", sans-serif; font-size: 11.5pt; line-height: 1.35; }
+.doc .qhead > tbody > tr > td, .doc .qhead > tr > td { vertical-align: top; padding: 0; }
+.doc .qhead td.r { width: 36%; }
+.doc .qhead tr:first-child td.r { padding-bottom: 7mm; }
+.doc .qhead .kv td { padding: 0; vertical-align: top; }
+.doc .qhead td.l { font-family: "Liberation Serif", "Times New Roman", serif; font-size: 11.5pt; line-height: 1.3; }
+.doc .qhead .kv td.k { width: 14mm; }
+.doc .qhead .kv td.c { width: 4mm; }
+.doc .head-grid td { vertical-align: top; padding: 0 0 1px; }
+.doc .lbl { width: 14mm; }
+.doc .colon { width: 4mm; }
+.doc .right { text-align: right; }
+.doc .b { font-weight: bold; }
+.doc .u { text-decoration: underline; }
+.doc .blue { color: #1f3fbf; }
+.doc .title { text-align: center; font-weight: bold; font-size: 15pt; letter-spacing: .08em; text-decoration: underline; margin: 2mm 0 4mm; }
+.doc .items { width: 100%; font-family: Carlito, Calibri, "Liberation Sans", sans-serif; font-size: 10.5pt; margin: 3mm 0 5mm; }
+.doc .items th { background: #33cccc; border: 1px solid #000; padding: 4px 4px; font-weight: bold; text-align: center; }
+.doc .items td { border: 1px solid #000; padding: 4px 5px; vertical-align: middle; text-align: center; }
+.doc .items td.desc { text-align: center; }
+/* Teks panjang tanpa spasi (kode/desc diketik bebas) turun baris otomatis — tabel tidak melebar keluar kertas */
+.doc .items td, .doc .items th { overflow-wrap: anywhere; word-break: break-word; }
+.doc .items td.num { overflow-wrap: normal; word-break: normal; }
+.doc .items td.num { text-align: right; white-space: nowrap; font-weight: bold; }
+.doc .items td.stock { font-weight: bold; }
+.doc .items tr { page-break-inside: avoid; }
+.doc .items tfoot { display: table-row-group; }
+.doc .items tfoot td { font-weight: bold; }
+.doc .terms { margin: 2mm 0 4mm 0; }
+.doc .terms h4 { margin: 0 0 2mm; font-size: 11.5pt; text-decoration: underline; }
+.doc .terms ul { margin: 0; padding-left: 6mm; }
+.doc .terms li { margin: 0 0 1px; }
+.doc .terms .k { display: inline-block; width: 24mm; }
+.doc .sign { margin-top: 6mm; width: 100%; page-break-inside: avoid; }
+.doc .sign td { vertical-align: top; }
+.doc .sign .box { text-align: center; width: 62mm; }
+.doc .sign .space { height: 24mm; text-align: center; position: relative; }
+.doc .sign .space img.co-stamp { position: absolute; left: 26mm; top: 1mm; height: 21mm; max-width: 22mm; opacity: .9; z-index: 0; }
+.doc .sign .space img.sig { max-height: 20mm; max-width: 56mm; display: inline-block; vertical-align: middle; position: relative; z-index: 1; }
+/* Ada stempel: stempel ditumpuk di atas bagian kanan tanda tangan (tanda tangan tetap terlihat di atasnya) */
+.doc .sign .space.has-stamp { text-align: left; padding-left: 4mm; }
+.doc .sign .space.has-stamp img.sig { max-width: 46mm; }
+.doc .totals { margin-left: auto; width: 92mm; font-family: Carlito, Calibri, "Liberation Sans", sans-serif; font-size: 10.5pt; }
+.doc .totals td { padding: 2px 5px; border: 1px solid #000; }
+.doc .totals td.v { text-align: right; white-space: nowrap; }
+.doc .totals tr.grand td { background: #33cccc; font-weight: bold; font-size: 11.5pt; }
+.doc .stamp { display: inline-block; border: 2px solid; padding: 1px 8px; font: bold 9.5pt "Liberation Sans", sans-serif; letter-spacing: .05em; }
+.doc .st-unpaid { color: #b42318; } .doc .st-partial { color: #a15c07; } .doc .st-paid { color: #127a52; } .doc .st-cancelled { color: #666; }
+.doc .watermark { position: fixed; top: 120mm; left: 0; right: 0; text-align: center; font: bold 70pt "Liberation Sans", sans-serif; color: rgba(180,35,24,.13); transform: rotate(-25deg); }
+.doc .box2 { border: 1px solid #000; padding: 2mm 3mm; }
+.doc .small { font-size: 10pt; }
+/* Penawaran project: tabel tanpa harga, total Material/Jasa, Note bernomor */
+.doc .proj-items th { background: #a8dbe6; }
+.doc .proj-items td.l { text-align: left; }
+.doc .proj-total { font-family: "Liberation Sans", Arial, sans-serif; font-size: 10.5pt; margin: 0 0 6mm; }
+.doc .proj-total td { padding: 0 6mm 1px 0; }
+.doc .panel-title { margin: 3mm 0 1mm; page-break-after: avoid; }
+.doc .proj-panel { margin-bottom: 1.5mm; }
+.doc .panel-total { margin: 0 0 3mm; page-break-inside: avoid; }
+.doc .panel-total td:first-child, .doc .grand-total td:first-child { width: 62mm; }
+.doc .grand-total { font-size: 11.5pt; margin: 2mm 0 6mm; padding-top: 1.5mm; border-top: 1px solid #000; page-break-inside: avoid; }
+.doc .proj-notes { font-family: Carlito, Calibri, "Liberation Sans", sans-serif; font-size: 11pt; margin: 0 0 4mm; page-break-inside: auto; }
+.doc .proj-notes ol { margin: 1mm 0 0; padding-left: 6mm; text-align: justify; }
+.doc .proj-notes ul.dash { list-style: none; margin: 0; padding-left: 3mm; }
+.doc .proj-notes ul.dash li::before { content: "- "; }
+.doc .proj-terms ol { margin: 1mm 0 0 8mm; padding-left: 6mm; }
+.doc .proj-terms .k { width: 26mm; }
+</style>
+<style>
+/* Tampilan layar & cetak browser: footer selalu di dasar lembar F4 */
+.sheet { display: flex; flex-direction: column; }
+.sheet > .doc { flex: 1 1 auto; display: flex; flex-direction: column; }
+.sheet > .doc > .foot { margin-top: auto !important; padding-top: 6mm; }
+@media print {
+  .sheet { min-height: 310mm !important; }
+}
+</style>
+<style media="screen and (max-width: 860px)">
+.sheet > .doc > .foot { margin-top: 8mm !important; }
+</style>

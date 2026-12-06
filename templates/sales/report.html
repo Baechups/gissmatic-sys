@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Laporan penjualan{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Laporan Penjualan</h1><span class="muted">{{ r.start|tgl }} – {{ r.end|tgl }}</span>
+<div class="actions">{% include "partials/export_buttons.html" with kind="transaksi" %}<a class="btn btn-sm" href="{% qs export='xlsx' page='' %}&kind=barang">Excel per barang</a></div></div>
+
+<div class="panel"><form class="filters" method="get" id="rf">
+<div class="f"><label>Periode</label><select class="input" name="preset" onchange="document.getElementById('custom-range').style.display=this.value==='custom'?'contents':'none'">
+<option value="today" {% if preset == "today" %}selected{% endif %}>Hari ini</option><option value="month" {% if preset == "month" %}selected{% endif %}>Bulan ini</option><option value="last_month" {% if preset == "last_month" %}selected{% endif %}>Bulan lalu</option><option value="custom" {% if preset == "custom" %}selected{% endif %}>Rentang tanggal</option></select></div>
+<span id="custom-range" style="display:{% if preset == 'custom' %}contents{% else %}none{% endif %}"><div class="f"><label>Dari</label><input class="input" type="date" name="date_from" value="{{ r.start|date:'Y-m-d' }}"></div><div class="f"><label>Sampai</label><input class="input" type="date" name="date_to" value="{{ r.end|date:'Y-m-d' }}"></div></span>
+<div class="f"><label>Cabang</label>{% if branch_locked %}<select class="input" disabled title="Data cabang lain tidak bisa dilihat"><option selected>{{ r.branch.name }}</option></select>{% else %}<select class="input" name="branch"><option value="">Semua cabang</option>{% for b in branches %}<option value="{{ b.pk }}" {% if r.branch and r.branch.pk == b.pk %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select>{% endif %}</div><div class="f"><label>Pelanggan</label><select class="input" name="customer"><option value="">Semua pelanggan</option>{% for c in customers %}<option value="{{ c.pk }}" {% if r.customer and r.customer.pk == c.pk %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+<div class="f"><label>Barang</label><select class="input" name="product"><option value="">Semua barang</option>{% for p in products %}<option value="{{ p.pk }}" {% if r.product and r.product.pk == p.pk %}selected{% endif %}>{{ p.sku }} · {{ p.name|truncatechars:40 }}</option>{% endfor %}</select></div>
+<div class="f"><label>Kelompokkan</label><select class="input" name="group"><option value="daily" {% if group == "daily" %}selected{% endif %}>Harian</option><option value="monthly" {% if group == "monthly" %}selected{% endif %}>Bulanan</option></select></div>
+<button class="btn btn-primary">Tampilkan</button></form>
+<p class="muted" style="font-size:.82rem;margin:0">Hanya transaksi berstatus <b>Dikonfirmasi</b> yang dihitung. Draft dan transaksi dibatalkan tidak termasuk. Laporan laba tidak tersedia karena harga pokok belum dicatat.</p></div>
+
+{% if r.product %}
+<div class="grid grid-3" style="margin-bottom:1rem">
+<div class="stat info"><div class="k">Qty terjual · {{ r.product.sku }}</div><div class="v">{{ r.product_qty|qty }} {{ r.product.unit }}</div></div>
+<div class="stat accent"><div class="k">Nilai penjualan barang (sebelum pajak)</div><div class="v">{{ r.product_amount|rupiah }}</div></div>
+<div class="stat"><div class="k">Jumlah transaksi</div><div class="v">{{ r.count }}</div></div></div>
+<div class="callout">Filter barang aktif: pembayaran dan piutang tidak ditampilkan karena dicatat per transaksi, bukan per barang. Hapus filter barang untuk melihatnya.</div>
+{% else %}
+<div class="grid grid-3" style="margin-bottom:.5rem">
+<div class="stat info"><div class="k">① Total penjualan</div><div class="v">{{ r.total_sales|rupiah }}</div><div class="s">{{ r.count }} transaksi dikonfirmasi, tanggal penjualan dalam periode{% if r.tax_total %} · termasuk pajak {{ r.tax_total|rupiah }}{% endif %}</div></div>
+<div class="stat accent"><div class="k">② Pembayaran diterima</div><div class="v">{{ r.payments_received|rupiah }}</div><div class="s">Uang masuk dengan tanggal bayar dalam periode (termasuk pelunasan transaksi periode sebelumnya)</div></div>
+<div class="stat warn"><div class="k">③ Piutang dari penjualan periode ini</div><div class="v">{{ r.receivable_period|rupiah }}</div><div class="s">Sisa tagihan saat ini atas transaksi ①. Total piutang seluruhnya: <b>{{ r.receivable_all|rupiah }}</b></div></div></div>
+{% endif %}
+
+<div class="grid grid-2">
+<div class="panel"><h2>Penjualan {% if group == "monthly" %}per bulan{% else %}per hari{% endif %}</h2><div class="table-wrap"><table class="table"><thead><tr><th>{% if group == "monthly" %}Bulan{% else %}Tanggal{% endif %}</th><th class="num">Transaksi</th>{% if r.product %}<th class="num">Qty</th>{% endif %}<th class="num">Nilai</th></tr></thead><tbody>
+{% for s in r.series %}<tr><td>{% if group == "monthly" %}{{ s.p|date:"n"|nama_bulan }} {{ s.p|date:"Y" }}{% else %}{{ s.p|tgl }}{% endif %}</td><td class="num">{{ s.n }}</td>{% if r.product %}<td class="num">{{ s.qty|qty }}</td>{% endif %}<td class="num">{{ s.amount|rupiah }}</td></tr>
+{% empty %}<tr><td colspan="4" class="empty">Tidak ada penjualan pada periode ini.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="panel"><div class="panel-head"><h2>10 barang terlaris (qty)</h2><div class="actions"><a class="btn btn-sm" href="{% qs export='xlsx' page='' %}&kind=terlaris">Ekspor</a></div></div><div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Barang</th><th class="num">Qty</th><th class="num">Nilai</th></tr></thead><tbody>
+{% for t in r.top_products %}<tr><td>{{ forloop.counter }}</td><td>{{ t.product__sku }}<br><small>{{ t.product__name }}</small></td><td class="num"><b>{{ t.qty|qty }}</b> {{ t.unit }}</td><td class="num">{{ t.amount|rupiah }}</td></tr>
+{% empty %}<tr><td colspan="4" class="empty">–</td></tr>{% endfor %}</tbody></table></div><p class="muted" style="font-size:.78rem">Diurutkan berdasarkan kuantitas. Barang dengan satuan berbeda tidak dijumlahkan bersama.</p></div></div>
+
+<div class="panel"><h2>{% if r.product %}Rincian baris barang{% else %}Rincian transaksi{% endif %}</h2><div class="table-wrap"><table class="table responsive">
+{% if r.product %}<thead><tr><th>Tanggal</th><th>Nomor</th><th>Pelanggan</th><th class="num">Qty</th><th class="num">Harga</th><th class="num">Diskon</th><th class="num">Total baris</th></tr></thead><tbody>
+{% for l in page %}<tr><td data-label="Tanggal">{{ l.sale.date|tgl }}</td><td data-label="Nomor"><a href="{% url 'sale_detail' l.sale_id %}">{{ l.sale.number }}</a></td><td data-label="Pelanggan">{{ l.sale.customer_name }}</td><td data-label="Qty" class="num">{{ l.qty|qty }} {{ l.unit }}</td><td data-label="Harga" class="num">{{ l.unit_price|rupiah }}</td><td data-label="Diskon" class="num">{{ l.discount_percent|floatformat:-2 }}%</td><td data-label="Total" class="num">{{ l.line_total|rupiah }}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty">–</td></tr>{% endfor %}</tbody>
+{% else %}<thead><tr><th>Tanggal</th><th>Nomor</th><th>Pelanggan</th><th class="num">Total</th><th class="num">Dibayar</th><th class="num">Sisa</th><th>Status bayar</th></tr></thead><tbody>
+{% for s in page %}<tr><td data-label="Tanggal">{{ s.date|tgl }}</td><td data-label="Nomor"><a href="{% url 'sale_detail' s.pk %}">{{ s.number }}</a></td><td data-label="Pelanggan">{{ s.customer_name }}</td><td data-label="Total" class="num">{{ s.total|rupiah }}</td><td data-label="Dibayar" class="num">{{ s.amount_paid|rupiah }}</td><td data-label="Sisa" class="num">{{ s.balance_due|rupiah }}</td><td data-label="Status">{% include "partials/pay_status.html" %}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty">–</td></tr>{% endfor %}</tbody>{% endif %}
+</table></div>{% include "partials/pagination.html" %}</div>
+{% endblock %}

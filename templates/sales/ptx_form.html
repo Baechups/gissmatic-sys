@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% load erp static %}{% block title %}{% if sale %}Ubah {{ sale.number }}{% else %}Transaksi project baru{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if sale %}Ubah transaksi project {{ sale.number }}{% else %}Transaksi project baru{% endif %}</h1>
+<div class="actions"><a class="btn" href="{% if sale %}{% url 'ptx_detail' sale.pk %}{% else %}{% url 'ptx_list' %}{% endif %}">Batal</a></div></div>
+{% if not sale %}<div class="panel"><div class="form-grid" style="grid-template-columns:2fr 1fr;align-items:end">
+<div class="field"><label>Dari penawaran project (opsional)</label><select class="input" data-search="Ketik no. QTT project / pelanggan — kosongkan bila tanpa penawaran" data-nav-param="qtt"><option value=""></option>{% for x in qtts %}<option value="{{ x.pk }}" {% if quotation and x.pk == quotation.pk %}selected{% endif %}>{{ x.number }} · {{ x.customer_name }} · {{ x.project_title|truncatechars:50 }}</option>{% endfor %}</select></div>
+<p class="muted" style="font-size:.82rem;margin:0 0 .6rem">Pilih QTT → BOQ, jasa &amp; nilai terisi dari penawaran project. Termin diatur di bawah.</p></div></div>{% endif %}
+<form method="post" novalidate id="ptx-form">{% csrf_token %}{% include "partials/form_errors.html" with form=header %}{{ header.token }}{{ header.quotation }}
+{% if quotation %}<div class="callout">Dari penawaran project <b>{{ quotation.number }}</b> — setelah disimpan, penawaran ditautkan ke transaksi ini.</div>{% endif %}
+<div class="grid grid-2">
+<div class="panel"><h2>Pelanggan &amp; project</h2>
+  <div class="form-grid">{% field header.customer %}{% field header.attn %}</div>
+  {% field header.project_title help="Mis. 1 Lot Project Upgrade PLC, HMI, and Drive Lift Blank Feeder" %}
+  <div class="form-grid">{% field header.customer_po %}{% field header.customer_po_date %}</div>
+</div>
+<div class="panel"><h2>Transaksi</h2>
+  <div class="form-grid">{% field header.number %}{% field header.date %}{% field header.warehouse help="Stok material berkurang saat dikonfirmasi; material dikirim dengan surat jalan." %}{% if header.salesperson %}{% field header.salesperson %}{% endif %}</div>
+  {% field header.notes %}
+</div>
+</div>
+
+<div id="ptx-editor" data-search-url="{% url 'product_search' %}">
+<div class="panel"><div class="panel-head"><h2>A. Material (BOQ)</h2><span class="muted" style="font-size:.85rem">Ketik SKU → deskripsi &amp; satuan terisi. Harga hitungan internal (untuk membagi nilai PO), tidak dicetak.</span></div>
+<div class="table-wrap lines-wrap"><table class="table lines-table ptx-lines"><thead><tr><th style="width:3%">No</th><th style="width:16%">Type</th><th>Description</th><th style="width:7%">Qty</th><th style="width:7%">Unit</th><th style="width:10%">Brand</th><th style="width:12%" class="num">Harga hitungan</th><th style="width:11%" class="num">Total</th><th style="width:3%"></th></tr></thead>
+<tbody id="mat-lines"></tbody><tfoot><tr><td colspan="7" class="num">Jumlah material (hitungan)</td><td class="num" id="mat-sum">0</td><td></td></tr></tfoot></table></div>
+<button class="btn js-ptx-add" data-sec="material" type="button">+ Tambah material</button></div>
+
+<div class="panel"><div class="panel-head"><h2>B. Jasa / Engineering</h2><span class="muted" style="font-size:.85rem">Pekerjaan tidak memakai surat jalan; serah terima lewat BAST.</span></div>
+<div class="table-wrap lines-wrap"><table class="table lines-table ptx-lines"><thead><tr><th style="width:3%">No</th><th>Pekerjaan</th><th style="width:7%">Qty</th><th style="width:8%">Unit</th><th style="width:12%" class="num">Harga hitungan</th><th style="width:11%" class="num">Total</th><th style="width:3%"></th></tr></thead>
+<tbody id="svc-lines"></tbody><tfoot><tr><td colspan="5" class="num">Jumlah jasa (hitungan)</td><td class="num" id="svc-sum">0</td><td></td></tr></tfoot></table></div>
+<button class="btn js-ptx-add" data-sec="service" type="button">+ Tambah jasa</button></div>
+<datalist id="ptx-units"><option value="PCS"><option value="SET"><option value="UNIT"><option value="LOT"><option value="DAY"><option value="JAM"><option value="MTR"><option value="ROLL"><option value="LS"></datalist>
+
+<div class="grid ptx-bottom">
+<div class="panel"><h2>Nilai kontrak (sesuai PO)</h2>
+<div class="table-wrap"><table class="table"><thead><tr><th></th><th class="num">Hitungan</th><th class="num">Nilai PO</th></tr></thead><tbody>
+<tr><td>Material</td><td class="num" id="calc-mat">0</td><td class="num">{{ header.material_value }}{% for e in header.material_value.errors %}<div class="err">{{ e }}</div>{% endfor %}</td></tr>
+<tr><td>Jasa</td><td class="num" id="calc-svc">0</td><td class="num">{{ header.service_value }}{% for e in header.service_value.errors %}<div class="err">{{ e }}</div>{% endfor %}</td></tr>
+<tr><td><b>DPP</b></td><td></td><td class="num"><b id="v-dpp">0</b></td></tr>
+<tr><td><label style="display:flex;gap:.4rem;align-items:center;margin:0">{{ header.tax_enabled }} PPN</label></td><td class="num">{{ header.tax_rate }}</td><td class="num" id="v-tax">0</td></tr>
+<tr><td><b>Total kontrak</b></td><td></td><td class="num"><b id="v-total">0</b></td></tr></tbody></table></div>
+<p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Nilai PO kosong = memakai hitungan. Harga per baris disesuaikan otomatis supaya totalnya sama dengan nilai PO.</p></div>
+
+<div class="panel"><div class="panel-head"><h2>Termin pembayaran</h2><select class="input" id="ptx-preset" style="margin-left:auto;width:auto"><option value="">Pilihan cepat…</option>{% for k, p in presets.items %}<option value="{{ k }}">{{ p.name }}</option>{% endfor %}</select></div>
+<div class="table-wrap"><table class="table lines-table"><thead><tr><th>Termin</th><th style="width:16%">Dari</th><th style="width:10%" class="num">%</th><th style="width:16%" class="num">DPP</th><th>Syarat tagih</th><th style="width:10%" class="num">Tempo (hari)</th><th style="width:3%"></th></tr></thead>
+<tbody id="term-lines"></tbody><tfoot><tr><td colspan="3" class="num">Total</td><td class="num" id="term-sum">0</td><td colspan="3" id="term-check"></td></tr></tfoot></table></div>
+<button class="btn" type="button" id="ptx-add-term">+ Tambah termin</button>
+<p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Tiap termin nanti dibuatkan invoice sendiri. Termin "Total" tidak bisa dicampur dengan termin Material/Jasa; persen tiap bagian harus 100%.</p></div>
+</div>
+</div>
+
+<div class="form-actions"><button class="btn" type="submit" name="action" value="draft">Simpan sebagai draft</button>
+<button class="btn btn-success" type="submit" name="action" value="confirm" data-confirm-click="Simpan &amp; konfirmasi transaksi project? Stok material ready langsung berkurang (indent saat surat jalan) dan isian tidak bisa diubah lagi.">Simpan &amp; konfirmasi</button></div>
+</form>
+{{ lines_data|json_script:"ptx-lines-data" }}{{ terms_data|json_script:"ptx-terms-data" }}{{ presets|json_script:"ptx-presets" }}{{ bases|json_script:"ptx-bases" }}
+{% endblock %}
+{% block head %}<style>.ptx-bottom { grid-template-columns: minmax(0, 1fr); } .ptx-bottom > .panel:first-child .table-wrap { max-width: 46rem; } @media (min-width: 1500px) { .ptx-bottom { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }</style>{% endblock %}
+{% block scripts %}<script src="{% static 'js/ptx.js' %}"></script>{% endblock %}

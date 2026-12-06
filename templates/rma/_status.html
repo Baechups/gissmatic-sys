@@ -1,0 +1,1 @@
+{% if c.status == "done" %}<span class="badge b-ok">{{ c.get_status_display }}</span>{% elif c.status == "principal" %}<span class="badge b-warn">Di principal</span>{% elif c.status == "returned" %}<span class="badge b-info">Kembali dari principal</span>{% else %}<span class="badge b-grey">{{ c.get_status_display }}</span>{% endif %}

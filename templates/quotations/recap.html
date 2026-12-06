@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Rekap Penawaran{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Rekap Penawaran</h1></div>
+<p class="muted" style="margin-top:-.4rem">Barang apa saja yang ditawarkan dalam satu rentang tanggal — bahan menentukan stok. Tanpa harga.</p>
+<div class="panel">
+<form class="filters" method="get"><input type="hidden" name="tab" value="{{ tab }}">{% if only %}<input type="hidden" name="type" value="{{ only }}">{% endif %}
+<div class="f"><label>Dari tanggal</label><input class="input" type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}"></div>
+<div class="f"><label>Sampai tanggal</label><input class="input" type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}"></div>
+<div class="f"><label>Status</label><select class="input" name="status"><option value="">Semua</option>{% for v,l in groups %}<option value="{{ v }}" {% if v == status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+{% include "partials/branch_filter.html" %}
+<div class="f grow"><label>Cari pelanggan / type</label><input class="input" name="q" value="{{ q }}" placeholder="mis. 6ES7 atau nama pelanggan"></div>
+<button class="btn btn-primary">Tampilkan</button><button class="btn" name="export" value="xlsx" title="Unduh Excel sesuai saringan: Per pelanggan, Per barang, dan Rincian">Unduh Excel</button></form>
+</div>
+<div class="tabs" style="display:flex;gap:.4rem;margin-bottom:.8rem;flex-wrap:wrap;align-items:center">
+<a class="btn {% if tab == 'customers' %}btn-primary{% endif %}" href="{% qs tab='customers' page=None %}">Per pelanggan</a>
+<a class="btn {% if tab == 'items' %}btn-primary{% endif %}" href="{% qs tab='items' page=None %}">Per barang</a>
+{% if only %}<span class="badge b-info">Type: {{ only }} <a href="{% qs type=None page=None %}" title="Lepas saringan type" aria-label="Lepas saringan type">✕</a></span>{% endif %}
+<span class="muted" style="margin-left:auto;font-size:.86rem">{{ n_quotes }} penawaran · {{ n_customers }} pelanggan · {{ n_items }} type barang · {{ date_from|tgl }} s/d {{ date_to|tgl }}</span></div>
+{% if tab == "customers" %}
+{% for c in page %}<div class="panel rk-cust"><div class="rk-cust-head"><h2>{{ c.name }}</h2><span class="muted">{{ c.n_quotes }} penawaran · {{ c.n_types }} type · ditawarkan {{ c.offered|qty }} · disetujui {{ c.accepted|qty }} · belum {{ c.open|qty }}{% if c.rejected %} · ditolak {{ c.rejected|qty }}{% endif %}</span></div>
+<div class="table-wrap"><table class="table responsive"><colgroup><col class="rk-c1"><col class="rk-cn"><col class="rk-cn"><col class="rk-cn"><col class="rk-cn"><col class="rk-c6"><col class="rk-c7"></colgroup><thead><tr><th>Type</th><th class="num">Ditawarkan</th><th class="num">Disetujui</th><th class="num">Belum</th><th class="num">Ditolak</th><th>No. penawaran</th><th class="num">Stok sekarang</th></tr></thead><tbody>
+{% for x in c.items %}<tr><td data-label="Type">{% if x.type %}<b>{{ x.type }}</b>{% else %}<span class="muted">(tanpa type)</span>{% endif %}</td>
+<td data-label="Ditawarkan" class="num"><span>{{ x.offered|qty }} <small class="muted">{{ x.uom }}</small></span></td>
+<td data-label="Disetujui" class="num">{% if x.accepted %}<b class="rk-ok">{{ x.accepted|qty }}</b>{% else %}0{% endif %}</td>
+<td data-label="Belum" class="num">{{ x.open|qty }}</td><td data-label="Ditolak" class="num">{{ x.rejected|qty }}</td>
+<td data-label="No. penawaran"><span class="rk-nums">{% for n in x.quotes %}<a href="{% if n.project %}{% url 'project_detail' n.pk %}{% else %}{% url 'quotation_detail' n.pk %}{% endif %}">{{ n.number }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</span></td>
+<td data-label="Stok sekarang" class="num">{% if x.stock is None %}<span class="muted" title="Barang di luar katalog — stok tidak tercatat">–</span>{% else %}<span><span {% if x.low %}class="rk-low" title="Stok kurang dari qty Belum type ini pada saringan sekarang ({{ x.need|qty }})"{% endif %}>{{ x.stock|qty }}</span>{% if x.stock_parts %}<br><small class="muted">{{ x.stock_parts }}</small>{% endif %}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+{% empty %}<div class="panel"><p class="empty">Tidak ada barang yang ditawarkan pada rentang dan saringan ini.</p></div>{% endfor %}
+<div class="panel">
+{% else %}
+<div class="panel">
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Type</th><th class="num">Ditawarkan</th><th class="num">Disetujui</th><th class="num">Belum</th><th class="num">Ditolak</th><th class="num">Penawaran</th><th class="num">Stok sekarang</th></tr></thead><tbody>
+{% for x in page %}<tr><td data-label="Type">{% if x.type %}<a href="{% qs tab='customers' type=x.type page=None %}" title="Lihat pelanggan yang ditawari type ini"><b>{{ x.type }}</b></a>{% else %}<span class="muted">(tanpa type)</span>{% endif %}</td>
+<td data-label="Ditawarkan" class="num"><span>{{ x.offered|qty }} <small class="muted"{% if x.mixed %} title="Satuan di penawaran berbeda-beda; qty dijumlah apa adanya"{% endif %}>{{ x.uom }}</small></span></td>
+<td data-label="Disetujui" class="num">{% if x.accepted %}<b class="rk-ok">{{ x.accepted|qty }}</b>{% else %}0{% endif %}</td>
+<td data-label="Belum" class="num">{{ x.open|qty }}</td><td data-label="Ditolak" class="num">{{ x.rejected|qty }}</td>
+<td data-label="Penawaran" class="num">{{ x.n_quotes }}</td>
+<td data-label="Stok sekarang" class="num">{% if x.stock is None %}<span class="muted" title="Barang di luar katalog — stok tidak tercatat">–</span>{% else %}<span><span {% if x.low %}class="rk-low" title="Stok kurang dari qty Belum ({{ x.need|qty }})"{% endif %}>{{ x.stock|qty }}</span>{% if x.stock_parts %}<br><small class="muted">{{ x.stock_parts }}</small>{% endif %}</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty">Tidak ada barang yang ditawarkan pada rentang dan saringan ini.</td></tr>{% endfor %}</tbody>
+{% if page.paginator.count %}<tfoot><tr><td><b>Total semua type</b></td><td data-label="Ditawarkan" class="num">{{ totals.offered|qty }}</td><td data-label="Disetujui" class="num">{{ totals.accepted|qty }}</td><td data-label="Belum" class="num">{{ totals.open|qty }}</td><td data-label="Ditolak" class="num">{{ totals.rejected|qty }}</td><td class="rk-pad"></td><td class="rk-pad"></td></tr></tfoot>{% endif %}</table></div>
+{% endif %}
+{% include "partials/pagination.html" %}
+<p class="muted" style="font-size:.82rem">Belum = Draft + Terkirim. Penawaran yang direvisi dihitung sekali (yang sudah disetujui, atau revisi terakhir dalam rentang ini). Jasa tidak ikut; material Penawaran Project ikut. Stok sekarang = stok gudang saat ini; merah = kurang dari jumlah qty Belum type itu pada saringan yang sedang dipakai, semua pelanggan yang tampil (yang Disetujui sudah memotong stok lewat penjualannya). Type dengan satuan berbeda-beda dijumlah apa adanya dan tidak diberi tanda merah.</p>
+</div>
+{% endblock %}

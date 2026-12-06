@@ -1,0 +1,1 @@
+{% load erp %}<div class="aging">{% for k, label in buckets %}<div class="ag ag-{{ k }}"><span>{{ label }}</span><b>{{ tot|get_item:k|rupiah }}</b></div>{% endfor %}<div class="ag ag-total"><span>Total piutang</span><b>{{ tot.total|rupiah }}</b></div></div>

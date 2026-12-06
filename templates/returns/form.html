@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Retur {{ sale.number }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Retur barang — {{ sale.number }}</h1><div class="actions"><a class="btn" href="{% url 'sale_detail' sale.pk %}">Kembali</a></div></div>
+<div class="callout">Pelanggan: <b>{{ sale.customer_name }}</b> · Sisa tagihan {{ sale.balance_due|rupiah }}{% if credit > 0 %} · Saldo kredit {{ credit|rupiah }}{% endif %}. Barang <b>bagus</b> masuk lagi ke stok gudang tujuan; barang <b>rusak</b> tidak masuk stok dan otomatis dibuatkan klaim garansi.</div>
+<form method="post" class="panel">{% csrf_token %}
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Barang</th><th class="num">Bisa diretur</th><th class="num" style="width:110px">Qty retur</th><th>Kondisi</th><th>Serial number (opsional)</th><th class="num">Nilai / pc</th></tr></thead><tbody>
+{% for it in items %}<tr class="{% if not it.max %}row-muted{% endif %}"><td data-label="Barang"><b>{{ it.line.product_sku }}</b><br><small class="muted">{{ it.line.product_name|truncatechars:70 }}</small></td><td data-label="Bisa diretur" class="num">{{ it.max|qty }} {{ it.line.unit }}</td>
+<td data-label="Qty retur">{% if it.max %}<input class="input num" type="number" step="0.01" min="0" max="{{ it.max|floatformat:2 }}" name="qty-{{ it.line.pk }}" value="{{ it.qty }}">{% else %}–{% endif %}</td>
+<td data-label="Kondisi">{% if it.max %}<select class="input" name="cond-{{ it.line.pk }}"><option value="good" {% if it.cond == "good" %}selected{% endif %}>Bagus → stok</option><option value="damaged" {% if it.cond == "damaged" %}selected{% endif %}>Rusak → klaim</option></select>{% endif %}</td>
+<td data-label="SN">{% if it.max %}<textarea class="input" rows="1" name="sn-{{ it.line.pk }}" placeholder="satu per baris">{{ it.sn }}</textarea>{% endif %}</td><td data-label="Nilai / pc" class="num">{{ it.value|rupiah }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted" style="font-size:.8rem">Nilai per pc sudah termasuk bagian PPN/ongkir sesuai total penjualan.</p>
+<div class="form-grid">
+<div class="field"><label>Tanggal</label><input class="input" type="date" name="date" value="{{ post.date|default:today|date:'Y-m-d' }}{% if post.date %}{{ post.date }}{% endif %}" max="{{ today|date:'Y-m-d' }}"></div>
+<div class="field"><label>Gudang tujuan (barang bagus)</label><select class="input" name="warehouse">{% for w in warehouses %}<option value="{{ w.pk }}" {% if w.pk == wh %}selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></div>
+<div class="field"><label>Penyelesaian</label><select class="input" name="settlement" id="settle">{% for k, v in settle_choices %}<option value="{{ k }}" {% if post.settlement == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+<div class="field" id="book-f"><label>Refund dari</label><select class="input" name="book"><option value="besar">Kas Besar</option><option value="kecil" {% if post.book == "kecil" %}selected{% endif %}>Kas Kecil</option></select></div>
+</div>
+<div class="field"><label>Alasan retur <span class="req">*</span></label><textarea class="input" name="reason" rows="2" required minlength="5" placeholder="Salah tipe, pelanggan minta tukar">{{ post.reason }}</textarea></div>
+<p class="muted" style="font-size:.8rem"><b>Potong tagihan</b>: mengurangi sisa tagihan penjualan ini. <b>Saldo kredit</b>: disimpan di pelanggan, dipakai untuk membayar tagihan lain. <b>Refund</b>: uang dikembalikan, tercatat sebagai kas keluar.</p>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Buat nota kredit</button></div></form>
+<script>(function(){var s=document.getElementById("settle"),b=document.getElementById("book-f");function f(){b.style.display=s.value==="refund"?"":"none"}s.addEventListener("change",f);f()})()</script>
+{% endblock %}

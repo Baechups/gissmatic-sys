@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load erp %}{% block title %}{% if obj %}Ubah barang{% else %}Tambah barang{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if obj %}Ubah barang {{ obj.sku }}{% else %}Tambah barang{% endif %}</h1><div class="actions"><a class="btn" href="{% if obj %}{% url 'product_detail' obj.pk %}{% else %}{% url 'product_list' %}{% endif %}">Kembali</a></div></div>
+<div class="panel" style="max-width:820px"><form method="post">{% csrf_token %}{% include "partials/form_errors.html" %}
+<div class="form-grid">{% field form.sku %}{% field form.name %}{% field form.category %}{% field form.unit help="Contoh: pcs, unit, meter, set, roll." %}
+{% field form.min_stock help="Peringatan muncul bila stok suatu gudang mencapai atau di bawah angka ini. 0 = tanpa peringatan." %}
+{% if "track_stock" in form.fields %}<div class="full">{% field form.track_stock %}</div>{% endif %}
+<div class="full">{% field form.description %}</div>
+<div class="full">{% field form.stock_note help="Kondisi barang untuk tim penjualan, mis. &quot;1 pcs segel buka (SBY)&quot;, &quot;2 pcs bekas demo (JKT)&quot;. Tampil saat barang dipilih di Penjualan &amp; Penawaran." %}</div><div>{% field form.is_active %}</div></div>
+{% if form.nonstock_dup %}{% with d=form.nonstock_dup %}<div class="callout warn"><b>{{ d.sku }} sudah ada di katalog sebagai barang non-stok</b> (dibuat otomatis dari penjualan/penawaran {{ d.created_at|date:"j M Y" }}), karena itu tidak muncul di daftar Barang &amp; Stok.
+<label class="check-row" style="margin-top:.45rem;font-weight:600"><input type="checkbox" class="checkbox" name="takeover" value="1" checked> Jadikan barang stok dengan data di atas (nama, kategori, satuan diperbarui)</label></div>{% endwith %}{% endif %}
+{% if not obj %}<div class="callout">Stok tidak diisi di sini. Setelah disimpan, catat stok awal per gudang melalui tombol "Stok awal" supaya tercatat di riwayat.</div>{% endif %}
+<div class="form-actions"><button class="btn btn-primary" type="submit">{% if form.nonstock_dup %}Jadikan barang stok &amp; simpan{% else %}Simpan{% endif %}</button></div></form></div>
+{% endblock %}

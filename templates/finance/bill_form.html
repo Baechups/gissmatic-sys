@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Tagihan baru{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Catat tagihan</h1><div class="actions"><a class="btn" href="{% url 'bill_list' %}">Batal</a></div></div>
+<div class="panel"><form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include "partials/form_errors.html" %}
+<div class="form-grid">{% field form.kind %}{% field form.branch %}{% field form.vendor %}{% field form.number help="No. invoice supplier, atau periode untuk tagihan rutin (mis. Okt 2026)." %}</div>
+<div class="form-grid">{% field form.date %}{% field form.due_date %}{% field form.amount %}<div class="js-kind-supplier">{% field form.po help="Opsional — hubungkan ke PO supplier." %}</div><div class="js-kind-rutin">{% field form.category %}</div></div>
+<div class="form-grid">{% field form.notes %}{% field form.file %}</div>
+<datalist id="vendor-list">{% for s in suppliers %}<option value="{{ s }}">{% endfor %}</datalist>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan tagihan</button></div></form></div>
+<script>
+(function () {
+  var k = document.getElementById("id_kind");
+  function sync() {
+    var sup = k.value === "supplier";
+    document.querySelector(".js-kind-supplier").hidden = !sup;
+    document.querySelector(".js-kind-rutin").hidden = sup;
+  }
+  k.addEventListener("change", sync); sync();
+})();
+</script>
+{% endblock %}

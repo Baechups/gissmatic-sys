@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load erp static %}{% block title %}Catat barang masuk{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Catat barang masuk</h1>{% if po %}<span class="muted">untuk order {{ po.label }}</span>{% endif %}<div class="actions"><a class="btn" href="{% if po %}{% url 'po_detail' po.pk %}{% else %}{% url 'receipt_list' %}{% endif %}">Batal</a></div></div>
+<form method="post" novalidate data-receipt-book>{% csrf_token %}{% include "partials/form_errors.html" with form=header %}{{ header.token }}
+{% if lines.non_form_errors %}<div class="form-errors"><ul>{% for e in lines.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="panel"><div class="form-grid">{% field header.date %}{% field header.supplier_doc %}{% field header.supplier %}{% field header.warehouse %}{% field header.booking_until %}</div>{% field header.notes %}</div>
+<div class="panel" data-formset="lines"><h2>Barang</h2>{{ lines.management_form }}
+<div class="table-wrap lines-wrap"><table class="table lines-table"><thead><tr><th>Tipe</th><th class="num">Qty</th><th>Booking (customer · qty)</th><th>Catatan</th><th></th></tr></thead><tbody>
+{% for f in lines %}<tr class="line"><td class="product-cell" data-label="Tipe">{{ f.po_line }}{{ f.type_code }}{% for e in f.non_field_errors %}<div class="err">{{ e }}</div>{% endfor %}{% for e in f.type_code.errors %}<div class="err">{{ e }}</div>{% endfor %}</td><td data-label="Qty">{{ f.qty }}</td><td class="bk-cell" data-label="Booking">{{ f.booking }}{{ f.book }}<div class="bk-list"></div><button type="button" class="bk-add">+ Booking customer</button><div class="bk-sum"></div>{% if f.booking.value %}<div class="bk-po muted">Order: {{ f.booking.value }}</div>{% endif %}</td><td data-label="Catatan">{{ f.notes }}</td><td><span hidden>{{ f.DELETE }}</span><button class="btn btn-sm btn-danger js-remove" type="button">✕</button></td></tr>{% endfor %}
+</tbody></table></div><button class="btn" type="button" data-add-row>+ Tambah barang</button>
+<template data-row><tr class="line"><td class="product-cell" data-label="Tipe">{{ lines.empty_form.po_line }}{{ lines.empty_form.type_code }}</td><td data-label="Qty">{{ lines.empty_form.qty }}</td><td class="bk-cell" data-label="Booking">{{ lines.empty_form.booking }}{{ lines.empty_form.book }}<div class="bk-list"></div><button type="button" class="bk-add">+ Booking customer</button><div class="bk-sum"></div></td><td data-label="Catatan">{{ lines.empty_form.notes }}</td><td><button class="btn btn-sm btn-danger js-remove" type="button">✕</button></td></tr></template>
+<div class="callout">Stok gudang penerima bertambah saat disimpan. Kedatangan otomatis dicocokkan ke order yang masih menunggu untuk tipe yang sama. Tipe yang belum ada di katalog dibuat otomatis. Klik <b>+ Booking customer</b> untuk mencadangkan sebagian/semua qty masuk ke customer (boleh beberapa customer per barang) s/d tanggal booking di atas; sisanya jadi stok bebas.</div></div>
+<datalist id="supplier-list">{% for s in suppliers %}<option value="{{ s }}">{% endfor %}</datalist>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan barang masuk</button></div></form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/receiptbook.js' %}"></script>{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Barang keluar{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Barang Keluar</h1><div class="actions">{% include "partials/export_buttons.html" %}{% if caps.stock_manage %}<a class="btn btn-primary" href="{% url 'issue_create' %}">+ Catat barang keluar</a>{% endif %}</div></div>
+<div class="panel">
+<form class="filters" method="get"><div class="f grow"><label>Cari</label><input class="input" name="q" value="{{ q }}" placeholder="SKU, nama barang, no. SJ / referensi"></div>
+<div class="f"><label>Gudang</label><select class="input" name="warehouse"><option value="">Semua</option>{% for w in warehouses %}<option value="{{ w.pk }}" {% if w.pk|stringformat:"s" == warehouse %}selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></div>
+<div class="f"><label>Jenis</label><select class="input" name="jenis"><option value="">Semua</option>{% for v,l in kinds %}<option value="{{ v }}" {% if v == jenis %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="f"><label>Dari</label><input class="input" type="date" name="date_from" value="{{ date_from }}"></div><div class="f"><label>Sampai</label><input class="input" type="date" name="date_to" value="{{ date_to }}"></div>
+<button class="btn">Terapkan</button></form>
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Waktu</th><th>Jenis</th><th>Referensi</th><th>Barang</th><th>Gudang</th><th class="num">Qty keluar</th><th>Tujuan / alasan</th><th>Oleh</th></tr></thead><tbody>
+{% for m in page %}<tr{% if m.is_back %} class="muted"{% endif %}><td data-label="Waktu" class="nowrap">{{ m.created_at|tgl }}</td>
+<td data-label="Jenis"><span class="badge {% if m.is_back %}b-grey{% else %}{{ m.badge }}{% endif %}">{% if m.movement_type == "out" %}Keluar manual{% else %}{{ m.get_movement_type_display }}{% endif %}</span></td>
+<td data-label="Referensi">{% if m.issue_pk %}<a href="{% url 'issue_detail' m.issue_pk %}">{{ m.reference }}</a>{% else %}{{ m.reference|default:"–" }}{% endif %}</td>
+<td data-label="Barang"><a href="{% url 'product_detail' m.product_id %}">{{ m.product.sku }}</a><br><small>{{ m.product.name|truncatechars:70 }}</small></td><td data-label="Gudang">{{ m.warehouse.name }}</td>
+<td data-label="Qty keluar" class="num nowrap">{{ m.out_qty|qty }} {{ m.product.unit }}</td><td data-label="Tujuan / alasan"><small>{{ m.reason|default:"–" }}</small></td><td data-label="Oleh">{{ m.created_by|default:"–" }}</td></tr>
+{% empty %}<tr><td colspan="8" class="empty">Tidak ada barang keluar.</td></tr>{% endfor %}</tbody>
+{% if count %}<tfoot><tr><td colspan="5"><b>Total keluar (bersih)</b> — {{ count }} baris</td><td class="num"><b>{{ total|qty }}</b></td><td colspan="2"></td></tr></tfoot>{% endif %}</table></div>
+{% include "partials/pagination.html" %}
+<p class="muted" style="font-size:.8rem;margin:.6rem 0 0">Isi: surat jalan, penjualan ready (stok dipotong saat konfirmasi), transfer keluar, dan barang keluar manual. Pembatalan tampil abu-abu sebagai pengurang (qty minus) supaya total bersih benar. Penyesuaian opname tidak ikut.</p></div>
+{% endblock %}

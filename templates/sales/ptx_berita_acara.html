@@ -1,0 +1,25 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Berita Acara {{ ba_number }}</title>{% include "documents/_doc_css.html" %}
+<style>/* format BAST v1.10.51 — sesuai contoh Word BAST project (judul berspasi, 2 paragraf, tanda tangan tanpa tabel) */
+.ba { font-size: 12pt; line-height: 1.75; }
+.ba .ba-title { text-align: center; font-weight: bold; margin: 10mm 0 0; letter-spacing: .45em; text-decoration: underline; }
+.ba .ba-no { text-align: center; font-weight: bold; margin: 0 0 16mm; }
+.ba p { text-align: justify; text-indent: 12mm; margin: 0 0 5mm; }
+.ba .ba-city { margin: 30mm 0 0 2mm; }
+.ba .ba-sign { width: 100%; margin-top: 16mm; text-align: center; line-height: 1.4; }
+.ba .ba-sign td { width: 50%; vertical-align: top; padding: 0; }
+.ba .ba-space { height: 22mm; }
+.ba .u { text-decoration: underline; }
+</style></head>
+<body>{% load erp %}<div class="doc ba">
+<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="Kop surat">{% endif %}</div>
+<div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>
+<div class="ba-title">BERITA ACARA</div>
+<div class="ba-no">No. : {{ ba_number }}</div>
+<p>Telah diselesaikan Pekerjaan <b>"{{ sale.project_title }}"</b> sesuai dengan <b>PO {{ sale.customer_name|upper }}</b>{% if sale.customer_po %} dengan <b>No PO : {{ sale.customer_po }}.</b>{% else %}.{% endif %}</p>
+<p>Kami, {{ co.name }} telah menyelesaikan pekerjaan tersebut diatas dengan baik. Demikian Berita Acara ini dibuat untuk melengkapi keperluan administrasi.</p>
+<div class="ba-city">{{ ba_city }}, ....................................</div>
+<table class="ba-sign"><tr>
+<td>Diserahkan Oleh :<br><b>{{ co.name }}</b><div class="ba-space"></div><span class="u">({{ signer_name|default:"&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;" }})</span>{% if signer_title %}<br>{{ signer_title }}{% endif %}</td>
+<td>Disetujui oleh :<br><b>{{ sale.customer_name|upper }}</b><div class="ba-space"></div><span class="u">(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</span></td>
+</tr></table>
+</div></body></html>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load erp %}{% block title %}{{ c.number }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Klaim {{ c.number }}</h1>{% include "rma/_status.html" %}<div class="actions"><a class="btn" href="?pdf=1">Tanda terima PDF</a><a class="btn" href="{% url 'claim_list' %}">Kembali</a></div></div>
+<div class="steps">{% for s in flow %}<span class="step{% if s == c.status %} on{% endif %}">{% for k, v in statuses %}{% if k == s %}{{ v }}{% endif %}{% endfor %}</span>{% endfor %}</div>
+<div class="grid grid-2"><div class="panel"><dl class="dl"><dt>Pelanggan</dt><dd><a href="{% url 'customer_detail' c.customer_id %}">{{ c.customer.name }}</a></dd><dt>Barang</dt><dd><b>{{ c.product.sku }}</b> · {{ c.product.name|truncatechars:60 }}</dd><dt>Serial number</dt><dd>{{ c.serial|default:"–" }}{% if c.new_serial %} → <b>{{ c.new_serial }}</b> (pengganti){% endif %}</dd><dt>Qty</dt><dd>{{ c.qty|qty }}</dd>
+<dt>Penjualan asal</dt><dd>{% if c.sale %}<a href="{% url 'sale_detail' c.sale_id %}">{{ c.sale.number }}</a>{% else %}–{% endif %}{% if c.sale_return %} · <a href="{% url 'return_detail' c.sale_return_id %}">{{ c.sale_return.number }}</a>{% endif %}</dd>
+<dt>Dikirim (SJ)</dt><dd>{{ c.delivered_on|tgl|default:"–" }}</dd><dt>Garansi</dt><dd>{% if not c.warranty_until %}–{% elif c.in_warranty %}<span class="badge b-ok">Berlaku s/d {{ c.warranty_until|tgl }}</span>{% else %}<span class="badge b-err">Habis {{ c.warranty_until|tgl }}</span>{% endif %}</dd><dt>Keluhan</dt><dd>{{ c.complaint|linebreaksbr }}</dd></dl></div>
+<form method="post" class="panel">{% csrf_token %}<h2>Proses klaim</h2>
+<div class="form-grid"><div class="field"><label>Status</label><select class="input" name="status">{% for k, v in statuses %}<option value="{{ k }}" {% if c.status == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+<div class="field"><label>Principal / supplier</label><input class="input" name="principal" value="{{ c.principal }}"></div>
+<div class="field"><label>No. RMA principal</label><input class="input" name="principal_ref" value="{{ c.principal_ref }}"></div>
+<div class="field"><label>Dikirim ke principal</label><input class="input" type="date" name="sent_on" value="{{ c.sent_on|date:'Y-m-d' }}"></div>
+<div class="field"><label>Hasil</label><select class="input" name="result"><option value="">—</option>{% for k, v in results %}<option value="{{ k }}" {% if c.result == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+<div class="field"><label>SN pengganti</label><input class="input" name="new_serial" value="{{ c.new_serial }}"></div>
+<div class="field"><label>Diserahkan ke pelanggan</label><input class="input" type="date" name="closed_on" value="{{ c.closed_on|date:'Y-m-d' }}"></div></div>
+<div class="field"><label>Catatan klaim</label><textarea class="input" name="notes" rows="2">{{ c.notes }}</textarea></div>
+<div class="field"><label>Keterangan riwayat (opsional)</label><input class="input" name="note" placeholder="mis. dikirim via JNE resi 123"></div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan</button></div></form></div>
+<div class="panel"><h2>Riwayat</h2><div class="table-wrap"><table class="table"><thead><tr><th>Waktu</th><th>Status</th><th>Keterangan</th><th>Oleh</th></tr></thead><tbody>
+{% for l in logs %}<tr><td>{{ l.created_at|tgl }} {{ l.created_at|jam }}</td><td>{{ l.get_status_display }}</td><td>{{ l.note|default:"–" }}</td><td>{{ l.created_by }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

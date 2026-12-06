@@ -1,0 +1,10 @@
+<div data-badge="{{ badge }}" hidden></div>
+<div class="ntf-head"><h3>Notifikasi</h3>{% if unread %}<form method="post" action="{% url 'notif_read_all' %}" class="js-readall">{% csrf_token %}<button type="submit">Tandai semua dibaca</button></form>{% endif %}</div>
+<div class="ntf-tabs" role="tablist"><button type="button" role="tab" data-tab="transfer" class="on">Notifikasi{% if unread %} <b>{{ unread }}</b>{% endif %}</button><button type="button" role="tab" data-tab="umum">Umum{% if general %} <b>{{ general|length }}</b>{% endif %}</button></div>
+<div class="ntf-list" data-pane="transfer">{% for n in items %}<div class="ntf-item{% if not n.read_at %} unread{% endif %}"><span class="ntf-av" style="background:{{ n.color }}">{{ n.initial }}</span>
+<div class="ntf-body"><a class="ntf-t" href="{% url 'notif_open' n.pk %}">{{ n.title }}</a><div class="ntf-m">{{ n.when }}{% if n.meta %} • {{ n.meta }}{% endif %}</div>
+{% if n.note %}<div class="ntf-chip"><svg class="ic"><use href="#i-file"/></svg><span>{{ n.note|truncatechars:70 }}</span></div>{% endif %}
+</div>
+{% if not n.read_at %}<span class="ntf-dot" title="Belum dibaca"></span>{% else %}<span></span>{% endif %}</div>{% empty %}<p class="ntf-empty">Belum ada notifikasi.</p>{% endfor %}</div>
+<div class="ntf-list" data-pane="umum" hidden>{% for g in general %}<a class="ntf-item ntf-gen" href="{{ g.url }}"><span class="ntf-av" style="background:{{ g.color }}"><svg class="ic"><use href="#{{ g.icon }}"/></svg></span><div class="ntf-body"><div class="ntf-t">{{ g.title }}</div><div class="ntf-m">{{ g.meta }}</div></div><span></span></a>{% empty %}<p class="ntf-empty">Tidak ada pengingat hari ini.</p>{% endfor %}</div>
+<a class="ntf-foot" href="{% url 'reminders' %}">Lihat semua di halaman Pengingat</a>

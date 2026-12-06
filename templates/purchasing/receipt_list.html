@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Barang masuk{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Barang Masuk</h1><div class="actions">{% include "partials/export_buttons.html" %}{% if can_manage %}<a class="btn" href="{% url 'receipt_upload' %}">Upload Excel</a><a class="btn btn-primary" href="{% url 'receipt_create' %}">+ Catat barang masuk</a>{% endif %}</div></div>
+<div class="panel">
+<form class="filters" method="get"><div class="f grow"><label>Cari</label><input class="input" name="q" value="{{ q }}" placeholder="Tipe, surat jalan, booking, catatan" autofocus></div>
+<div class="f"><label>Supplier</label><select class="input" name="supplier"><option value="">Semua</option>{% for s in suppliers %}<option {% if s == supplier %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+<div class="f"><label>Dari</label><input class="input" type="date" name="date_from" value="{{ date_from }}"></div><div class="f"><label>Sampai</label><input class="input" type="date" name="date_to" value="{{ date_to }}"></div>
+<div class="f"><label>Jenis</label><select class="input" name="kind"><option value="">Semua</option><option value="stock" {% if kind == "stock" %}selected{% endif %}>Menambah stok</option><option value="history" {% if kind == "history" %}selected{% endif %}>Riwayat</option></select></div>
+<button class="btn">Terapkan</button></form>
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Tanggal</th><th>Surat jalan</th><th>Tipe</th><th>Gudang</th><th class="num">Qty</th><th>Booking / catatan</th><th>Order</th></tr></thead><tbody>
+{% for l in page %}<tr class="{% if l.receipt.is_void %}row-muted{% endif %}"><td data-label="Tanggal"><a href="{% url 'receipt_detail' l.receipt_id %}">{{ l.receipt.date|tgl }}</a>{% if l.receipt.is_void %} <span class="badge b-grey">Batal</span>{% endif %}</td>
+<td data-label="Surat jalan">{{ l.receipt.supplier_doc|default:"–" }}<br><small class="muted">{{ l.receipt.supplier }} · {{ l.receipt.number }}</small></td><td data-label="Tipe"><b>{{ l.type_code }}</b></td><td data-label="Gudang">{{ l.warehouse.name }}</td>
+<td data-label="Qty" class="num">{{ l.qty|qty }}{% if not l.affects_stock %}<br><small class="muted" title="Dicatat sebagai riwayat; stok sudah termasuk stok awal">riwayat</small>{% endif %}</td>
+<td data-label="Booking"><small>{{ l.booking }}{% if l.notes %}<br><span class="muted">{{ l.notes }}</span>{% endif %}</small></td><td data-label="Order">{% if l.po_line %}<a href="{% url 'po_detail' l.po_line.po_id %}"><small>{{ l.po_line.po.label|truncatechars:34 }}</small></a>{% else %}–{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty">Belum ada barang masuk.</td></tr>{% endfor %}</tbody></table></div>
+{% include "partials/pagination.html" %}</div>
+{% endblock %}

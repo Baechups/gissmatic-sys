@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load erp %}{% block title %}{{ po.number }}{% endblock %}
+{% block content %}
+{% include "finance/_po_css.html" %}
+<div class="page-head"><h1>{{ po.number }}</h1>{% include "finance/_po_status.html" with p=po %}
+<div class="actions"><a class="btn" href="{% url 'finance_purchase' %}">Kembali</a>
+{% if can_manage and not po.is_cancelled %}<a class="btn" href="{% url 'supplier_po_edit' po.pk %}">Ubah</a>{% endif %}
+{% if po.is_approved %}<a class="btn btn-primary" href="{% url 'supplier_po_pdf' po.pk %}">Unduh PDF</a>
+{% elif can_approve and not po.is_cancelled %}<form method="post" action="{% url 'supplier_po_approve' po.pk %}" class="inline">{% csrf_token %}<button class="btn btn-success" type="submit">✓ Setujui PO</button></form>
+<button type="button" class="btn btn-danger js-reject">Tolak…</button>
+{% else %}<button type="button" class="btn btn-primary" disabled style="opacity:.45;cursor:not-allowed" title="Menunggu approval Finance">Unduh PDF</button>{% endif %}
+{% if not po.is_cancelled %}{% if can_pay and po.is_approved %}<a class="btn btn-success" href="{% url 'bill_create' %}?po={{ po.pk }}">Jadikan tagihan</a>{% endif %}
+{% if can_manage %}<form method="post" action="{% url 'supplier_po_cancel' po.pk %}" class="inline" data-confirm="Batalkan PO {{ po.number }}?">{% csrf_token %}<button class="btn btn-danger" type="submit">Batalkan PO</button></form>{% endif %}{% endif %}</div></div>
+
+{% if not po.is_cancelled %}{% if po.approval_status == "waiting" %}
+{% if can_approve %}<div class="callout">PO dari <b>{{ po.created_by.display_name|default:"–" }}</b> menunggu persetujuan Anda. Cek supplier, harga &amp; alamat kirim di bawah, lalu klik <b>Setujui PO</b> — setelah itu pembuatnya bisa mengunduh PDF (dengan tanda tangan, stempel &amp; nama Anda). Tolak = wajib isi alasan, pembuatnya mendapat notifikasi untuk memperbaiki.</div>
+{% else %}<div class="callout warn">PO ini <b>menunggu approval Finance (Ce Dewi)</b> untuk dicek. PDF bisa diunduh setelah disetujui. Dibuat oleh {{ po.created_by.display_name|default:"–" }} · {{ po.created_at|date:"d-m-Y H:i" }}.</div>{% endif %}
+{% elif po.approval_status == "rejected" %}<div class="callout warn"><b>Ditolak {{ po.approved_by.display_name|default:"" }}</b> ({{ po.approved_at|date:"d-m-Y H:i" }}): {{ po.reject_reason }}. Perbaiki lewat <b>Ubah</b> lalu simpan — PO otomatis diajukan lagi.</div>
+{% else %}<p class="muted" style="margin:0 0 .6rem">Disetujui {{ po.approved_by.display_name|default:"–" }} · {{ po.approved_at|date:"d-m-Y H:i" }}{% if po.created_by %} · dibuat oleh {{ po.created_by.display_name }}{% endif %}</p>{% endif %}{% endif %}
+{% if can_approve and not po.is_approved and not po.is_cancelled %}<form method="post" action="{% url 'supplier_po_reject' po.pk %}" class="panel" id="reject-form" hidden>{% csrf_token %}<h2>Tolak PO</h2><div class="field"><label>Alasan (dikirim ke pembuat PO) <span class="req">*</span></label><input class="input" name="reason" maxlength="255" required placeholder="Mis. harga belum sesuai penawaran supplier"></div><div class="form-actions"><button class="btn btn-danger" type="submit">Tolak PO</button></div></form>
+<script>document.querySelector(".js-reject").addEventListener("click", function () { var f = document.getElementById("reject-form"); f.hidden = !f.hidden; if (!f.hidden) f.querySelector("input[name=reason]").focus(); });</script>{% endif %}
+
+
+{% if po.notes %}<div class="panel po-note"><h2>Catatan internal <span class="badge b-warn">tidak dicetak di PO</span></h2><p>{{ po.notes|linebreaksbr }}</p><p class="muted">Hanya terlihat oleh Sales, Gudang, dan Finance di ERP — tidak ikut ke PDF yang dikirim ke supplier.</p></div>{% endif %}
+
+{% if is_finance %}<div class="panel"><h2>Tagihan dari PO ini</h2>
+{% if bills %}<table class="table"><thead><tr><th>Tagihan</th><th>Jatuh tempo</th><th class="num">Nominal</th><th class="num">Sisa</th><th>Status</th></tr></thead><tbody>
+{% for b in bills %}<tr class="{% if b.is_void %}row-muted{% endif %}"><td><a href="{% url 'bill_detail' b.pk %}">{{ b.number|default:"(tanpa nomor)" }}</a></td><td>{{ b.due_date|tgl }}</td><td class="num">{{ b.amount|rupiah }}</td><td class="num">{{ b.balance|rupiah }}</td><td>{% include "finance/_bill_status.html" %}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted">Belum ada tagihan.{% if po.is_approved and can_pay %} Saat invoice dari supplier datang, klik <b>Jadikan tagihan</b>.{% endif %}</p>{% endif %}</div>{% endif %}
+
+<div class="panel" style="overflow-x:auto">{% include "finance/_po_body.html" %}</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Order list{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Order List</h1><span class="muted">order dari pimpinan ke principal</span><div class="actions">{% include "partials/export_buttons.html" %}{% if can_manage %}<a class="btn" href="{% url 'receipt_upload' %}">Upload Excel</a><a class="btn btn-primary" href="{% url 'po_create' %}">+ Order baru</a>{% endif %}</div></div>
+<div class="panel">
+<form class="filters" method="get"><div class="f grow"><label>Cari</label><input class="input" name="q" value="{{ q }}" placeholder="Tipe, judul/no. order, booking customer" autofocus></div>
+<div class="f"><label>Supplier</label><select class="input" name="supplier"><option value="">Semua</option>{% for s in suppliers %}<option {% if s == supplier %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+<div class="f"><label>Status</label><select class="input" name="status">{% for v, t in "open:Belum lengkap,waiting:Menunggu,partial:Datang sebagian,complete:Lengkap,cancelled:Batal,all:Semua"|split_pairs %}<option value="{{ v }}" {% if v == status %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+<button class="btn">Terapkan</button></form>
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Order</th><th>Tipe</th><th class="num">Order</th><th class="num">Datang</th><th class="num">Sisa</th><th>Booking</th><th>Status</th></tr></thead><tbody>
+{% for l in page %}<tr><td data-label="Order"><a href="{% url 'po_detail' l.po_id %}">{{ l.po.label|truncatechars:42 }}</a><br><small class="muted">{{ l.po.supplier }} · {{ l.po.order_date|tgl|default:l.po.number }}</small></td>
+<td data-label="Tipe"><b>{{ l.type_code }}</b>{% if l.notes %}<br><small class="muted">{{ l.notes }}</small>{% endif %}</td><td data-label="Order" class="num">{{ l.qty_ordered|qty }}</td><td data-label="Datang" class="num">{{ l.qty_received|qty }}</td><td data-label="Sisa" class="num"><b>{{ l.outstanding|qty }}</b></td>
+<td data-label="Booking"><small>{{ l.booking }}</small></td><td data-label="Status">{% include "purchasing/_status.html" %}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty">Tidak ada baris order{% if q %} untuk "{{ q }}"{% endif %}.</td></tr>{% endfor %}</tbody></table></div>
+{% include "partials/pagination.html" %}</div>
+{% endblock %}

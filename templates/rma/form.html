@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Klaim baru{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Klaim garansi baru</h1><div class="actions"><a class="btn" href="{% url 'claim_list' %}">Kembali</a></div></div>
+{% if sn_info %}<div class="callout">SN <b>{{ sn_info.serial }}</b> — {{ sn_info.product.sku }} dikirim ke <b>{{ sn_info.customer.name }}</b> pada {{ sn_info.delivered_on|tgl }} ({{ sn_info.sale.number }}). Garansi sampai <b>{{ until|tgl }}</b>.</div>{% elif init.sn %}<div class="callout err">SN "{{ init.sn }}" tidak ditemukan di surat jalan. Klaim tetap bisa dibuat; isi pelanggan & barang manual.</div>{% endif %}
+<form method="post" class="panel">{% csrf_token %}
+<div class="form-grid">
+<div class="field"><label>Serial number</label><input class="input" name="sn" value="{{ init.sn }}"></div>
+<div class="field"><label>SKU barang <span class="req">*</span></label><input class="input" name="product" value="{{ init.product }}" required></div>
+<div class="field"><label>Qty</label><input class="input num" type="number" step="0.01" min="0.01" name="qty" value="{{ init.qty }}"></div>
+<div class="field"><label>Tanggal terima</label><input class="input" type="date" name="date" value="{{ init.date }}"></div>
+<div class="field"><label>Pelanggan <span class="req">*</span></label><select class="input" name="customer" required><option value="">— pilih —</option>{% for cu in customers %}<option value="{{ cu.pk }}" {% if cu.pk|stringformat:"s" == init.customer|stringformat:"s" %}selected{% endif %}>{{ cu.name }}</option>{% endfor %}</select></div>
+<div class="field"><label>Principal / supplier</label><input class="input" name="principal" value="{{ init.principal }}" placeholder="Siemens, Schneider, Inovance"></div>
+</div>
+<div class="field"><label>Keluhan / kerusakan <span class="req">*</span></label><textarea class="input" name="complaint" rows="3" required>{{ init.complaint }}</textarea></div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan klaim</button></div></form>
+{% endblock %}

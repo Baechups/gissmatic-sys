@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Riwayat pergerakan stok{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Riwayat Pergerakan Stok</h1><div class="actions">{% include "partials/export_buttons.html" %}</div></div>
+<div class="panel">
+<form class="filters" method="get"><div class="f grow"><label>Cari</label><input class="input" name="q" value="{{ q }}" placeholder="SKU, nama barang, referensi"></div>
+<div class="f"><label>Gudang</label><select class="input" name="warehouse"><option value="">Semua</option>{% for w in warehouses %}<option value="{{ w.pk }}" {% if w.pk|stringformat:"s" == warehouse %}selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></div>
+<div class="f"><label>Jenis</label><select class="input" name="type"><option value="">Semua</option>{% for v,l in types %}<option value="{{ v }}" {% if v == type %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="f"><label>Dari</label><input class="input" type="date" name="date_from" value="{{ date_from }}"></div><div class="f"><label>Sampai</label><input class="input" type="date" name="date_to" value="{{ date_to }}"></div>
+<button class="btn">Terapkan</button></form>
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Waktu</th><th>Barang</th><th>Gudang</th><th>Jenis</th><th class="num">Perubahan</th><th class="num">Saldo</th><th>Referensi</th><th>Alasan</th><th>Oleh</th></tr></thead><tbody>
+{% for m in page %}<tr><td data-label="Waktu" class="nowrap">{{ m.created_at|tgl }}</td><td data-label="Barang"><a href="{% url 'product_detail' m.product_id %}">{{ m.product.sku }}</a><br><small>{{ m.product.name }}</small></td><td data-label="Gudang">{{ m.warehouse.name }}</td><td data-label="Jenis">{{ m.get_movement_type_display }}</td>
+<td data-label="Perubahan" class="num" style="color:{% if m.qty_change < 0 %}var(--danger){% else %}var(--accent){% endif %}">{% if m.qty_change > 0 %}+{% endif %}{{ m.qty_change|qty }} {{ m.product.unit }}</td><td data-label="Saldo" class="num">{{ m.balance_after|qty }}</td>
+<td data-label="Referensi">{{ m.reference|default:"–" }}</td><td data-label="Alasan">{{ m.reason|default:"–" }}</td><td data-label="Oleh">{{ m.created_by|default:"–" }}</td></tr>
+{% empty %}<tr><td colspan="9" class="empty">Tidak ada pergerakan.</td></tr>{% endfor %}</tbody></table></div>
+{% include "partials/pagination.html" %}</div>
+{% endblock %}

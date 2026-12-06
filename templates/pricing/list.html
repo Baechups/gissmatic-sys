@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Price list P1{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Price List P1</h1><span class="muted">{{ total }} type</span><div class="actions">{% if form %}<a class="btn btn-primary" href="{% url 'pricelist_upload' %}">Unggah price list</a>{% endif %}</div></div>
+<div class="panel">
+<form class="filters" method="get">
+<div class="f grow"><label>Cari type</label><input class="input" name="q" value="{{ q }}" placeholder="mis. 6ES7314 atau MD520" autofocus></div>
+<div class="f"><label>Merek</label><select class="input" name="brand"><option value="">Semua</option>{% for b in brands %}<option {% if b == brand %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></div>
+<div class="f"><label>Kurs EUR</label><input class="input num" name="kurs" value="{{ rate|floatformat:0 }}" style="width:7rem"></div>
+<div class="f"><label>Up</label><input class="input num" name="up" value="{{ up }}" inputmode="decimal" list="up-list" autocomplete="off" style="max-width:6.5rem" aria-label="Up %"></div>
+<div class="f"><label>Level</label><select class="input" name="level">{% for v, t in level_choices %}<option value="{{ v }}" {% if v == level %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+<div class="f"><label>Minus</label><select class="input" name="minus">{% for v, t in minus_choices %}<option value="{{ v }}" {% if v == minus %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+{% if level == "0" %}<div class="f"><label>Faktor manual</label><input class="input num" name="faktor" value="{{ factor|stringformat:'s' }}" style="width:6rem"></div>{% endif %}
+<button class="btn">Terapkan</button></form>
+<p class="muted" style="font-size:.82rem;margin-top:0">Ditampilkan: <b>{{ level_label }}</b> (faktor {{ factor|floatformat:6 }}). FP = (1 + up%) × (1 − {{ co.price_level_step|floatformat:-2 }}%)<sup>n−1</sup> × (1 − minus%). Harga Rp = harga level × kurs (untuk EUR), dibulatkan ke atas ke kelipatan Rp {{ co.price_round_to|angka }}.</p>
+<p class="muted" style="font-size:.82rem;margin-top:-.4rem">{% if rate_saved %}<b style="color:var(--brand)">✓ Kurs Rp {{ co.eur_rate|floatformat:0 }} disimpan</b> — tetap dipakai setelah logout dan jadi kurs awal penawaran/penjualan baru.{% elif can_save_rate %}Kurs yang Anda terapkan disimpan otomatis untuk semua pengguna.{% else %}Kurs di sini hanya untuk tampilan; kurs perusahaan diatur oleh Admin.{% endif %}{% if co.eur_rate_updated_at %} Kurs perusahaan Rp {{ co.eur_rate|floatformat:0 }} · diubah {{ co.eur_rate_updated_at|date:"d M Y H:i" }}{% if co.eur_rate_updated_by %} oleh {{ co.eur_rate_updated_by.display_name }}{% endif %}.{% endif %}</p>
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Type</th><th>Merek</th><th class="num">P1</th><th class="num">{{ level_label }}</th><th class="num">Harga Rp</th><th>MOQ</th><th>Grup</th><th>COO</th><th>Ket.</th><th>Sumber</th></tr></thead><tbody>
+{% for it in page %}<tr><td data-label="Type"><b>{{ it.sku }}</b></td><td data-label="Merek">{{ it.brand }}</td>
+<td data-label="P1" class="num">{% if it.currency == "EUR" %}€ {{ it.price|floatformat:-2 }}{% else %}{{ it.price|rupiah }}{% endif %}</td>
+<td data-label="{{ level_label }}" class="num">{% if it.currency == "EUR" %}€ {{ it.level_price|floatformat:2 }}{% else %}–{% endif %}</td><td data-label="Harga Rp" class="num">{{ it.sell|rupiah }}</td><td data-label="MOQ">{{ it.moq }}</td><td data-label="Grup">{{ it.group_code }}</td><td data-label="COO">{{ it.coo }}</td>
+<td data-label="Ket.">{{ it.description }}{% if it.note %} <small class="muted">{{ it.note }}</small>{% endif %}</td><td data-label="Sumber"><small class="muted">{{ it.source }}</small></td></tr>
+{% empty %}<tr><td colspan="10" class="empty">Tidak ada data{% if q %} untuk "{{ q }}"{% endif %}.</td></tr>{% endfor %}</tbody></table></div>
+{% include "partials/pagination.html" %}</div>
+{% endblock %}

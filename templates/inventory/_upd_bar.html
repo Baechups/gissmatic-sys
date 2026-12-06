@@ -1,0 +1,29 @@
+<p class="muted upd-note" style="font-size:.8rem;margin:.4rem 0">Update stok = koreksi/opname (selisih tercatat dengan alasan).</p>
+<div class="upd-bar"><input class="input" form="upd-form" name="reason" maxlength="200" placeholder="Alasan (mis. hitung ulang gudang {% now 'j M' %})">
+<a class="btn" href="{{ back_url }}">Batal</a><a class="btn" href="{% url 'stock_import' %}?mode=update">Upload Excel</a><button class="btn btn-primary js-upd-save" type="submit" form="upd-form" disabled>Simpan perubahan</button></div>
+<script>
+(function () {
+  var inputs = document.querySelectorAll(".js-upd"), btn = document.querySelector(".js-upd-save");
+  function num(v) { var x = parseFloat(String(v).replace(",", ".")); return isNaN(x) ? null : x; }
+  function sync() {
+    var n = 0;
+    inputs.forEach(function (el) {
+      var cell = el.closest(".upd-cell"), old = num(el.dataset.old), now = num(el.value);
+      var d = (now === null || old === null) ? 0 : Math.round((now - old) * 100) / 100;
+      cell.querySelector(".upd-old").hidden = !d;
+      var diff = cell.querySelector(".upd-diff");
+      diff.textContent = d ? (d > 0 ? "+" : "\u2212") + Math.abs(d).toLocaleString("id-ID") : "";
+      diff.className = "upd-diff " + (d > 0 ? "up" : d < 0 ? "down" : "");
+      el.classList.toggle("changed", !!d);
+      if (d) n++;
+    });
+    btn.disabled = !n;
+    btn.textContent = n ? "Simpan " + n + " perubahan" : "Simpan perubahan";
+  }
+  inputs.forEach(function (el) { el.addEventListener("input", sync); });
+  document.getElementById("upd-form").addEventListener("submit", function (e) {
+    if (!confirm("Ganti stok sesuai angka baru? Qty lama diganti, bukan ditambah.")) e.preventDefault();
+  });
+  sync();
+})();
+</script>

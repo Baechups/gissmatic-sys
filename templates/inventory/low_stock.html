@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Stok rendah{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Stok Rendah</h1><span class="muted">Stok gudang yang mencapai atau di bawah batas minimum</span></div>
+<div class="panel"><div class="table-wrap"><table class="table responsive"><thead><tr><th>SKU</th><th>Nama</th><th>Gudang</th><th class="num">Stok</th><th class="num">Minimum</th><th class="num">Kekurangan</th></tr></thead><tbody>
+{% for lv in levels %}<tr><td data-label="SKU"><a href="{% url 'product_detail' lv.product.pk %}">{{ lv.product.sku }}</a></td><td data-label="Nama">{{ lv.product.name }}</td><td data-label="Gudang">{{ lv.warehouse.name }}</td>
+<td data-label="Stok" class="num"><b style="color:var(--danger)">{{ lv.qty|qty }}</b> {{ lv.product.unit }}</td><td data-label="Minimum" class="num">{{ lv.product.min_stock|qty }}</td><td data-label="Kekurangan" class="num">{{ lv.shortage|qty }}</td></tr>
+{% empty %}<tr><td colspan="6" class="empty">Tidak ada stok rendah.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

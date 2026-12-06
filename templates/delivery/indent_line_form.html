@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Ubah PO Indent{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ line.product_sku }}</h1><span class="muted">{{ line.sale.customer_name }} · PO {{ line.sale.customer_po|default:"–" }} · {{ line.sale.number }}</span><div class="actions"><a class="btn" href="{{ back }}">Kembali</a></div></div>
+<div class="panel" style="max-width:760px"><form method="post">{% csrf_token %}{% include "partials/form_errors.html" %}
+<p class="muted" style="margin-top:0">{{ line.product_name }} · {{ line.qty|qty }} {{ line.unit }}</p>
+<div class="form-grid">{% field form.deadline %}{% field form.supply %}</div>
+{% field form.indent_priority %}
+{% if reserved %}<div class="callout">Stok baris ini sudah dipotong saat penjualan dikonfirmasi (barang ready / pesanan sebelum v1.10.40), jadi sudah <b>dicadangkan</b> dan dapat jatah lebih dulu — prioritas tidak berpengaruh.</div>{% endif %}
+{% if queue %}<div class="callout">Antrean barang <b>{{ line.product_sku }}</b> di {{ line.sale.warehouse.name }}: {% for q in queue %}<b>{{ forloop.counter }}.</b> PO {{ q.sale.customer_po|default:q.sale.number }}{% if q.pk == line.pk %} (ini){% endif %}, {{ q.rem|qty }} {{ q.unit }}{% if q.indent_priority %} · prioritas {{ q.indent_priority }}{% endif %}{% if not forloop.last %} &nbsp;›&nbsp; {% endif %}{% endfor %}</div>{% endif %}
+{% field form.indent_po_line help="Baris Order List (Stock → Order List) dengan tipe yang sama. Tanggal draft indent = tanggal order; No. PO KJ = No. PO / referensi order." %}
+{% if no_cands %}<div class="callout">Belum ada order di Order List untuk tipe {{ line.product_sku }}. Buat ordernya dulu di <b>Stock → Order List</b>, lalu hubungkan di sini.</div>{% endif %}
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan</button></div></form></div>
+{% endblock %}

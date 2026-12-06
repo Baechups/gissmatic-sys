@@ -1,0 +1,142 @@
+{% load static erp %}<!doctype html>
+<html lang="{{ lang|default:"id" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ERP{% endblock %} · {{ company_name|default:"ERP Gissmatic" }}</title>
+  <link rel="preload" href="{% static 'fonts/carlito-regular.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <script>/* tema terang/gelap dipasang sebelum halaman tampil (tanpa kedip) */
+  try{if(localStorage.getItem("erp.theme")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
+  <meta name="theme-color" content="#1e3054">
+  <link rel="apple-touch-icon" href="{% static 'img/app-192.png' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% include "partials/icons.html" %}
+{% with u=request.resolver_match.url_name %}
+<div class="layout">
+  <aside class="sidebar" aria-label="Navigasi utama"><div class="side-inner">
+    <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark" aria-hidden="true">G</span><span>ERP Gissmatic<small>{{ company_name }}</small></span></a>
+    <button class="side-search" type="button" data-palette><svg class="ic"><use href="#i-search"/></svg><span>Cari menu</span><kbd>Ctrl K</kbd></button>
+    <nav class="nav">
+      <details class="nav-group nav-fav" data-g="favorit"><summary><svg class="ic"><use href="#i-star"/></svg><span>Favorit</span><svg class="ic chev"><use href="#i-chev"/></svg></summary>
+        <div class="sub" id="fav-list"><p class="fav-hint">Klik ☆ di samping menu untuk menyematkannya di sini.</p></div></details>
+      <a class="top{% if u == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}"><svg class="ic"><use href="#i-grid"/></svg>Dashboard</a>
+
+      {% if caps.sales_view or caps.customers_manage or caps.reports_sales %}
+      <details class="nav-group" data-g="penjualan"><summary><svg class="ic"><use href="#i-cart"/></svg><span>Penjualan</span><span class="nav-sum"></span><svg class="ic chev"><use href="#i-chev"/></svg></summary><div class="sub">
+        {% if caps.sales_view %}
+        <a href="{% url 'quotation_list' %}" class="{% if 'quotation' in u %}active{% endif %}"><svg class="ic"><use href="#i-file"/></svg>Penawaran{% if followup_counts.item %}<span class="nav-badge" title="Penawaran perlu follow up (validity habis besok / hari ini)">{{ followup_counts.item }}</span>{% endif %}</a>
+        <a href="{% url 'project_list' %}" class="{% if 'project' in u %}active{% endif %}"><svg class="ic"><use href="#i-folder"/></svg>Penawaran Project{% if followup_counts.project %}<span class="nav-badge" title="Penawaran perlu follow up (validity habis besok / hari ini)">{{ followup_counts.project }}</span>{% endif %}</a>
+        <a href="{% url 'offer_recap' %}" class="{% if u == 'offer_recap' %}active{% endif %}"><svg class="ic"><use href="#i-chart"/></svg>Rekap Penawaran</a>
+        <a href="{% url 'ptx_list' %}" class="{% if 'ptx_' in u %}active{% endif %}"><svg class="ic"><use href="#i-folder"/></svg>Transaksi Project</a>
+        <a href="{% url 'sale_list' %}" class="{% if u == 'sale_list' or u == 'sale_detail' or u == 'sale_form' or u == 'sale_create' or u == 'payment_add' %}active{% endif %}"><svg class="ic"><use href="#i-cart"/></svg>Transaksi Penjualan</a>
+        <a href="{% url 'invoice_list' %}" class="{% if 'invoice' in u %}active{% endif %}"><svg class="ic"><use href="#i-receipt"/></svg>Invoice</a>
+        <a href="{% url 'payment_list' %}" class="{% if u == 'payment_list' %}active{% endif %}"><svg class="ic"><use href="#i-card"/></svg>Pembayaran</a>
+        <a href="{% url 'return_list' %}" class="{% if 'return_' in u %}active{% endif %}"><svg class="ic"><use href="#i-swap"/></svg>Retur &amp; Nota Kredit</a>
+        {% if caps.reports_sales %}<a href="{% url 'receivable_list' %}" class="{% if u == 'receivable_list' %}active{% endif %}"><svg class="ic"><use href="#i-clock"/></svg>Piutang</a>{% endif %}
+        {% endif %}
+        {% if caps.sales_view %}<a href="{% url 'customer_list' %}" class="{% if 'customer' in u %}active{% endif %}"><svg class="ic"><use href="#i-users"/></svg>Pelanggan</a>{% endif %}
+        {% if caps.pricelist_view %}<a href="{% url 'pricelist' %}" class="{% if 'pricelist' in u %}active{% endif %}"><svg class="ic"><use href="#i-tag"/></svg>Price List P1</a>{% endif %}
+        {% if caps.reports_sales %}<a href="{% url 'sales_report' %}" class="{% if u == 'sales_report' %}active{% endif %}"><svg class="ic"><use href="#i-chart"/></svg>Laporan Penjualan</a>{% endif %}
+      </div></details>
+      {% endif %}
+
+      {% if caps.delivery_manage %}
+      <details class="nav-group" data-g="pengiriman"><summary><svg class="ic"><use href="#i-truck"/></svg><span>Pengiriman</span><span class="nav-sum"></span><svg class="ic chev"><use href="#i-chev"/></svg></summary><div class="sub">
+        <a href="{% url 'delivery_list' %}" class="{% if 'delivery' in u %}active{% endif %}"><svg class="ic"><use href="#i-truck"/></svg>Surat Jalan</a>
+        <a href="{% url 'warranty' %}" class="{% if u == 'warranty' %}active{% endif %}"><svg class="ic"><use href="#i-shield"/></svg>Cek Garansi (SN)</a>
+        <a href="{% url 'claim_list' %}" class="{% if 'claim_' in u %}active{% endif %}"><svg class="ic"><use href="#i-shield"/></svg>Klaim Garansi</a>
+      </div></details>
+      {% endif %}
+
+      {% if caps.stock_view %}
+      <details class="nav-group" data-g="sip"><summary><svg class="ic"><use href="#i-box"/></svg><span>Stock</span><span class="nav-sum"></span><svg class="ic chev"><use href="#i-chev"/></svg></summary><div class="sub">
+        <a href="{% url 'product_list' %}" class="{% if 'product' in u %}active{% endif %}"><svg class="ic"><use href="#i-box"/></svg>Barang &amp; Stok</a>
+        <a href="{% url 'low_stock' %}" class="{% if u == 'low_stock' %}active{% endif %}"><svg class="ic"><use href="#i-alert"/></svg>Stok Rendah</a>
+        <a href="{% url 'movement_list' %}" class="{% if u == 'movement_list' %}active{% endif %}"><svg class="ic"><use href="#i-history"/></svg>Riwayat Pergerakan</a>
+        {% if caps.purchase_view %}<a href="{% url 'order_list' %}" class="{% if 'order_list' in u or 'po_' in u and 'supplier' not in u %}active{% endif %}"><svg class="ic"><use href="#i-list"/></svg>Order List</a>
+        <a href="{% url 'receipt_list' %}" class="{% if 'receipt' in u %}active{% endif %}"><svg class="ic"><use href="#i-inbox"/></svg>Barang Masuk</a>{% endif %}
+        <a href="{% url 'issue_list' %}" class="{% if 'issue_' in u %}active{% endif %}"><svg class="ic"><use href="#i-up"/></svg>Barang Keluar</a>
+        {% if caps.stock_manage %}
+        <a href="{% url 'movement_new' 'in' %}" class="{% if u == 'movement_new' %}active{% endif %}"><svg class="ic"><use href="#i-swap"/></svg>Catat Pergerakan</a>
+        <a href="{% url 'category_list' %}" class="{% if u == 'category_list' %}active{% endif %}"><svg class="ic"><use href="#i-folder"/></svg>Kategori</a>
+        {% endif %}
+      </div></details>
+      {% endif %}
+
+      {% if caps.supplier_po_view %}
+      <details class="nav-group" data-g="pembelian"><summary><svg class="ic"><use href="#i-inbox"/></svg><span>Pembelian</span><span class="nav-sum"></span><svg class="ic chev"><use href="#i-chev"/></svg></summary><div class="sub">
+        <a href="{% url 'finance_purchase' %}" class="{% if u == 'finance_purchase' or 'supplier_po_detail' in u or u == 'supplier_po_edit' %}active{% endif %}"><svg class="ic"><use href="#i-inbox"/></svg>PO Supplier{% if po_waiting %}<span class="nav-badge" title="PO menunggu approval Anda">{{ po_waiting }}</span>{% endif %}</a>
+        {% if caps.supplier_po_manage %}<a href="{% url 'supplier_po_create' %}" class="{% if u == 'supplier_po_create' %}active{% endif %}"><svg class="ic"><use href="#i-plus"/></svg>Buat PO</a>{% endif %}
+      </div></details>
+      {% endif %}
+
+      {% if caps.finance_manage %}
+      <details class="nav-group" data-g="finance"><summary><svg class="ic"><use href="#i-card"/></svg><span>Finance</span><span class="nav-sum"></span><svg class="ic chev"><use href="#i-chev"/></svg></summary><div class="sub">
+        <a href="{% url 'finance_sales' %}" class="{% if u == 'finance_sales' %}active{% endif %}"><svg class="ic"><use href="#i-chart"/></svg>Penjualan</a>
+        {% if caps.reports_profit %}<a href="{% url 'profit_report' %}" class="{% if u == 'profit_report' %}active{% endif %}"><svg class="ic"><use href="#i-chart"/></svg>Laba Kotor</a>
+        <a href="{% url 'commission_report' %}" class="{% if u == 'commission_report' %}active{% endif %}"><svg class="ic"><use href="#i-card"/></svg>Komisi Sales</a>{% endif %}
+        <a href="{% url 'finance_stock' %}" class="{% if u == 'finance_stock' %}active{% endif %}"><svg class="ic"><use href="#i-box"/></svg>Stock</a>
+        <a href="{% url 'cash_book' 'besar' %}" class="{% if u == 'cash_book' and request.resolver_match.kwargs.book == 'besar' %}active{% endif %}"><svg class="ic"><use href="#i-building"/></svg>Kas Besar</a>
+        <a href="{% url 'cash_book' 'kecil' %}" class="{% if u == 'cash_book' and request.resolver_match.kwargs.book == 'kecil' %}active{% endif %}"><svg class="ic"><use href="#i-card"/></svg>Kas Kecil</a>
+        <a href="{% url 'bill_list' %}" class="{% if 'bill_' in u %}active{% endif %}"><svg class="ic"><use href="#i-receipt"/></svg>Bayar Tagihan{% if finance_due %}<span class="nav-badge" title="Tagihan jatuh tempo ≤ 3 hari atau sudah lewat">{{ finance_due }}</span>{% endif %}</a>
+      </div></details>
+      {% endif %}
+
+      {% if caps.settings_company or caps.users_manage or caps.audit_view %}
+      <details class="nav-group" data-g="lainnya"><summary><svg class="ic"><use href="#i-gear"/></svg><span>Lainnya</span><span class="nav-sum"></span><svg class="ic chev"><use href="#i-chev"/></svg></summary><div class="sub">
+        {% if caps.settings_company %}<a href="{% url 'company_settings' %}" class="{% if u == 'company_settings' %}active{% endif %}"><svg class="ic"><use href="#i-building"/></svg>Perusahaan &amp; Pajak</a>{% endif %}
+        {% if caps.users_manage %}<a href="{% url 'user_list' %}" class="{% if 'user' in u %}active{% endif %}"><svg class="ic"><use href="#i-user-cog"/></svg>Pengguna &amp; Peran</a>{% endif %}
+        {% if caps.audit_view %}<a href="{% url 'audit_list' %}" class="{% if u == 'audit_list' %}active{% endif %}"><svg class="ic"><use href="#i-log"/></svg>Audit Log</a>{% endif %}
+      </div></details>
+      {% endif %}
+      <a class="top{% if u == 'guide' %} active{% endif %}" href="{% url 'guide' %}"><svg class="ic"><use href="#i-book"/></svg>Panduan</a>
+    </nav>
+    <script>/* buka grup berisi halaman aktif sebelum tampil (tanpa kedip) */
+    (function(){var st={};try{st=JSON.parse(localStorage.getItem("erp.nav")||"{}")}catch(e){}
+    var fav=[];try{fav=JSON.parse(localStorage.getItem("erp.fav")||"[]")}catch(e){}
+    document.querySelectorAll(".nav details[data-g]").forEach(function(d){var g=d.dataset.g;
+      if(d.querySelector("a.active")||st[g]||(g==="favorit"&&fav.length&&st[g]!==false))d.open=true;});})();</script>
+  </div></aside>
+  <div class="scrim"></div>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" type="button" aria-label="Buka menu"><svg class="ic"><use href="#i-list"/></svg></button>
+      <div class="spacer"></div>
+      <div class="top-actions">
+        {% if caps.pricelist_view %}<a class="ghost-btn" href="{% url 'pricelist' %}" title="Cari harga di Price List P1"><svg class="ic"><use href="#i-tag"/></svg><span>Cari harga</span></a>
+        <span class="top-sep" aria-hidden="true"></span>{% endif %}
+        <div class="theme-seg" role="group" aria-label="Tema tampilan"><button type="button" data-theme-set="light" title="Mode terang" aria-pressed="true"><svg class="ic"><use href="#i-sun"/></svg></button><button type="button" data-theme-set="dark" title="Mode gelap" aria-pressed="false"><svg class="ic"><use href="#i-moon"/></svg></button></div>
+        <button type="button" class="ghost-btn icon chat-btn" title="Chat" aria-haspopup="true" aria-expanded="false" data-url="{% url 'chat_panel' %}" data-count="{% url 'chat_count' %}"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>{% if chat_unread %}<span class="bell-badge">{{ chat_unread }}</span>{% endif %}</button>
+        <div class="ntf-wrap"><a class="ghost-btn icon bell" href="{% url 'reminders' %}" title="Notifikasi" aria-haspopup="true" aria-expanded="false" data-panel="{% url 'notif_panel' %}" data-count="{% url 'notif_count' %}"><svg class="ic"><use href="#i-bell"/></svg>{% if reminder_count %}<span class="bell-badge">{{ reminder_count }}</span>{% endif %}</a><div class="ntf" id="ntf" hidden></div></div>
+        <details class="user-menu"><summary class="avatar" title="{{ request.user.display_name }}">{{ request.user.display_name|slice:":1"|upper }}</summary>
+          <div class="menu"><div class="who"><b>{{ request.user.display_name }}</b><small>{{ request.user.username }}{% if request.user.branch %} · {{ request.user.branch.code }}{% endif %}</small></div>
+            <a href="{% url 'profile' %}"><svg class="ic"><use href="#i-user"/></svg>Profil saya</a>
+            <a href="{% url 'password_change' %}"><svg class="ic"><use href="#i-key"/></svg>Ganti kata sandi</a>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit"><svg class="ic"><use href="#i-logout"/></svg>Keluar</button></form></div></details>
+      </div>
+    </header>
+    <main class="content">
+      {% if messages %}<div class="messages">{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endwith %}
+<div class="palette" id="palette" hidden><div class="palette-box" role="dialog" aria-label="Cari menu"><div class="palette-in"><svg class="ic"><use href="#i-search"/></svg><input type="text" placeholder="Ketik nama menu… (mis. invoice, kas, stok)" autocomplete="off" aria-label="Cari menu"><kbd>Esc</kbd></div><ul class="palette-list" role="listbox"></ul></div></div>
+{% if js_catalog %}<script>window.ERP_T={{ js_catalog|safe }};</script>{% endif %}
+<script src="{% static 'js/app.js' %}"></script>
+<script src="{% static 'js/nav.js' %}"></script>
+<script src="{% static 'js/notif.js' %}"></script>
+{% if user.is_authenticated %}<aside class="chat no-print" id="chat" hidden aria-label="Chat"><div class="chat-h"><b>Chat</b><small></small><button type="button" class="x" aria-label="Tutup chat">&times;</button></div><div class="chat-body"></div>
+<form class="chat-in" method="post" action="{% url 'chat_send' %}" data-del="{% url 'chat_delete' 0 %}">{% csrf_token %}<input type="hidden" name="room" value="all"><textarea name="text" rows="1" maxlength="1000" placeholder="Tulis pesan…" aria-label="Tulis pesan" required></textarea><button type="submit" aria-label="Kirim"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form></aside>
+<script src="{% static 'js/chat.js' %}"></script>
+<script src="{% static 'js/push.js' %}" data-sid="{% push_sid %}" data-sub="{% url 'push_subscribe' %}" data-unsub="{% url 'push_unsubscribe' %}"></script>{% endif %}
+{% block scripts %}{% endblock %}
+{% if user.is_authenticated %}<datalist id="up-list"><option value="0"><option value="1"><option value="2"><option value="2.5"><option value="3"><option value="4"><option value="5"><option value="6"><option value="7"><option value="7.5"><option value="8"><option value="10"><option value="12"><option value="15"><option value="20"></datalist>{% endif %}
+</body>
+</html>

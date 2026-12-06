@@ -1,0 +1,15 @@
+{% load static erp %}<!doctype html>
+<html lang="{{ lang|default:"id" }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Masuk · ERP Gissmatic</title><link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}"><link rel="manifest" href="{% static 'manifest.webmanifest' %}"><meta name="theme-color" content="#1e3054"><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body><div class="login-wrap"><div class="login-card">
+  <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:1.2rem"><span class="brand-mark" style="width:44px;height:44px;border-radius:12px;font-size:1.3rem">G</span><div><h1 style="margin:0">ERP Gissmatic</h1><span class="muted">Gissmatic Automatisierung Pte Ltd</span></div></div>
+  <p style="margin:0 0 1rem;font-weight:600">Masuk ke akun Anda</p>
+  <form method="post">{% csrf_token %}
+    {% if lock_message %}<div class="form-errors"><ul><li>{{ lock_message }}</li></ul></div>{% endif %}{% include "partials/form_errors.html" %}
+    {% field form.username %}{% field form.password %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary btn-lg" style="width:100%" type="submit">Masuk</button>
+  </form>
+  <p class="muted" style="font-size:.82rem;margin-bottom:0">Lupa kata sandi? Hubungi Admin untuk mengatur ulang.</p>
+</div></div><script src="{% static 'js/app.js' %}"></script></body></html>

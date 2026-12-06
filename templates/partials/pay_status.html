@@ -1,0 +1,1 @@
+{% if s.status == "confirmed" %}{% if s.payment_status == "paid" %}<span class="badge b-ok">Lunas</span>{% elif s.payment_status == "partial" %}<span class="badge b-warn">Sebagian dibayar</span>{% else %}<span class="badge b-err">Belum dibayar</span>{% endif %}{% else %}<span class="muted">–</span>{% endif %}

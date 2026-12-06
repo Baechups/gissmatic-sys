@@ -1,0 +1,26 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Berita Acara {{ ba_number }}</title>{% include "documents/_doc_css.html" %}</head>
+<body>{% load erp %}<div class="doc">
+<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="Kop surat">{% endif %}</div>
+<div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>
+<div class="right" style="margin:1mm 0 2mm">{{ co.quotation_city }}, {{ ba_date|tgl_panjang }}</div>
+<div class="title">BERITA ACARA SERAH TERIMA PEKERJAAN</div>
+<table class="head-grid"><tr>
+<td style="width:50%"><table>
+<tr><td style="width:30mm">No. Berita Acara</td><td class="colon">:</td><td class="b">{{ ba_number }}</td></tr>
+<tr><td>Tanggal</td><td>:</td><td>{{ ba_date|tgl_panjang }}</td></tr>
+<tr><td>No. Pesanan</td><td>:</td><td>{{ sale.number }}</td></tr>
+{% if sale.customer_po %}<tr><td>No. PO</td><td>:</td><td class="b">{{ sale.customer_po }}{% if sale.customer_po_date %} ({{ sale.customer_po_date|tgl }}){% endif %}</td></tr>{% endif %}
+</table></td>
+<td>Kepada Yth.<br><b>{{ sale.customer_name }}</b><br>{{ sale.customer_address|linebreaksbr }}</td>
+</tr></table>
+<p style="margin:0 0 2mm">Pada hari ini, {{ ba_date|tgl_panjang }}, telah dilaksanakan dan diserahterimakan pekerjaan sebagai berikut:</p>
+<table class="items"><thead><tr><th style="width:6%">No.</th><th style="width:22%">Kode</th><th>Uraian pekerjaan</th><th style="width:8%">Qty</th><th style="width:9%">Satuan</th></tr></thead><tbody>
+{% for l in lines %}<tr><td>{{ forloop.counter }}</td><td>{{ l.product_sku }}</td><td class="desc">{{ l.product_name }}</td><td class="b">{{ l.qty|qty }}</td><td>{{ l.unit|upper }}</td></tr>{% endfor %}
+</tbody></table>
+{% if sale.notes %}<p style="margin:0 0 3mm"><b>Catatan:</b> {{ sale.notes|linebreaksbr }}</p>{% endif %}
+<p style="margin:0 0 2mm">Pekerjaan tersebut di atas telah selesai dilaksanakan dan diterima dengan baik oleh pihak pemberi kerja. Demikian Berita Acara ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
+<table class="sign" style="margin-top:8mm"><tr>
+<td class="box">Yang menerima,<br>{{ sale.customer_name }}<div class="space"></div>( ............................ )<br><small>Nama, tanda tangan &amp; cap</small></td>
+<td class="box">Yang menyerahkan,<br>{{ co.name }}<div class="space"></div>{{ signer.full_name|default:signer.username|default:"( ............................ )" }}</td>
+</tr></table>
+</div></body></html>

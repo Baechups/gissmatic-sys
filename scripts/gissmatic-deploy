@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Dipasang di VPS sebagai /usr/local/sbin/gissmatic-deploy (milik root).
+# User "gissmatic" boleh menjalankannya lewat sudo TANPA password, hanya untuk perintah ini:
+#   sudo /usr/local/sbin/gissmatic-deploy gissmatic-erp-v1.8.3.zip
+# Langkah: cek nama file → backup database → ekstrak ke /opt → build ulang → cek kesehatan.
+set -euo pipefail
+APP=/opt/gissmatic-erp
+ZIP_NAME="${1:-}"
+if [[ ! "$ZIP_NAME" =~ ^gissmatic-erp-v[0-9]+(\.[0-9]+)*\.zip$ ]]; then
+  echo "Nama file tidak valid: '$ZIP_NAME' (contoh: gissmatic-erp-v1.8.3.zip)"; exit 2
+fi
+ZIP="/home/gissmatic/$ZIP_NAME"
+[[ -f "$ZIP" ]] || { echo "File tidak ditemukan: $ZIP"; exit 2; }
+unzip -tq "$ZIP" >/dev/null || { echo "File zip rusak: $ZIP"; exit 2; }
+if unzip -Z1 "$ZIP" | grep -qvE '^gissmatic-erp/'; then
+  echo "Isi zip tidak sesuai (harus di dalam folder gissmatic-erp/)"; exit 2
+fi
+cd "$APP"
+echo "== Backup database =="
+./scripts/backup.sh
+echo "== Ekstrak $ZIP_NAME =="
+unzip -o -q "$ZIP" -d /opt
+echo "== Build & jalankan ulang (beberapa menit) =="
+docker compose up -d --build
+DOMAIN=$(grep -E '^DOMAIN=' .env | head -1 | cut -d= -f2- | tr -d '"'"'"' ')
+echo "== Cek aplikasi =="
+for i in $(seq 1 40); do
+  if docker compose exec -T web python -c "import urllib.request;urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/healthz', headers={'Host': '${DOMAIN}'}))" >/dev/null 2>&1; then
+    echo "OK - aplikasi berjalan ($ZIP_NAME)"
+    echo "$(date '+%F %T') $ZIP_NAME" >> "$APP/backups/deploy.log" 2>/dev/null || true
+    exit 0
+  fi
+  sleep 5
+done
+echo "PERINGATAN: aplikasi belum merespons setelah 200 detik. Cek: sudo docker compose logs --tail 80 web"
+exit 1

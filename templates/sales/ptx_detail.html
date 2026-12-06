@@ -1,0 +1,77 @@
+{% extends "base.html" %}{% load erp %}{% block title %}{{ sale.number }} · Project{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ sale.number }} <span class="badge b-info">PROJECT</span> {% include "partials/sale_status.html" with s=sale %} {% if sale.is_confirmed %}{% include "partials/pay_status.html" with s=sale %}{% endif %}</h1>
+<div class="muted" style="margin-top:.15rem">{{ sale.project_title }} · {{ sale.customer_name|default:sale.customer.name }}{% if sale.attn %} · Attn {{ sale.attn }}{% endif %}{% if sale.customer_po %} · PO {{ sale.customer_po }}{% if sale.customer_po_date %} ({{ sale.customer_po_date|tgl }}){% endif %}{% elif sale.customer_po_date %} · Tgl PO {{ sale.customer_po_date|tgl }}{% endif %}{% if caps.sales_manage and sale.is_confirmed %}<details class="renum" style="display:inline-block;margin-left:.4rem"><summary>ubah PO</summary><form method="post" action="{% url 'sale_po_info' sale.pk %}" class="inline-form">{% csrf_token %}<input class="input" name="customer_po" value="{{ sale.customer_po }}" maxlength="60" placeholder="No. PO"><input class="input" type="date" name="customer_po_date" value="{{ sale.customer_po_date|date:'Y-m-d' }}" title="Tgl PO"><button class="btn btn-sm btn-primary" type="submit">Simpan</button></form></details>{% endif %}</div></div>
+<div class="actions">
+{% if sale.is_draft %}{% if caps.sales_manage %}
+  <a class="btn" href="{% url 'ptx_form' sale.pk %}">Ubah draft</a>
+  <form method="post" action="{% url 'ptx_delete' sale.pk %}" class="inline" data-confirm="Hapus draft {{ sale.number }}?">{% csrf_token %}<button class="btn btn-danger" type="submit">Hapus draft</button></form>
+  <form method="post" action="{% url 'sale_confirm' sale.pk %}" class="inline" data-confirm="Konfirmasi transaksi project? Stok material ready langsung berkurang (indent saat surat jalan) dan isian tidak bisa diubah lagi.">{% csrf_token %}<button class="btn btn-success" type="submit">Konfirmasi</button></form>{% endif %}
+{% elif sale.is_confirmed %}
+  {% if mat_lines and can_deliver and delivery_status != "done" and delivery_status != "service" %}<a class="btn btn-success" href="{% url 'delivery_create' sale.pk %}">Buat surat jalan</a>{% endif %}
+  {% if svc_lines %}<a class="btn" href="{% url 'ptx_bast_pdf' sale.pk %}">BAST jasa (PDF)</a><a class="btn" href="{% url 'ptx_bast_docx' sale.pk %}" title="Unduh .docx — bisa diedit sendiri di Word">BAST jasa (Word)</a>{% endif %}
+  {% if sale.balance_due > 0 and caps.payments_add %}<a class="btn btn-success" href="{% url 'payment_add' sale.pk %}">+ Catat pembayaran</a>{% endif %}
+  {% if can_cancel %}<button class="btn btn-danger" type="button" data-open-dialog="dlg-cancel">Batalkan</button>{% endif %}
+{% endif %}
+{% if not sale.is_draft and caps.sales_manage %}<form method="post" action="{% url 'ptx_copy' sale.pk %}" class="inline">{% csrf_token %}<button class="btn" type="submit">Salin ke draft baru</button></form>{% endif %}
+</div></div>
+
+{% if sale.is_draft %}<div class="callout">Draft belum dihitung. Konfirmasi saat PO diterima — stok material ready langsung berkurang (indent saat surat jalan), lalu termin bisa ditagih.</div>{% endif %}
+{% if sale.is_cancelled %}<div class="callout err">Dibatalkan oleh {{ sale.cancelled_by }} pada {{ sale.cancelled_at|tgl }}. Alasan: {{ sale.cancel_reason }}.</div>{% endif %}
+
+<div class="grid grid-4" style="margin-bottom:1.1rem">
+  <div class="stat"><div class="k">Nilai kontrak</div><div class="v">{{ sale.total|rupiah_short }}</div><div class="s">Material {{ sm.material|rupiah_short }} · Jasa {{ sm.service|rupiah_short }}{% if sale.tax_enabled %} · + {{ sale.tax_name|default:"PPN" }} {{ sale.tax_rate|floatformat:-2 }}%{% endif %}</div></div>
+  <div class="stat"><div class="k">Material terkirim</div><div class="v">{{ sm.goods_sent }} / {{ sm.goods }}</div><div class="s">baris barang{% if deliveries %} · {{ deliveries|length }} SJ{% endif %}</div></div>
+  <div class="stat"><div class="k">Sudah ditagih</div><div class="v">{{ sm.invoiced|rupiah_short }}</div><div class="s">{{ sm.terms_invoiced }} dari {{ sm.terms }} termin ({{ sm.invoiced_pct }}%)</div></div>
+  <div class="stat{% if sm.outstanding > 0 %} warn{% endif %}"><div class="k">Sisa piutang</div><div class="v">{{ sm.outstanding|rupiah_short }}</div><div class="s">dibayar {{ sale.amount_paid|rupiah_short }} · belum ditagih {{ sm.not_invoiced|rupiah_short }}</div></div>
+</div>
+
+{% include "sales/_term_panel.html" %}
+
+<div class="grid grid-2">
+<div class="panel"><h2>A. Material (BOQ)</h2><div class="table-wrap"><table class="table responsive"><thead><tr><th>Barang</th><th class="num">Qty</th>{% if not sale.is_draft %}<th class="num">Terkirim</th>{% endif %}<th>Brand</th><th class="num">Nilai</th></tr></thead><tbody>
+{% for l in mat_lines %}<tr><td data-label="Barang">{% if l.parent_id %}<span class="set-tag" title="Komponen barang 1 set — harga ikut baris set">↳ komponen set</span> {% endif %}<b>{{ l.product_sku }}</b><div class="muted" style="font-size:.8rem">{{ l.product_name }}</div></td><td data-label="Qty" class="num">{{ l.qty|qty }} {{ l.unit|lower }}</td>
+{% if not sale.is_draft %}<td data-label="Terkirim" class="num">{% if not l.product.track_stock %}<span class="muted" title="Barang non-stok">–</span>{% elif l.sent >= l.qty %}<span class="badge b-ok">{{ l.sent|qty }}</span>{% else %}{{ l.sent|qty }}{% endif %}</td>{% endif %}
+<td data-label="Brand">{{ l.brand|default:"–" }}</td><td data-label="Nilai" class="num">{{ l.line_total|rupiah }}</td></tr>
+{% empty %}<tr><td colspan="5" class="empty">Tanpa material.</td></tr>{% endfor %}</tbody></table></div></div>
+<div>
+<div class="panel"><h2>B. Jasa / Engineering</h2><div class="table-wrap"><table class="table responsive"><thead><tr><th>Pekerjaan</th><th class="num">Qty</th><th class="num">Nilai</th></tr></thead><tbody>
+{% for l in svc_lines %}<tr><td data-label="Pekerjaan">{{ l.product_name }}</td><td data-label="Qty" class="num">{{ l.qty|qty }} {{ l.unit|lower }}</td><td data-label="Nilai" class="num">{{ l.line_total|rupiah }}</td></tr>
+{% empty %}<tr><td colspan="3" class="empty">Tanpa jasa.</td></tr>{% endfor %}</tbody></table></div>
+{% if svc_lines and sale.is_confirmed %}<form method="post" action="{% url 'ptx_bast' sale.pk %}" class="inline-form" style="margin-top:.6rem;display:flex;gap:.4rem;flex-wrap:wrap;align-items:end">{% csrf_token %}
+<div><label style="font-size:.78rem;color:var(--muted);font-weight:600">No. BAST</label><input class="input" name="ba_number" value="{{ sale.ba_number }}" maxlength="40" placeholder="Isi setelah pekerjaan selesai"></div>
+<div><label style="font-size:.78rem;color:var(--muted);font-weight:600">Tgl BAST</label><input class="input" type="date" name="ba_date" value="{% if sale.ba_date %}{{ sale.ba_date|date:'Y-m-d' }}{% else %}{{ today|date:'Y-m-d' }}{% endif %}"></div>
+<div><label style="font-size:.78rem;color:var(--muted);font-weight:600">Diserahkan oleh</label><input class="input" name="ba_signer_name" value="{{ ba_signer.0 }}" maxlength="80" placeholder="Nama penanda tangan"></div>
+<div><label style="font-size:.78rem;color:var(--muted);font-weight:600">Jabatan</label><input class="input" name="ba_signer_title" value="{{ ba_signer.1 }}" maxlength="60" placeholder="Mis. Engineering"></div>
+<button class="btn btn-sm btn-primary" type="submit">Simpan BAST</button></form>
+<p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Jasa tidak memakai surat jalan. {% if sale.ba_number %}BAST <b>{{ sale.ba_number }}</b> · {{ sale.ba_date|tgl }} — termin "Setelah BAST" siap ditagih.{% else %}Setelah pekerjaan selesai isi No. &amp; tanggal BAST, lalu termin "Setelah BAST" bisa ditagih.{% endif %}</p>{% endif %}</div>
+<div class="panel"><h2>Dokumen</h2><table class="table"><tbody>
+{% for d in deliveries %}<tr><td>Surat jalan</td><td><a href="{% url 'delivery_detail' d.pk %}">{{ d.number }}</a> · {{ d.date|tgl }}</td><td>{% if d.is_void %}<span class="badge b-grey">Batal</span>{% else %}<span class="badge b-ok">Aktif</span>{% endif %}</td></tr>{% endfor %}
+{% if svc_lines %}<tr><td>BAST jasa</td><td>{% if sale.ba_number %}{{ sale.ba_number }} · {{ sale.ba_date|tgl }}{% else %}<span class="muted">belum</span>{% endif %}</td><td></td></tr>{% endif %}
+{% for r in rows %}{% if r.term.is_invoiced %}<tr><td>Invoice termin</td><td><a href="{% url 'ptx_term_doc' r.term.pk %}">{{ r.term.number }}</a> ({{ r.term.label }})</td><td>{% if r.status == "lunas" %}<span class="badge b-ok">Lunas</span>{% elif r.status == "telat" %}<span class="badge b-err">Telat</span>{% else %}<span class="badge b-info">Ditagih</span>{% endif %}</td></tr>{% endif %}{% endfor %}
+<tr><td>Penawaran</td><td>{% if quotation %}<a href="{% url 'project_detail' quotation.pk %}">{{ quotation.number }}</a>{% else %}<span class="muted">– (dibuat tanpa penawaran)</span>{% endif %}</td><td></td></tr>
+<tr><td>Gudang</td><td>{{ sale.warehouse.name }}</td><td></td></tr>
+<tr><td>Sales</td><td>{{ sale.salesperson.display_name|default:sale.created_by }}{% if sale.branch %} · {{ sale.branch.name }}{% endif %}</td><td></td></tr>
+</tbody></table>{% if sale.notes %}<p class="muted" style="font-size:.85rem;margin:.4rem 0 0">Catatan: {{ sale.notes|linebreaksbr }}</p>{% endif %}</div>
+</div></div>
+
+{% if not sale.is_draft %}
+<div class="panel"><div class="panel-head"><h2>Pembayaran</h2></div><div class="table-wrap"><table class="table responsive"><thead><tr><th>Tanggal</th><th>Metode</th><th>Referensi</th><th class="num">Nominal</th><th>Dicatat</th><th></th></tr></thead><tbody>
+{% for p in payments %}<tr class="{% if p.is_void %}row-muted{% endif %}"><td data-label="Tanggal">{{ p.date|tgl }}</td><td data-label="Metode">{{ p.get_method_display }}</td><td data-label="Referensi">{{ p.reference|default:"–" }}{% if p.notes %}<br><small>{{ p.notes }}</small>{% endif %}</td>
+<td data-label="Nominal" class="num">{% if p.is_void %}<s>{{ p.amount|rupiah }}</s>{% else %}{{ p.amount|rupiah }}{% endif %}</td><td data-label="Dicatat">{{ p.created_by }} · {{ p.created_at|tgl }}</td>
+<td>{% if p.is_void %}<span class="badge b-grey">Void</span><br><small>{{ p.void_reason }} ({{ p.voided_by }})</small>{% elif can_void %}<button class="btn btn-sm btn-danger" type="button" data-open-dialog="dlg-void-{{ p.pk }}">Void</button>
+<dialog class="modal" id="dlg-void-{{ p.pk }}"><form method="post" action="{% url 'payment_void' p.pk %}">{% csrf_token %}<h2>Void pembayaran {{ p.amount|rupiah }}?</h2><p class="muted">Pembayaran tidak dihapus, hanya ditandai batal dan tidak dihitung lagi.</p>
+<div class="field"><label>Alasan <span class="req">*</span></label><textarea class="input" name="reason" rows="2" required minlength="5"></textarea></div><div class="form-actions"><button class="btn btn-danger" type="submit">Void</button><button class="btn" data-close-dialog type="button">Batal</button></div></form></dialog>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="empty">Belum ada pembayaran.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="panel"><h2>Jejak stok</h2><div class="table-wrap"><table class="table responsive"><thead><tr><th>Waktu</th><th>Barang</th><th>Jenis</th><th class="num">Perubahan</th><th class="num">Saldo setelah</th><th>Oleh</th></tr></thead><tbody>
+{% for m in movements %}<tr><td data-label="Waktu">{{ m.created_at|tgl }}</td><td data-label="Barang">{{ m.product.sku }}</td><td data-label="Jenis">{{ m.get_movement_type_display }}</td><td data-label="Perubahan" class="num">{% if m.qty_change > 0 %}+{% endif %}{{ m.qty_change|qty }}</td><td data-label="Saldo" class="num">{{ m.balance_after|qty }}</td><td data-label="Oleh">{{ m.created_by }}</td></tr>
+{% empty %}<tr><td colspan="6" class="empty">–</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+
+{% if sale.is_confirmed and can_cancel %}
+<dialog class="modal" id="dlg-cancel"><form method="post" action="{% url 'sale_cancel' sale.pk %}">{% csrf_token %}<h2>Batalkan {{ sale.number }}?</h2>
+<p class="muted">Batalkan dulu surat jalan aktif, invoice termin, dan pembayaran. Stok material kembali ke gudang; transaksi tetap tersimpan dengan status Dibatalkan.</p>
+<div class="field"><label>Alasan pembatalan <span class="req">*</span></label><textarea class="input" name="reason" rows="3" required minlength="5"></textarea></div>
+<div class="form-actions"><button class="btn btn-danger" type="submit">Batalkan transaksi</button><button class="btn" type="button" data-close-dialog>Tutup</button></div></form></dialog>
+{% endif %}
+{% endblock %}

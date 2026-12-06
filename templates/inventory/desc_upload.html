@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Ganti deskripsi barang{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Ganti deskripsi barang</h1><div class="actions"><a class="btn" href="{% url 'product_desc_template' %}">Unduh daftar barang ber-stok</a><a class="btn" href="{{ back }}">Kembali</a></div></div>
+{% if not result %}
+<div class="grid grid-2"><form class="panel" method="post" enctype="multipart/form-data">{% csrf_token %}
+{% if error %}<div class="msg error">{{ error }}</div>{% endif %}
+<div class="field"><label>File Excel / CSV</label><input class="input" type="file" name="file" accept=".xlsx,.xlsm,.csv" required></div>
+<div class="form-actions"><button class="btn btn-primary">Cek file</button></div></form>
+<div class="panel"><h2>Cara kerja</h2><ul style="padding-left:1.1rem;font-size:.9rem;line-height:1.6">
+<li>File harus punya kolom <b>kode</b> (SKU / Order number / Article number / MLFB) dan kolom <b>Deskripsi baru</b> / <b>Description</b>.</li>
+<li>Cara mudah: klik <b>Unduh daftar barang ber-stok</b>, isi kolom <i>Deskripsi baru</i>, lalu unggah di sini. File ekspor dari Siemens SiePortal (kolom Product + Description) juga bisa langsung diunggah.</li>
+<li>Yang diganti hanya <b>nama/deskripsi</b> barang; <b>kode barang tetap</b>. Baris yang deskripsinya kosong dilewati.</li>
+<li>Penawaran, penjualan & surat jalan yang sudah dibuat tidak berubah; deskripsi baru dipakai untuk dokumen berikutnya.</li>
+<li>Anda melihat ringkasan dulu sebelum disimpan.</li></ul></div></div>
+{% else %}
+<div class="panel"><h2>Hasil cek: {{ result.file_name }}</h2>
+<div style="display:flex;gap:1rem;flex-wrap:wrap">
+<div class="callout" style="margin:0"><b>{{ result.changes|length }}</b> barang akan diganti deskripsinya</div>
+<div class="callout" style="margin:0"><b>{{ result.same }}</b> sudah sama (dilewati)</div>
+<div class="callout" style="margin:0"><b>{{ result.missing|length }}</b> kode tidak ada di data barang{% if result.too_long %}<br><small class="muted">{{ result.too_long }} deskripsi dipotong (maks 500 huruf)</small>{% endif %}</div></div>
+{% for w in result.warnings %}<p class="msg error">{{ w }}</p>{% endfor %}
+{% if result.preview %}<h3>Perubahan{% if result.changes|length > 200 %} (200 pertama){% endif %}</h3><div class="table-wrap"><table class="table"><thead><tr><th>SKU</th><th>Deskripsi lama</th><th>Deskripsi baru</th></tr></thead><tbody>
+{% for p, old, new in result.preview %}<tr><td><b>{{ p.sku }}</b></td><td class="muted">{{ old }}</td><td>{{ new }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if result.missing %}<details style="margin-top:.8rem"><summary>Kode tidak ditemukan ({{ result.missing|length }})</summary><p style="font-size:.85rem">{{ result.missing|join:", " }}</p></details>{% endif %}
+{% if result.changes %}<form method="post" action="{% url 'product_desc_upload' %}" class="form-actions">{% csrf_token %}<input type="hidden" name="confirm" value="{{ token }}"><button class="btn btn-primary">Simpan {{ result.changes|length }} deskripsi</button><a class="btn" href="{% url 'product_desc_upload' %}">Batal</a></form>{% endif %}</div>
+{% endif %}
+{% endblock %}

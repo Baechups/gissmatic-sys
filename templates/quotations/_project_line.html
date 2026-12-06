@@ -1,0 +1,21 @@
+{# Satu baris kalkulasi project. sec = material / service. Kolom .int = internal (tidak dicetak). #}
+<tr class="line" data-sec="{{ sec }}">
+{% if sec == "material" %}
+<td data-label="Type" class="int"><div class="ac">{{ f.product }}{{ f.section }}{{ f.panel }}{{ f.set_of }}{{ f.type_code }}<div class="ac-list" hidden></div></div><button class="btn btn-sm set-add js-set-add" type="button" title="Tambah komponen — barang dijual 1 set">+ Komponen</button></td>
+<td data-label="Description">{{ f.description }}{% for e in f.description.errors %}<div class="err">{{ e }}</div>{% endfor %}</td>
+<td data-label="Qty">{{ f.qty }}{% for e in f.qty.errors %}<div class="err">{{ e }}</div>{% endfor %}</td>
+<td data-label="UOM">{{ f.uom }}</td>
+<td data-label="Brand">{{ f.brand }}</td>
+<td data-label="Harga dasar" class="int"><div class="p1-row">{{ f.list_currency }}{{ f.list_price }}</div></td>
+{% else %}
+<td data-label="Pekerjaan">{{ f.product }}{{ f.section }}{{ f.panel }}{{ f.set_of }}{{ f.type_code.as_hidden }}{{ f.brand.as_hidden }}{{ f.stock_note.as_hidden }}{{ f.description }}{% for e in f.description.errors %}<div class="err">{{ e }}</div>{% endfor %}</td>
+<td data-label="Qty">{{ f.qty }}{% for e in f.qty.errors %}<div class="err">{{ e }}</div>{% endfor %}</td>
+<td data-label="UOM">{{ f.uom }}</td>
+<td data-label="Biaya dasar" class="int"><div class="p1-row"><span class="cur-rp">Rp</span><span hidden>{{ f.list_currency }}</span>{{ f.list_price }}</div></td>
+{% endif %}
+<td data-label="FP" class="int"><div class="fp-cell">{{ f.price_level }}<span class="js-fp-x">{{ f.price_factor }}</span></div><div class="js-fp-text fp-text"></div>{% for e in f.price_factor.errors %}<div class="err">{{ e }}</div>{% endfor %}</td>
+<td data-label="@Price" class="int num">{{ f.unit_price }}<span class="js-price-text price-text"></span>{% for e in f.unit_price.errors %}<div class="err">{{ e }}</div>{% endfor %}</td>
+<td data-label="Total" class="num int js-line-total">0</td>
+{% if sec == "material" %}<td data-label="Stock">{{ f.stock_note }}</td>{% endif %}
+<td><span style="display:none">{{ f.DELETE }}</span><button class="btn btn-sm btn-danger js-remove" type="button" title="Hapus baris">✕</button></td>
+</tr>

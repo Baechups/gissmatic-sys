@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Upload order & barang masuk{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Upload Excel order &amp; barang masuk</h1><div class="actions"><a class="btn" href="{% url 'upload_template' %}">Unduh format</a><a class="btn" href="{% url 'receipt_list' %}">Kembali</a></div></div>
+{% if not result %}
+<div class="grid grid-2"><form class="panel" method="post" enctype="multipart/form-data">{% csrf_token %}{% include "partials/form_errors.html" %}
+<div class="field"><label>Isi file</label><div class="up-mode">{% for r in form.mode %}<label class="up-mode-opt">{{ r.tag }} <span>{{ r.choice_label }}</span></label>{% endfor %}</div></div>
+{% field form.file %}<div data-mode="arrival">{% field form.default_sj %}</div>{% field form.cutoff %}{% field form.warehouse %}
+<div class="form-actions"><button class="btn btn-primary">Cek file</button></div></form>
+<div class="panel"><h2>Cara kerja</h2><ul data-mode="arrival" hidden style="padding-left:1.1rem;font-size:.9rem;line-height:1.6">
+<li>Untuk file pendek yang <b>hanya berisi barang datang</b>. Format kolom sama dengan sheet ORDER; NO PO dan angka grup boleh kosong.</li>
+<li>Qty datang = <b>QTY DTG</b>; bila kosong, dipakai <b>QTY ORD</b>.</li>
+<li><b>Tidak membuat order baru.</b> Tiap barang dicocokkan ke order terbuka dengan tipe yang sama, yang paling lama dulu.</li>
+<li>Semua barang masuk ke <b>gudang penerima</b> yang dipilih di samping.</li>
+<li>Wajib ada <b>DEL. DATE</b> dan nomor surat jalan (kolom SURAT JALAN, atau kotak No. surat jalan di samping).</li>
+<li>File yang sama diunggah dua kali: baris yang sudah masuk dilewati, stok tidak dobel.</li>
+<li>Barang tanpa order terbuka tetap masuk stok, dengan peringatan di ringkasan.</li>
+<li>Kedatangan bertanggal sampai batas tanggal di samping hanya dicatat sebagai riwayat.</li>
+<li>Anda akan melihat ringkasan dulu sebelum disimpan.</li></ul>
+<ul data-mode="full" style="padding-left:1.1rem;font-size:.9rem;line-height:1.6">
+<li>Pakai file Excel yang sama seperti <b>DEL ORDER</b> (sheet ORDER, MJ). Boleh diunggah berulang kali — baris yang sudah pernah masuk otomatis dilewati.</li>
+<li>Setiap grup (angka di kolom paling kiri) menjadi satu <b>order</b>; NO PO menjadi judul/catatan.</li>
+<li>Baris dengan <b>QTY DTG + DEL. DATE + SURAT JALAN</b> dicatat sebagai <b>barang masuk</b> ke gudang penerima yang dipilih di samping, beserta catatan bookingan.</li>
+<li>Kedatangan bertanggal sampai batas tanggal di samping hanya dicatat sebagai riwayat (stok awal sudah menghitungnya). Setelahnya <b>menambah stok</b>.</li>
+<li>Anda akan melihat ringkasan dulu sebelum disimpan.</li></ul></div></div>
+{% else %}
+<div class="panel"><h2>Hasil cek: {{ result.file_name }}{% if result.mode == "arrival" %} <span class="badge b-info">Khusus barang datang</span>{% endif %}</h2>
+<div class="kpis" style="display:flex;gap:1rem;flex-wrap:wrap">
+{% if result.mode == "arrival" %}<div class="callout" style="margin:0"><b>0</b> order baru<br><small class="muted">mode ini tidak membuat order</small>{% if result.unmatched_lines %}<br><b style="color:#b45309">{{ result.unmatched_lines }}</b> baris tanpa order terbuka{% endif %}</div>{% else %}
+<div class="callout" style="margin:0"><b>{{ result.po_new }}</b> order baru<br><b>{{ result.lines_new }}</b> baris order baru{% if result.lines_existing %}<br><small class="muted">{{ result.lines_existing }} baris sudah ada (dilewati)</small>{% endif %}</div>{% endif %}
+<div class="callout" style="margin:0"><b>{{ result.stock_lines }}</b> kedatangan <b>menambah stok</b>{% for k, v in result.stock_qty.items %}<br>{{ k }}: +{{ v|qty }}{% endfor %}</div>
+<div class="callout" style="margin:0"><b>{{ result.history_lines }}</b> kedatangan dicatat sebagai riwayat{% if result.cutoff %} (s/d {{ result.cutoff|tgl }}){% endif %}{% if result.receipts_existing %}<br><small class="muted">{{ result.receipts_existing }} sudah ada (dilewati)</small>{% endif %}</div></div>
+<p class="muted" style="font-size:.85rem">Sheet dibaca: {{ result.sheets|join:", " }}{% if result.skipped_sheets %} · diabaikan: {{ result.skipped_sheets|join:", " }}{% endif %}</p>
+{% if result.stock_preview %}<h3>Akan menambah stok</h3><div class="table-wrap"><table class="table"><thead><tr><th>Tanggal</th><th>Surat jalan</th><th>Tipe</th><th>Gudang</th><th class="num">Qty</th><th>Booking</th>{% if result.mode == "arrival" %}<th>Dicocokkan ke order</th>{% endif %}</tr></thead><tbody>
+{% for s in result.stock_preview %}<tr><td>{{ s.date|tgl }}</td><td>{{ s.sj }}</td><td>{{ s.type }}</td><td>{{ s.wh }}</td><td class="num">+{{ s.qty|qty }}</td><td><small>{{ s.booking }}</small></td>{% if result.mode == "arrival" %}<td>{% if s.order %}{{ s.order }}{% else %}<b style="color:#b45309">⚠ tidak ada order terbuka</b>{% endif %}</td>{% endif %}</tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if result.warnings %}<h3>Perlu dicek ({{ result.warnings|length }})</h3><ul style="font-size:.85rem">{% for w in result.warnings %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
+<form method="post" class="form-actions">{% csrf_token %}<input type="hidden" name="confirm" value="{{ token }}"><button class="btn btn-primary">Simpan sekarang</button><a class="btn" href="{% url 'receipt_upload' %}">Batal</a></form></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script>/* v1.10.100: tampilkan isian & cara kerja sesuai pilihan "Isi file" */
+(function () {
+  var radios = document.querySelectorAll("input[name=mode]");
+  if (!radios.length) return;
+  function show() {
+    var m = (document.querySelector("input[name=mode]:checked") || {}).value || "full";
+    document.querySelectorAll("[data-mode]").forEach(function (el) { el.hidden = el.dataset.mode !== m; });
+  }
+  radios.forEach(function (r) { r.addEventListener("change", show); });
+  show();
+})();</script>{% endblock %}

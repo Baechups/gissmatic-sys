@@ -1,0 +1,38 @@
+{% load static erp %}<!doctype html><html lang="{{ lang|default:"id" }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ q.number }} · Penawaran</title>
+<link rel="stylesheet" href="{% static 'css/app.css' %}">{% include "documents/_doc_css.html" %}
+<style>
+body { background: #e9edf2; }
+.sheet { background: #fff; width: 215mm; min-height: 330mm; margin: 1rem auto 2rem; padding: 10mm 14mm; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
+.toolbar { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); padding: .6rem 1rem; display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; z-index: 5; }
+.toolbar form { display: inline-flex; gap: .4rem; align-items: center; }
+.toolbar select { width: auto; }
+.msgs { max-width: 215mm; margin: .8rem auto 0; }
+@media (max-width: 860px) { .sheet { width: auto; min-height: 0; margin: .5rem; padding: 4mm; } .doc .items { font-size: 8.5pt; } }
+@media print { body { background: #fff; } .toolbar, .msgs { display: none; } .sheet { margin: 0; padding: 0; width: auto; min-height: 0; box-shadow: none; } @page { size: 215mm 330mm; margin: 10mm 14mm; } }
+</style></head>
+<body>
+<div class="toolbar no-print">
+  <a class="btn" href="{% url 'quotation_list' %}">← Daftar penawaran</a>
+  <span class="badge {% if q.status == 'accepted' %}b-ok{% elif q.status == 'rejected' %}b-err{% elif q.status == 'sent' %}b-info{% else %}b-grey{% endif %}">{{ q.get_status_display }}</span>
+  {% if q.sale %}<a class="btn btn-sm" href="{% url 'sale_detail' q.sale_id %}">Penjualan {{ q.sale.number }}</a>{% endif %}
+  <span class="muted" style="font-size:.85rem">Dibuat oleh <b>{{ q.created_by.display_name|default:"–" }}</b>{% if q.branch %} · Cabang <b>{{ q.branch.name }}</b>{% endif %} · {{ q.created_at|tgl }}</span>
+  <span style="flex:1"></span>
+  {% if caps.sales_manage %}{% if not q.sale %}<a class="btn" href="{% url 'quotation_form' q.pk %}">Ubah</a>{% endif %}
+  <form method="post" action="{% url 'quotation_revise' q.pk %}" data-confirm="Buat revisi R{{ next_rev }} dari penawaran ini? Penawaran asal tetap tersimpan.">{% csrf_token %}<button class="btn" type="submit">Revisi (R{{ next_rev }})</button></form>{% endif %}
+  {% if not q.sale and caps.sales_manage %}
+  <form method="post" action="{% url 'quotation_status' q.pk %}">{% csrf_token %}<select class="input" name="status" onchange="this.form.submit()">{% for v,l in q.STATUS_CHOICES %}<option value="{{ v }}" {% if v == q.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form>
+  <form method="post" action="{% url 'quotation_convert' q.pk %}" data-confirm="Buat draft penjualan dari penawaran ini?">{% csrf_token %}
+    <select class="input" name="warehouse">{% for w in warehouses %}<option value="{{ w.pk }}" {% if default_wh and w.pk == default_wh.pk %}selected{% endif %}>{{ w.name }}</option>{% endfor %}</select>
+    <button class="btn btn-success" type="submit">Jadikan penjualan</button></form>
+  {% endif %}
+  <a class="btn" href="{% url 'quotation_xlsx' q.pk %}" title="Excel kalkulasi internal (harga dasar, level, FP) untuk nego — jangan dikirim ke pelanggan">Unduh Excel</a>
+  <button class="btn" type="button" onclick="window.print()">Cetak</button>
+  <a class="btn btn-primary" href="{% url 'quotation_pdf' q.pk %}">Unduh PDF</a>
+</div>
+{% if messages %}<div class="msgs messages">{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+{% if ship_lines or q.shipping_cost %}<div class="msgs"><div class="msg info"><b>Internal (tidak dicetak):</b>
+{% if ship_lines %}@Price sudah termasuk ongkir per pc —{% for l in ship_lines %} {{ l.type_code }}: Rp {{ l.ship_per_unit|angka_koma }}/pc{% if l.qty != 1 %} × {{ l.qty|qty }}{% endif %}{% if not forloop.last %};{% endif %}{% endfor %}.{% endif %}
+{% if q.shipping_cost %}Ongkir lama per penawaran Rp {{ q.shipping_cost|angka_koma }} dibagi ke harga barang di dokumen.{% endif %}</div></div>{% endif %}
+<div class="sheet">{% include "quotations/_body.html" %}</div>
+<script src="{% static 'js/app.js' %}"></script>
+</body></html>

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Klaim garansi{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Klaim garansi</h1><div class="actions"><a class="btn btn-primary" href="{% url 'claim_create' %}">+ Klaim baru</a></div></div>
+<div class="callout">Alur: Diterima dari pelanggan → Dicek → Dikirim ke principal → Kembali (ganti / perbaiki / ditolak) → Diserahkan ke pelanggan. Bisa mulai dari <a href="{% url 'warranty' %}">Cek Garansi (SN)</a>.</div>
+<div class="panel"><form class="filters" method="get"><div class="f grow"><label>Cari</label><input class="input" name="q" value="{{ q }}" placeholder="No. klaim, SN, pelanggan, SKU, no. RMA principal"></div>
+<div class="f"><label>Status</label><select class="input" name="status"><option value="open" {% if status == "open" %}selected{% endif %}>Belum selesai</option>{% for k, v in statuses %}<option value="{{ k }}" {% if status == k %}selected{% endif %}>{{ v }}</option>{% endfor %}<option value="all" {% if status == "all" %}selected{% endif %}>Semua</option></select></div>
+{% include "partials/branch_filter.html" %}<button class="btn">Terapkan</button></form>
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>No. klaim</th><th>Tanggal</th><th>Barang / SN</th><th>Pelanggan</th><th>Garansi</th><th>Status</th><th>Hasil</th></tr></thead><tbody>
+{% for c in page %}<tr><td data-label="No."><a href="{% url 'claim_detail' c.pk %}"><b>{{ c.number }}</b></a></td><td data-label="Tanggal">{{ c.date|tgl }}</td><td data-label="Barang">{{ c.product.sku }}{% if c.serial %}<br><small class="muted">SN {{ c.serial }}</small>{% endif %}</td><td data-label="Pelanggan">{{ c.customer.name }}</td>
+<td data-label="Garansi">{% if not c.warranty_until %}<span class="muted">–</span>{% elif c.in_warranty %}<span class="badge b-ok">s/d {{ c.warranty_until|tgl }}</span>{% else %}<span class="badge b-err">Habis {{ c.warranty_until|tgl }}</span>{% endif %}</td><td data-label="Status">{% include "rma/_status.html" %}</td><td data-label="Hasil">{{ c.get_result_display|default:"–" }}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty">Belum ada klaim garansi.</td></tr>{% endfor %}</tbody></table></div>{% include "partials/pagination.html" %}</div>
+{% endblock %}

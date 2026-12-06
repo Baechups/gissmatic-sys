@@ -1,0 +1,14 @@
+{% if f.is_hidden %}{{ f }}{% else %}
+<div class="field{% if f.errors %} has-error{% endif %}">
+  {% if f.field.widget.input_type == "checkbox" and not f.field.widget.allow_multiple_selected %}
+    <label class="check-row">{{ f }} <span>{{ label }}</span></label>
+  {% elif f.field.widget.allow_multiple_selected and f.field.widget.input_type == "checkbox" %}
+    <label>{{ label }}{% if f.field.required %} <span class="req">*</span>{% endif %}</label>
+    <div class="check-list">{% for c in f %}<label>{{ c.tag }} {{ c.choice_label }}</label>{% endfor %}</div>
+  {% else %}
+    <label for="{{ f.id_for_label }}">{{ label }}{% if f.field.required %} <span class="req">*</span>{% endif %}</label>
+    {{ f }}
+  {% endif %}
+  {% if help %}<div class="help">{{ help }}</div>{% endif %}
+  {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}
+</div>{% endif %}

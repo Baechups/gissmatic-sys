@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Order baru{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Order baru ke principal</h1><div class="actions"><a class="btn" href="{% url 'order_list' %}">Batal</a></div></div>
+<form method="post" novalidate>{% csrf_token %}{% include "partials/form_errors.html" with form=header %}
+{% if lines.non_form_errors %}<div class="form-errors"><ul>{% for e in lines.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="panel"><div class="form-grid">{% field header.supplier %}{% field header.order_date %}{% field header.reference %}{% field header.title %}</div>{% field header.notes %}</div>
+<div class="panel" data-formset="lines"><h2>Barang</h2>{{ lines.management_form }}
+<div class="table-wrap lines-wrap"><table class="table lines-table"><thead><tr><th>Tipe</th><th class="num">Qty</th><th>Booking</th><th>Catatan</th><th></th></tr></thead><tbody>
+{% for f in lines %}<tr class="line"><td class="product-cell" data-label="Tipe">{{ f.type_code }}{% for e in f.type_code.errors %}<div class="err">{{ e }}</div>{% endfor %}</td><td data-label="Qty">{{ f.qty }}{% for e in f.qty.errors %}<div class="err">{{ e }}</div>{% endfor %}</td><td data-label="Booking">{{ f.booking }}</td><td data-label="Catatan">{{ f.notes }}</td><td><span hidden>{{ f.DELETE }}</span><button class="btn btn-sm btn-danger js-remove" type="button">✕</button></td></tr>{% endfor %}
+</tbody></table></div><button class="btn" type="button" data-add-row>+ Tambah barang</button>
+<template data-row><tr class="line"><td class="product-cell" data-label="Tipe">{{ lines.empty_form.type_code }}</td><td data-label="Qty">{{ lines.empty_form.qty }}</td><td data-label="Booking">{{ lines.empty_form.booking }}</td><td data-label="Catatan">{{ lines.empty_form.notes }}</td><td><button class="btn btn-sm btn-danger js-remove" type="button">✕</button></td></tr></template>
+<p class="muted" style="font-size:.8rem">Booking: tulis untuk siapa barang ini, mis. <i>2PC DHARMA-4100618662</i> atau <i>STOCK</i>.</p></div>
+<datalist id="supplier-list">{% for s in suppliers %}<option value="{{ s }}">{% endfor %}</datalist>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan order</button></div></form>
+{% endblock %}

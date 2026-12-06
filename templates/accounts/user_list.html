@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Pengguna{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Pengguna &amp; Peran</h1><div class="actions"><a class="btn btn-primary" href="{% url 'user_create' %}">+ Tambah pengguna</a></div></div>
+<div class="panel">
+<form class="filters" method="get"><div class="f grow"><label>Cari</label><input class="input" name="q" value="{{ q }}" placeholder="Nama pengguna, nama, email"></div><button class="btn">Cari</button></form>
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Nama pengguna</th><th>Nama</th><th>Peran</th><th>Cabang</th><th>Super</th><th>Status</th><th>Terakhir masuk</th><th></th></tr></thead><tbody>
+{% for x in page %}<tr class="{% if not x.is_active %}row-muted{% endif %}">
+<td data-label="Pengguna">{{ x.username }}</td><td data-label="Nama">{{ x.full_name }}</td>
+<td data-label="Peran">{% for r in x.role_labels %}<span class="badge b-info">{{ r }}</span> {% empty %}<span class="muted">–</span>{% endfor %}</td>
+<td data-label="Cabang">{% if x.branch %}<span class="badge">{{ x.branch.name }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
+<td data-label="Super sales">{% if x.super_sales %}<span class="badge b-ok">Super sales</span>{% endif %}{% if x.super_finance %} <span class="badge b-info">Semua cabang</span>{% endif %}{% if not x.super_sales and not x.super_finance %}<span class="muted">–</span>{% endif %}</td>
+<td data-label="Status">{% if x.is_active %}<span class="badge b-ok">Aktif</span>{% else %}<span class="badge b-grey">Nonaktif</span>{% endif %}</td>
+<td data-label="Terakhir masuk">{{ x.last_login|tgl }}</td>
+<td><a class="btn btn-sm" href="{% url 'user_edit' x.pk %}">Ubah</a></td></tr>
+{% empty %}<tr><td colspan="8" class="empty">Belum ada pengguna.</td></tr>{% endfor %}
+</tbody></table></div>{% include "partials/pagination.html" %}</div>
+<div class="panel"><h2>Ringkasan hak akses</h2><ul class="def-list">
+<li><b>Owner</b>: semua modul, pengaturan perusahaan & pajak, audit log.</li>
+<li><b>Admin</b>: pengguna (non-Owner), lihat & batalkan penjualan, void pembayaran, kelola barang & stok.</li>
+<li><b>Sales</b>: pelanggan, penjualan (draft & konfirmasi), pembayaran, invoice, laporan penjualan, lihat stok.</li>
+<li><b>Gudang</b>: barang, stok awal/masuk/keluar, opname, transfer antar-gudang, riwayat & ekspor stok.</li>
+{% endblock %}

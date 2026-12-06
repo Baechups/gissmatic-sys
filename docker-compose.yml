@@ -1,0 +1,63 @@
+# ERP Gissmatic — produksi di VPS.
+#   cp .env.example .env   (lalu isi)
+#   docker compose up -d --build
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    # Disetel untuk VPS 4 GB RAM
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "effective_cache_size=1536MB", "-c", "work_mem=8MB", "-c", "maintenance_work_mem=128MB"]
+    environment:
+      POSTGRES_DB: ${DB_NAME:-gissmatic_erp}
+      POSTGRES_USER: ${DB_USER:-gissmatic}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD wajib diisi}
+      TZ: Asia/Jakarta
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-gissmatic} -d ${DB_NAME:-gissmatic_erp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    # v1.10.106: batas memori web (tanpa swap) — bila terlampaui yang dimatikan satu proses web (gunicorn menggantinya
+    # dalam beberapa detik), bukan database. Normalnya web ±0,5 GB; 1800m menyisakan ±2 GB untuk Postgres, cache & sistem
+    # di VPS 4 GB. Ubah lewat WEB_MEM_LIMIT di .env bila RAM VPS dinaikkan.
+    mem_limit: ${WEB_MEM_LIMIT:-1800m}
+    memswap_limit: ${WEB_MEM_LIMIT:-1800m}
+    env_file: .env
+    environment:
+      DB_HOST: db
+      MEDIA_ROOT: /app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - media:/app/media
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+volumes:
+  pgdata:
+  media:
+  caddy_data:
+  caddy_config:

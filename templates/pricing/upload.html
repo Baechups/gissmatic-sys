@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Unggah price list{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Unggah price list</h1><div class="actions"><a class="btn" href="{% url 'pricelist' %}">Kembali</a></div></div>
+<div class="grid grid-2">
+<form class="panel" method="post" enctype="multipart/form-data">{% csrf_token %}{% include "partials/form_errors.html" %}
+{% field form.file %}{% field form.dry_run %}
+<div class="callout">Type dicocokkan otomatis (tanpa memperhatikan spasi/tanda hubung). Type yang sudah ada diperbarui harganya; yang baru ditambahkan. Tidak ada data yang dihapus.</div>
+<div class="form-actions"><button class="btn btn-primary">Proses</button></div></form>
+{% if result %}<div class="panel"><h2>{% if result.dry_run %}Hasil cek (belum disimpan){% else %}Tersimpan{% endif %}</h2>
+<p>{{ result.rows }} baris terbaca · <b>{{ result.created }}</b> type baru · <b>{{ result.updated }}</b> harga berubah · {{ result.unchanged }} sama.</p>
+<p class="muted" style="font-size:.85rem">Bagian: {{ result.sources|join:", " }}</p>
+<div class="table-wrap"><table class="table"><thead><tr><th>Type</th><th class="num">P1</th><th>Sumber</th></tr></thead><tbody>
+{% for r in result.sample %}<tr><td>{{ r.sku }}</td><td class="num">{{ r.currency }} {{ r.price }}</td><td><small>{{ r.source }}</small></td></tr>{% endfor %}</tbody></table></div>
+{% if result.dry_run %}<p class="muted" style="font-size:.85rem">Bila sudah benar, pilih file yang sama lagi, hilangkan centang "Cek dulu saja", lalu Proses.</p>{% endif %}</div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load static %}{% block title %}Catat barang keluar{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Catat barang keluar</h1><div class="actions"><a class="btn" href="{% url 'issue_list' %}">Batal</a></div></div>
+{% if error %}<div class="callout err">{{ error }}</div>{% endif %}
+<form method="post" novalidate id="issue-form" data-lookup="{% url 'issue_lookup' %}">{% csrf_token %}
+<input type="hidden" name="token" value="{{ head.token }}">
+<div class="panel"><div class="form-grid">
+<div class="field"><label for="i-date">Tanggal <span class="req">*</span></label><input class="input" type="date" id="i-date" name="date" value="{{ head.date }}" required></div>
+<div class="field"><label for="i-wh">Gudang <span class="req">*</span></label><select class="input" id="i-wh" name="warehouse" required><option value="">---------</option>{% for w in warehouses %}<option value="{{ w.pk }}" {% if w.pk|stringformat:"s" == head.warehouse %}selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></div>
+<div class="field"><label for="i-reason">Alasan <span class="req">*</span></label><select class="input" id="i-reason" name="reason" required><option value="">---------</option>{% for v, l in reasons %}<option value="{{ v }}" {% if v == head.reason %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label>Nomor</label><input class="input" value="Otomatis (BK-tahunbulan-urut)" disabled></div>
+<div class="field full"><label for="i-notes">Keterangan</label><textarea class="input" id="i-notes" name="notes" rows="2" placeholder="Mis. untuk panel demo pameran — wajib bila alasan Lainnya">{{ head.notes }}</textarea></div>
+</div></div>
+<div class="panel"><h2>Barang</h2>
+<div class="table-wrap lines-wrap"><table class="table lines-table"><thead><tr><th>Barang (SKU)</th><th style="width:14%" class="num">Qty</th><th style="width:18%" class="num">Stok bebas</th><th style="width:4%"></th></tr></thead>
+<tbody id="issue-lines">{% for r in rows %}<tr class="line"><td><div class="ac"><input class="input" name="sku" value="{{ r.sku }}" autocomplete="off" spellcheck="false" placeholder="Ketik SKU / nama barang"><div class="ac-list" hidden></div></div><div class="muted js-name" style="font-size:.78rem;margin-top:.2rem"></div></td>
+<td><input class="input num" name="qty" type="number" step="any" min="0" value="{{ r.qty }}"></td><td class="num js-free muted">–</td><td><button class="btn btn-sm btn-danger js-del" type="button" title="Hapus baris">✕</button></td></tr>{% endfor %}</tbody></table></div>
+<button class="btn" type="button" id="issue-add">+ Tambah barang</button>
+<p class="muted" style="font-size:.8rem;margin:.6rem 0 0">Stok gudang langsung berkurang dan tercatat di Riwayat Pergerakan &amp; Audit Log. Qty tidak boleh melebihi stok bebas (stok − jatah pesanan). Bisa dibatalkan dari halaman detail (stok kembali).</p></div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan barang keluar</button></div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/issue.js' %}"></script>{% endblock %}

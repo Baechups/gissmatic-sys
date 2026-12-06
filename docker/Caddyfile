@@ -1,0 +1,40 @@
+# HTTPS otomatis (Let's Encrypt) untuk domain di variabel DOMAIN.
+{$DOMAIN} {
+	encode gzip
+	handle_path /media/* {
+		root * /srv/media
+		file_server
+	}
+	handle {
+		reverse_proxy web:8000
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+	}
+	# di atas batas unggah di aplikasi (impor stok/deskripsi 20 MB, barang masuk 25 MB) agar file terlalu besar
+	# ditolak aplikasi dengan pesan jelas, bukan error 413 Caddy (v1.10.10: file stok .xls 8 MB sempat ditolak)
+	request_body {
+		max_size 30MB
+	}
+	# v1.10.107: log akses untuk cek keamanan harian (tebak kata sandi ke /masuk/, pemindai /.env dsb. per IP).
+	# Hanya IP, metode, alamat, status & lama — header (cookie, user-agent) tidak dicatat. Disimpan di volume
+	# caddy_data dan digulung sendiri (paling banyak 5 × 20 MB, 30 hari) supaya disk tidak penuh.
+	# Baca: sudo docker exec gissmatic-erp-caddy-1 cat /data/logs/access.log
+	log {
+		output file /data/logs/access.log {
+			roll_size 20MiB
+			roll_keep 5
+			roll_keep_for 720h
+		}
+		format filter {
+			wrap json
+			fields {
+				request>headers delete
+				request>tls delete
+				resp_headers delete
+			}
+		}
+	}
+}

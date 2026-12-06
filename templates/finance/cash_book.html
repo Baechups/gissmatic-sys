@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load erp %}{% block title %}{{ book_label }} {{ branch.code }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ book_label }} · {{ branch.name }}</h1>
+<div class="actions"><a class="btn" href="{% qs export='xlsx' %}">Export Excel</a></div></div>
+
+<div class="panel"><form class="filters" method="get">
+<div class="f"><label>Cabang</label><select class="input" name="branch">{% for b in branches %}<option value="{{ b.pk }}" {% if b.pk == branch.pk %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></div>
+<div class="f"><label>Bulan</label><input class="input" type="month" name="month" value="{{ month }}"></div>
+<button class="btn">Tampilkan</button></form>
+
+<div class="grid grid-4" style="margin:.4rem 0 1rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+<div class="stat"><div class="k">Saldo awal {{ period|date:"M Y" }}</div><div class="v" style="font-size:1.3rem">{{ opening|rupiah }}</div></div>
+<div class="stat"><div class="k">Masuk</div><div class="v" style="font-size:1.3rem;color:var(--ok-ink,inherit)">{{ total_in|rupiah }}</div></div>
+<div class="stat"><div class="k">Keluar</div><div class="v" style="font-size:1.3rem">{{ total_out|rupiah }}</div></div>
+<div class="stat"><div class="k">Saldo akhir bulan</div><div class="v" style="font-size:1.3rem">{{ closing|rupiah }}</div><div class="s">Saldo hari ini {{ now_balance|rupiah }}</div></div>
+</div>
+
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>No. bukti</th><th class="num">Masuk</th><th class="num">Keluar</th><th class="num">Saldo</th><th></th></tr></thead><tbody>
+{% for e in rows %}<tr class="{% if e.is_void %}row-muted{% endif %}"><td data-label="Tanggal">{{ e.date|tgl }}</td>
+<td data-label="Keterangan">{% if e.is_void %}<s>{{ e.description }}</s> <span class="badge b-grey" title="{{ e.void_reason }}">Dibatalkan</span>{% else %}{{ e.description }}{% endif %}{% if e.bill_payment %} <a href="{% url 'bill_detail' e.bill_payment.bill_id %}" class="muted" style="font-size:.8rem">tagihan</a>{% endif %}<br><small class="muted">{{ e.created_by.get_full_name|default:"" }}</small></td>
+<td data-label="Kategori">{{ e.category_label }}</td><td data-label="No. bukti">{{ e.reference|default:"" }}{% if e.has_file %} <a href="{% url 'cash_file' e.pk %}" target="_blank" rel="noopener">bukti</a>{% endif %}</td>
+<td data-label="Masuk" class="num">{% if e.amount_in %}{{ e.amount_in|angka }}{% endif %}</td><td data-label="Keluar" class="num">{% if e.amount_out %}{{ e.amount_out|angka }}{% endif %}</td>
+<td data-label="Saldo" class="num">{% if not e.is_void %}{{ e.running|angka }}{% endif %}</td>
+<td class="nowrap">{% if not e.is_void and not e.bill_payment %}<form method="post" action="{% url 'cash_void' e.pk %}" class="inline js-reason" data-ask="Alasan membatalkan transaksi ini?{% if e.transfer_key %} (pasangan transfernya ikut dibatalkan){% endif %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="reason" value=""><button class="btn btn-sm" type="submit">Batal</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8" class="empty">Belum ada transaksi {{ book_label }} di bulan ini.</td></tr>{% endfor %}
+</tbody></table></div></div>
+
+<div class="grid grid-2">
+<div class="panel"><h2>Catat transaksi</h2>
+<form method="post" action="{% url 'cash_add' book %}" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="branch" value="{{ branch.pk }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+<div class="form-grid">{% field form.direction %}{% field form.date %}{% field form.amount %}{% field form.category %}</div>
+{% field form.description %}<div class="form-grid">{% field form.reference %}{% field form.file %}</div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan ke {{ book_label }} {{ branch.code }}</button></div></form></div>
+<div class="panel"><h2>{% if book == "besar" %}Isi Kas Kecil{% else %}Kembalikan ke Kas Besar{% endif %}</h2>
+<p class="muted" style="font-size:.85rem">Dana dipindah dari {{ book_label }} ke {{ other_label }} {{ branch.code }}: tercatat keluar di sini dan masuk di {{ other_label }}.</p>
+<form method="post" action="{% url 'cash_transfer' book %}">{% csrf_token %}<input type="hidden" name="branch" value="{{ branch.pk }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+<div class="form-grid">{% field tform.date %}{% field tform.amount %}</div>{% field tform.description %}
+<div class="form-actions"><button class="btn" type="submit">Pindahkan ke {{ other_label }}</button></div></form></div>
+</div>
+<script>
+document.querySelectorAll("form.js-reason").forEach(function (f) {
+  f.addEventListener("submit", function (e) {
+    var r = prompt(f.dataset.ask || "Alasan pembatalan:");
+    if (!r) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    f.querySelector('[name="reason"]').value = r;
+  }, true);
+});
+</script>
+{% endblock %}

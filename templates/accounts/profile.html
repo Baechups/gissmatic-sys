@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Profil saya{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Profil saya</h1><span class="muted">{{ request.user.display_name }}{% if request.user.sales_code %} · kode sales {{ request.user.sales_code }}{% endif %}</span></div>
+<div class="panel" style="max-width:640px"><form method="post" enctype="multipart/form-data">{% csrf_token %}{% include "partials/form_errors.html" %}
+{% field form.signature_title %}{% field form.default_price_up %}
+<h2 style="margin-top:.6rem">Tanda tangan</h2>
+{% include "accounts/_signature_preview.html" with u=request.user %}
+{% field form.signature %}{% field form.remove_signature %}
+<div class="callout">Tanda tangan dibubuhkan otomatis pada penawaran dan invoice yang Anda buat (bisa dimatikan per dokumen). Dokumen yang sudah dibuat tetap memakai tanda tangan saat dokumen itu dibuat.</div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan</button><a class="btn" href="{% url 'password_change' %}">Ganti kata sandi</a></div></form></div>
+<div class="panel" id="push-box" style="max-width:640px" data-key="{{ push_key }}"><h2>Notifikasi di HP ini</h2>
+<p class="muted" style="margin:.2rem 0 .7rem">Notifikasi dan chat baru masuk ke HP ini walau aplikasi sedang ditutup. Berlaku per HP: nyalakan di setiap HP yang dipakai. Keluar (logout) mematikannya untuk HP itu.</p>
+<div class="form-actions" style="align-items:center"><button class="btn btn-primary" type="button" data-push-btn hidden>Aktifkan notifikasi</button><span class="muted" data-push-state>Memeriksa…</span></div></div>
+{% endblock %}

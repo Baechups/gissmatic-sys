@@ -1,0 +1,77 @@
+{% extends "base.html" %}{% load erp %}{% block title %}{% if po %}Ubah {{ po.number }}{% else %}Buat PO supplier{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if po %}Ubah PO {{ po.number }}{% else %}Buat PO ke supplier{% endif %}</h1><div class="actions"><a class="btn" href="{% if po %}{% url 'supplier_po_detail' po.pk %}{% else %}{% url 'finance_purchase' %}{% endif %}">Batal</a></div></div>
+<form method="post" novalidate id="po-form">{% csrf_token %}{% include "partials/form_errors.html" with form=header %}
+{% if lines.non_form_errors %}<div class="form-errors"><ul>{% for e in lines.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="panel"><div class="form-grid">{% if po %}<div class="field"><label>Cabang</label><input class="input" value="{{ po.branch.name }}" disabled>{{ header.branch.as_hidden }}</div>{% else %}{% field header.branch %}{% endif %}{% field header.date %}
+{% field header.number %}{% field header.subject %}{% field header.supplier %}{% field header.supplier_attn %}{% field header.supplier_phone %}{% field header.supplier_fax %}
+{% field header.franco %}{% field header.delivery_term %}
+{% field header.payment_term %}<div class="field{% if header.tax_rate.errors %} has-error{% endif %}"><label>Harga</label><div class="po-radios">{% for r in header.price_mode %}<label>{{ r.tag }} {{ r.choice_label }}</label>{% endfor %}<span class="po-ppn">PPN {{ header.tax_rate }} %</span></div>{% for e in header.tax_rate.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
+<div class="field full"><label>Delivery address</label>{{ header.delivery_to }}<div class="help">{{ header.delivery_to.help_text }}</div></div>
+<div class="full">{% field header.note_box %}</div>
+<div class="callout full" style="margin:0">{% if self_approve %}Anda pemberi approval — PO ini <b>langsung disetujui</b> saat disimpan; PDF memakai tanda tangan, stempel &amp; nama Anda.{% else %}Setelah disimpan, PO <b>menunggu approval</b> Finance (Ce Dewi) / Admin / Owner untuk dicek. PDF bisa diunduh setelah disetujui, dengan tanda tangan, stempel &amp; nama yang menyetujui.{% endif %}</div>
+<div class="full">{% field header.notes %}</div></div></div>
+<div class="panel" data-formset="lines"><h2>Barang</h2>{{ lines.management_form }}
+<div class="table-wrap lines-wrap"><table class="table lines-table"><thead><tr><th>Tipe</th><th>Deskripsi</th><th class="num">Qty</th><th>Satuan</th><th class="num">Harga (Rp)</th><th class="num">Jumlah</th><th></th></tr></thead><tbody>
+{% for f in lines %}<tr class="line"><td data-label="Tipe">{{ f.type_code }}{% for e in f.type_code.errors %}<div class="err">{{ e }}</div>{% endfor %}</td><td data-label="Deskripsi">{{ f.description }}</td><td data-label="Qty">{{ f.qty }}{% for e in f.qty.errors %}<div class="err">{{ e }}</div>{% endfor %}</td><td data-label="Satuan">{{ f.uom }}</td><td data-label="Harga">{{ f.unit_price }}{% for e in f.unit_price.errors %}<div class="err">{{ e }}</div>{% endfor %}</td><td data-label="Jumlah" class="num js-line-total">0</td><td><span hidden>{{ f.DELETE }}</span><button class="btn btn-sm btn-danger js-remove" type="button">✕</button></td></tr>{% endfor %}
+</tbody></table></div><button class="btn" type="button" data-add-row>+ Tambah barang</button>
+<template data-row><tr class="line"><td data-label="Tipe">{{ lines.empty_form.type_code }}</td><td data-label="Deskripsi">{{ lines.empty_form.description }}</td><td data-label="Qty">{{ lines.empty_form.qty }}</td><td data-label="Satuan">{{ lines.empty_form.uom }}</td><td data-label="Harga">{{ lines.empty_form.unit_price }}</td><td data-label="Jumlah" class="num js-line-total">0</td><td><button class="btn btn-sm btn-danger js-remove" type="button">✕</button></td></tr></template>
+<p class="muted" style="font-size:.8rem">Tipe yang cocok dengan SKU di katalog otomatis terhubung ke barangnya (deskripsi kosong diisi nama barang). Harga beli PO ini dipakai untuk menghitung nilai stok di Finance → Stock.</p>
+<div class="totals"><div class="row"><span>Subtotal</span><span id="po-sub">Rp 0</span></div><div class="row"><span>PPN</span><span id="po-tax">Rp 0</span></div><div class="row grand"><span>Total</span><span id="po-total">Rp 0</span></div></div></div>
+{{ po_js|json_script:"po-data" }}
+<style>.po-radios{display:flex;gap:18px;flex-wrap:wrap;align-items:center;min-height:2.6rem}.po-radios label{display:flex;gap:6px;align-items:center;font-weight:400;margin:0;white-space:nowrap}.po-radios input[type=radio]{width:auto;flex:none;margin:0}
+.po-ppn{display:flex;align-items:center;gap:6px}.po-note-box{color:#c00;font-weight:600}</style>
+<datalist id="supplier-list">{% for s in suppliers %}<option value="{{ s }}">{% endfor %}</datalist>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan PO</button></div></form>
+<script>
+(function () {
+  var form = document.getElementById("po-form");
+  function num(v) { var x = parseFloat(String(v || "").replace(",", ".")); return isNaN(x) ? 0 : x; }
+  function rp(n) { return "Rp " + Math.round(n).toLocaleString("id-ID"); }
+  function calc() {
+    var sub = 0;
+    form.querySelectorAll("tr.line").forEach(function (tr) {
+      if (tr.style.display === "none") return;
+      var q = tr.querySelector(".js-qty"), p = tr.querySelector(".js-price"), t = tr.querySelector(".js-line-total");
+      var v = Math.round(num(q && q.value) * num(p && p.value));
+      sub += v; if (t) t.textContent = Math.round(v).toLocaleString("id-ID");
+    });
+    var mode = (form.querySelector("[name=price_mode]:checked") || {}).value || "excl";
+    var rate = num(document.getElementById("id_tax_rate").value), dpp = sub, tax = 0;
+    if (mode === "excl") tax = Math.round(sub * rate / 100);
+    else if (mode === "incl") { dpp = Math.round(sub * 100 / (100 + rate)); tax = sub - dpp; }
+    document.getElementById("id_tax_rate").disabled = mode === "none";
+    document.getElementById("po-sub").textContent = rp(dpp);
+    document.getElementById("po-tax").textContent = rp(tax);
+    document.getElementById("po-total").textContent = rp(dpp + tax);
+  }
+  /* v1.10.32: nomor PO per tanggal+cabang, kontak supplier dari PO terakhir */
+  var D = JSON.parse(document.getElementById("po-data").textContent);
+  var numEl = form.querySelector("[name=number]"), dateEl = form.querySelector("[name=date]"), brEl = form.querySelector("select[name=branch]");
+  function autoNo() {
+    if (!numEl || !dateEl || !dateEl.value) return "";
+    var p = dateEl.value.split("-"), code = brEl ? D.branches[brEl.value] : null;
+    return p.length === 3 && code ? "GIS" + p[2] + p[1] + p[0] + "-" + code : "";
+  }
+  function syncNo() {      // contoh nomor di placeholder; urutan per supplier dihitung server saat disimpan
+    var n = autoNo();
+    if (n && !numEl.disabled) numEl.placeholder = "Otomatis: " + n + "-001, -002, … (per supplier)";
+  }
+  syncNo();
+  if (dateEl) dateEl.addEventListener("change", syncNo);
+  if (brEl) brEl.addEventListener("change", syncNo);
+  var sup = form.querySelector("[name=supplier]");
+  sup.addEventListener("change", function () {
+    var c = D.contacts[sup.value.trim()];
+    if (!c) return;
+    [["supplier_attn", c.attn], ["supplier_phone", c.phone], ["supplier_fax", c.fax]].forEach(function (x) {
+      var el = form.querySelector("[name=" + x[0] + "]");
+      if (el && !el.value && x[1]) el.value = x[1];
+    });
+  });
+  form.addEventListener("input", calc); form.addEventListener("change", calc);
+  form.addEventListener("click", function () { setTimeout(calc, 0); });
+  calc();
+})();
+</script>
+{% endblock %}

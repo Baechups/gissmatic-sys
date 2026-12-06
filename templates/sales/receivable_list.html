@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Piutang{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Piutang pelanggan</h1><div class="actions"><a class="btn" href="?{{ request.GET.urlencode }}&amp;export=xlsx">Export Excel</a></div></div>
+<div class="panel">
+<form class="filters" method="get"><div class="f grow"><label>Cari pelanggan</label><input class="input" name="q" value="{{ q }}" placeholder="Nama pelanggan"></div>
+{% include "partials/branch_filter.html" %}
+<div class="f"><label>Sales</label><select class="input" name="mine"><option value="">Semua sales</option><option value="1" {% if mine %}selected{% endif %}>Transaksi saya</option></select></div>
+<button class="btn">Terapkan</button></form>
+{% include "sales/_aging.html" with tot=tot %}
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Pelanggan</th>{% for k, label in buckets %}<th class="num">{{ label }}</th>{% endfor %}<th class="num">Total</th><th></th></tr></thead><tbody>
+{% for c in custs %}<tr><td data-label="Pelanggan"><a href="{% url 'customer_detail' c.customer.pk %}"><b>{{ c.customer.name }}</b></a> <small class="muted">· {{ c.n }} transaksi</small></td>
+{% for k, label in buckets %}<td data-label="{{ label }}" class="num{% if k == 'd90' and c.d90 %} t-danger{% elif k == 'd60' and c.d60 or k == 'd30' and c.d30 %} t-warn{% endif %}">{% with v=c|get_item:k %}{% if v %}{{ v|rupiah }}{% else %}<span class="muted">–</span>{% endif %}{% endwith %}</td>{% endfor %}
+<td data-label="Total" class="num"><b>{{ c.total|rupiah }}</b></td><td class="nowrap"><a class="btn btn-sm" href="{% url 'customer_statement' c.customer.pk %}">Statement</a></td></tr>
+{% empty %}<tr><td colspan="8" class="empty">Tidak ada piutang. Semua tagihan sudah lunas.</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted" style="font-size:.8rem">Umur dihitung dari jatuh tempo invoice. "Belum invoice" = penjualan terkonfirmasi yang invoicenya belum dibuat.</p></div>
+{% endblock %}

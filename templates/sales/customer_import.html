@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Impor pelanggan{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Impor pelanggan (Excel)</h1><div class="actions"><a class="btn" href="{% url 'customer_list' %}">Kembali</a></div></div>
+<div class="panel" style="max-width:820px">
+<p style="margin-top:0">Kolom yang dibaca dari baris pertama: <b>Pelanggan</b>, <b>Nama di surat</b>, <b>Attn</b>, <b>Kota pelanggan</b>, <b>Telp</b>, <b>Email</b>, <b>Termin (hari)</b>. Kolom lain diabaikan. Sheet <b>Kontak</b> (Pelanggan, Attn, Bagian, HP / Telp, Email) menambahkan semua orang per PT; tanpa sheet itu, Attn "Ibu Ida, Ibu Nita" dipecah jadi 2 kontak. Kontak yang sudah ada tidak dobel.
+Pelanggan yang namanya sudah ada (tanpa melihat PT/CV, titik, huruf besar/kecil) <b>diperbarui</b>, selain itu <b>dibuat baru</b>.</p>
+<form method="post" enctype="multipart/form-data" class="filters">{% csrf_token %}
+<div class="f grow"><label>File Excel (.xlsx)</label><input class="input" type="file" name="file" accept=".xlsx" required></div>
+<div class="f"><label class="check" style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" name="overwrite" value="1" {% if overwrite %}checked{% endif %}> Timpa data yang sudah terisi</label></div>
+<button class="btn btn-primary" type="submit">Cek dulu</button></form>
+<p class="muted" style="font-size:.82rem;margin:0">Tanpa centang "timpa": hanya kolom yang masih kosong yang diisi — data yang sudah Anda ketik di ERP tidak berubah.</p>
+</div>
+{% if preview %}
+<div class="panel">
+<div class="panel-head"><h2>Pratinjau</h2><span class="badge b-ok">{{ counts.baru }} baru</span><span class="badge b-info">{{ counts.ubah }} diperbarui</span><span class="badge b-grey">{{ counts.sama }} tidak berubah</span>
+<div class="actions"><form method="post">{% csrf_token %}<input type="hidden" name="confirm" value="{{ token }}"><button class="btn btn-primary" type="submit"{% if not counts.baru and not counts.ubah %} disabled{% endif %}>Simpan {{ counts.baru|add:counts.ubah }} pelanggan</button></form></div></div>
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Baris</th><th>Status</th><th>Pelanggan</th><th>Kontak (Attn)</th><th>Kota</th><th>Telp</th><th>Email</th><th class="num">Termin</th><th>Perubahan</th></tr></thead><tbody>
+{% for p in preview %}<tr class="{% if p.action == 'sama' %}row-muted{% endif %}"><td data-label="Baris">{{ p.row }}</td>
+<td data-label="Status"><span class="badge {% if p.action == 'baru' %}b-ok{% elif p.action == 'ubah' %}b-info{% else %}b-grey{% endif %}">{{ p.action }}</span></td>
+<td data-label="Pelanggan"><b>{{ p.name }}</b>{% if p.current_name and p.current_name != p.name %}<br><small class="muted">di ERP: {{ p.current_name }}</small>{% endif %}</td>
+<td data-label="Kontak">{% for k in p.contacts %}{% if forloop.counter0 < 3 %}{{ k.name }}{% if not forloop.last and forloop.counter0 < 2 %}, {% endif %}{% endif %}{% empty %}–{% endfor %}{% if p.contacts|length > 3 %} <span class="badge b-grey">+{{ p.contacts|length|add:"-3" }}</span>{% endif %}</td><td data-label="Kota">{{ p.city|default:"–" }}</td><td data-label="Telp">{{ p.phone|default:"–" }}</td><td data-label="Email">{{ p.email|default:"–" }}</td>
+<td data-label="Termin" class="num">{% if p.payment_terms_days is not None %}{{ p.payment_terms_days }} hr{% else %}–{% endif %}</td>
+<td data-label="Perubahan">{% if p.action == 'ubah' %}<small>{% for f, ch in p.changes.items %}{{ labels|get_item:f }}: <span class="muted">{{ ch.0|default:"(kosong)" }}</span> → {{ ch.1 }}<br>{% endfor %}{% if p.new_contacts %}Kontak baru: {{ p.new_contacts|join:", " }}{% endif %}</small>{% elif p.action == 'baru' %}<small class="muted">pelanggan baru</small>{% else %}<small class="muted">sudah sama / sudah terisi</small>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endif %}
+{% endblock %}

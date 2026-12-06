@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load static %}{% block title %}Panduan{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Panduan ERP</h1><span class="muted">Cara pakai ERP Gissmatic per peran{% if version %} · versi {{ version }}{% endif %}</span>
+<div class="actions no-print"><span class="g-find"><input class="input" id="g-q" type="text" placeholder="Cari di panduan, mis. surat jalan" autocomplete="off" aria-label="Cari di panduan"><span class="g-count" id="g-count" aria-live="polite"></span></span>
+<button type="button" class="btn" data-print>Cetak / PDF</button></div></div>
+
+{% if roles %}<div class="callout no-print">Anda login sebagai <b>{{ roles|join:", " }}</b>. Bagian untuk Anda: {% for s in yours %}{% if not forloop.first %}{% if forloop.last %} dan {% else %}, {% endif %}{% endif %}<a href="#{{ s.id }}"><b>{{ s.title }}</b></a>{% endfor %}. Panduan ini selalu mengikuti versi ERP terbaru.</div>{% endif %}
+
+<div class="g-grid">
+  <nav class="panel g-toc no-print" aria-label="Isi panduan"><h3>Isi panduan</h3>
+    {% for t in toc %}<a href="#{{ t.id }}"{% if t.mine %} class="mine"{% endif %}><span>{{ t.title }}</span>{% if t.mine %}<span class="b">Peran Anda</span>{% endif %}<span class="n" hidden></span></a>
+    {% endfor %}</nav>
+  <article class="panel guide" id="guide">
+{% include guide_template %}
+  </article>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/guide.js' %}"></script>{% endblock %}

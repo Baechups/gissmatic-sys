@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Kategori barang{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Kategori Barang</h1></div>
+<div class="panel" style="max-width:600px"><form method="post" action="{% url 'category_list' %}" class="filters">{% csrf_token %}<div class="f grow"><label>Nama kategori baru</label>{{ form.name }}</div><button class="btn btn-primary" type="submit">Tambah</button></form>
+{% for e in form.name.errors %}<div class="err" style="color:var(--danger)">{{ e }}</div>{% endfor %}
+<table class="table"><thead><tr><th>Nama</th><th class="num">Jumlah barang</th></tr></thead><tbody>{% for c in categories %}<tr><td><a href="{% url 'product_list' %}?category={{ c.pk }}">{{ c.name }}</a></td><td class="num">{{ c.n }}</td></tr>{% empty %}<tr><td colspan="2" class="empty">Belum ada kategori.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

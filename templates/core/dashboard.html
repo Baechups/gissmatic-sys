@@ -1,0 +1,96 @@
+{% extends "base.html" %}{% load erp static i18n %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Dashboard</h1>{% if dash_cards %}<span class="dash-hint">Tahan lalu geser kartu untuk mengatur · ⋯ untuk ukuran / hapus</span>{% endif %}
+<div class="actions"><span class="muted" style="align-self:center">{{ today|tgl_panjang }}</span>{% if dash_choices %}<button type="button" class="btn" data-wpick>⚙ Atur widget</button>{% endif %}{% if caps.sales_manage %}<a class="btn btn-primary" href="{% url 'quotation_create' %}"><svg class="ic"><use href="#i-plus"/></svg>{% translate "Penawaran" context "satu" %}</a><a class="btn" href="{% url 'sale_create' %}"><svg class="ic"><use href="#i-plus"/></svg>{% translate "Penjualan" context "satu" %}</a>{% endif %}</div></div>
+
+{# v1.10.23: kartu dashboard bisa diatur sendiri (core/dashlayout.py + static/js/dashlayout.js) #}
+<div class="mx dwg" id="dwg" data-save="{% url 'dashboard_layout' %}" data-csrf="{{ csrf_token }}">
+{% for w in dash_cards %}<div class="dw" data-w="{{ w.key }}" data-s="{{ w.size }}" data-label="{{ w.label }}">
+{% if w.key == "penjualan" %}{% with c=mx_cards.sales %}
+<a class="kc" href="{% url 'sale_list' %}"><span class="kc-k">Penjualan bulan ini <em>Rincian ›</em></span>
+  <span class="kc-v"><small>Rp</small>{{ c.num.0 }} {{ c.num.1 }}</span>
+  <span class="kc-s">{% if c.delta is not None %}<em class="mx-badge {% if c.delta >= 0 %}up{% else %}down{% endif %}">{% if c.delta >= 0 %}+{% endif %}{{ c.delta|floatformat:"0" }}%</em> vs {{ c.prev }} · {% endif %}<b>{{ c.count }}</b> transaksi</span>
+  {% include "core/_dash_branches.html" with rows=c.branches %}
+  <span class="kc-spark" aria-hidden="true">{% for h in c.spark %}<i style="height:{{ h }}%"></i>{% endfor %}</span></a>{% endwith %}
+{% elif w.key == "harian" %}{% with c=mx_daily %}
+<a class="kc" href="{% url 'sale_list' %}?date_from={{ c.iso }}&amp;date_to={{ c.iso }}"><span class="kc-k">Penjualan harian <em>Rincian ›</em></span>
+  <span class="dd-top"><span><span class="kc-s">Hari ini · {{ c.today }}</span><span class="kc-v"><small>Rp</small>{{ c.num.0 }} {{ c.num.1 }}</span></span>
+    <span class="kc-s">{% if c.delta is not None %}<em class="mx-badge {% if c.delta >= 0 %}up{% else %}down{% endif %}">{% if c.delta >= 0 %}+{% endif %}{{ c.delta|floatformat:"0" }}%</em> vs kemarin (Rp {{ c.prev.0 }} {{ c.prev.1 }}) · {% else %}Kemarin tidak ada penjualan · {% endif %}<b>{{ c.count }}</b> transaksi</span></span>
+  {% include "core/_dash_branches.html" with rows=c.branches %}
+  <span class="dd-bars" aria-hidden="true">{% for d in c.days %}<span class="b{% if d.now %} now{% endif %}" title="{{ d.day }} {{ d.date|date:'j/n' }}: {{ d.value|rupiah }} · {{ d.count }} transaksi"><em>{{ d.mil }}</em><i style="height:{{ d.h }}%"></i><span><small>{{ d.day }} </small>{{ d.date.day }}</span></span>{% endfor %}</span>
+  <span class="dd-foot"><span>14 hari terakhir · angka dalam juta</span><span>Rata-rata/hari kerja <b>Rp {{ c.avg.0 }} {{ c.avg.1 }}</b></span>{% if c.best %}<span>Tertinggi <b>{{ c.best.label }} · Rp {{ c.best.num.0 }} {{ c.best.num.1 }}</b></span>{% endif %}</span></a>{% endwith %}
+{% elif w.key == "pembayaran" %}{% with c=mx_cards.paid %}
+<a class="kc" href="{% url 'payment_list' %}"><span class="kc-k">Pembayaran masuk <em>Rincian ›</em></span>
+  <span class="kc-v"><small>Rp</small>{{ c.num.0 }} {{ c.num.1 }}</span>
+  <span class="kc-s">{% if c.pct is not None %}<b>{{ c.pct|floatformat:"0" }}%</b> dari penjualan bulan ini · {% endif %}{{ c.count }} pembayaran</span>
+  <span class="kc-spark" aria-hidden="true">{% for h in c.spark %}<i style="height:{{ h }}%"></i>{% endfor %}</span></a>{% endwith %}
+{% elif w.key == "piutang" %}{% with c=mx_cards.recv %}
+<a class="kc" href="{% url 'receivable_list' %}"><span class="kc-k">Piutang <em>Rincian ›</em></span>
+  <span class="kc-v"><small>Rp</small>{{ c.num.0 }} {{ c.num.1 }}</span>
+  <span class="kc-s"><b>{{ c.count }}</b> transaksi belum lunas</span>
+  <span class="kc-s">{% if c.late_n %}<em class="mx-badge down">Lewat jatuh tempo</em> Rp {{ c.late.0 }} {{ c.late.1 }} · {{ c.late_n }} trx{% else %}<em class="mx-badge up">Tidak ada yang lewat jatuh tempo</em>{% endif %}</span></a>{% endwith %}
+{% elif w.key == "kpi" %}
+  <div class="mx-kpis mx-kpis-few">{% for k in mx_kpis %}
+    <a class="mx-kpi" href="{% url k.href %}"><span class="mx-k">{{ k.label }}</span>
+      <span class="mx-v">{% if k.unit and k.unit != "%" and k.unit != "barang" %}<small class="mx-rp">Rp</small>{% endif %}{{ k.num }}<small>{{ k.unit }}</small>{% if k.badge %}<em class="mx-badge {{ k.tone }}">{{ k.badge }}</em>{% endif %}</span></a>{% endfor %}
+  </div>
+{% elif w.key == "arus" %}
+  <div class="mx-card mx-main">
+    <div class="mx-head"><h2>Arus Penjualan</h2><span class="mx-info" title="Penjualan = nilai transaksi dikonfirmasi. Pembayaran = uang masuk (tanpa nota kredit). Piutang = sisa tagihan di akhir bulan.">i</span>
+      <div class="mx-legend" id="mx-legend"></div>
+      <div class="mx-seg" role="tablist"><button type="button" data-range="12">1 tahun</button><button type="button" data-range="24" class="on">2 tahun</button></div></div>
+    <div class="mx-chart" id="mx-chart" aria-label="Grafik penjualan, pembayaran, dan piutang per bulan"></div>
+  </div>
+{% elif w.key == "pelanggan" %}
+    <div class="mx-card"><div class="mx-head"><h3>Pelanggan Teratas</h3><span class="mx-sub">12 bulan</span></div>
+      <p class="mx-note">3 pelanggan terbesar = <b>{{ mx_cust.top_share|floatformat:0 }}%</b> omzet</p>
+      {% if mx_cust.rows %}<div class="mx-conc" id="mx-conc"></div>
+      <ol class="mx-names">{% for r in mx_cust.rows|slice:":5" %}<li><span>{{ r.name }}</span><b>{{ r.share|floatformat:0 }}%</b></li>{% endfor %}</ol>
+      {% else %}<p class="mx-empty">Belum ada penjualan.</p>{% endif %}</div>
+{% elif w.key == "umur" %}
+    <div class="mx-card"><div class="mx-head"><h3>Umur Piutang</h3><a class="mx-sub" href="{% url 'receivable_list' %}">Rincian ›</a></div>
+      <p class="mx-big">{% if mx_aging.total %}<small class="mx-rp">Rp</small>{{ mx_aging.total|rupiah_short }}{% else %}Tidak ada piutang{% endif %}</p>
+      <div class="mx-stack">{% for r in mx_aging.rows %}{% if r.pct %}<i style="width:{{ r.pct|stringformat:'s' }}%;background:{{ r.color }}" title="{{ r.label }}: {{ r.value|rupiah }}"></i>{% endif %}{% endfor %}</div>
+      <ul class="mx-list">{% for r in mx_aging.rows %}<li><span class="mx-dot" style="background:{{ r.color }}"></span><span>{{ r.label }}</span><b>{{ r.value|rupiah_short }}</b><em>{{ r.pct|floatformat:0 }}%</em></li>{% endfor %}</ul></div>
+{% elif w.key == "kategori" %}
+    <div class="mx-card"><div class="mx-head"><h3>Penjualan per Kategori</h3><span class="mx-sub">12 bulan</span></div>
+      <ul class="mx-hbars">{% for r in mx_cat.rows %}<li><div class="mx-hl"><span>{{ r.name }}</span><em>{{ r.pct|floatformat:0 }}%</em></div><div class="mx-track"><i style="width:{{ r.pct|stringformat:'s' }}%"></i></div></li>{% empty %}<li class="mx-empty">Belum ada penjualan.</li>{% endfor %}</ul></div>
+{% elif w.key == "kas" %}
+    <div class="mx-card"><div class="mx-head"><h3>Pengeluaran Kas</h3><span class="mx-sub">bulan ini</span></div>
+      <p class="mx-big">{% if mx_cash.total %}<small class="mx-rp">Rp</small>{{ mx_cash.total|rupiah_short }}{% else %}Belum ada{% endif %}</p>
+      <ul class="mx-hbars">{% for r in mx_cash.rows %}<li><div class="mx-hl"><span>{{ r.name }}</span><em>{{ r.pct|floatformat:0 }}%</em></div><div class="mx-track two"><i style="width:{{ r.pct|stringformat:'s' }}%"></i></div></li>{% endfor %}</ul></div>
+{% elif w.key == "followup" %}
+<div class="panel followup-card"><div class="panel-head"><h2>Penawaran perlu follow up</h2><span class="badge {% if followups %}b-warn{% else %}b-ok{% endif %}">{{ followups|length }}</span><div class="actions"><a class="btn btn-sm" href="{% url 'quotation_list' %}?followup=1">Lihat daftar</a></div></div>
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Nomor</th><th>{% translate "Pelanggan" context "satu" %}</th><th>Attn</th><th>Berlaku s/d</th><th></th></tr></thead><tbody>
+{% for x in followups %}<tr><td data-label="Nomor"><b>{{ x.number }}</b>{% if x.kind == "project" %} <span class="badge b-grey">Project</span>{% endif %}</td><td data-label="Pelanggan">{{ x.customer_name }}</td><td data-label="Attn">{{ x.attn|default:"–" }}{% if x.phone %}<br><small class="muted">{{ x.phone }}</small>{% endif %}</td>
+<td data-label="Berlaku s/d" class="nowrap">{{ x.valid_until|tgl }} {% if x.followup == "hari_ini" %}<span class="badge b-err">Habis hari ini</span>{% else %}<span class="badge b-warn">Habis besok</span>{% endif %}</td>
+<td class="nowrap"><a class="btn btn-sm" href="{% if x.kind == "project" %}{% url 'project_detail' x.pk %}{% else %}{% url 'quotation_detail' x.pk %}{% endif %}">Follow up</a></td></tr>
+{% empty %}<tr><td colspan="5" class="empty">Tidak ada penawaran yang perlu di-follow up hari ini.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% elif w.key == "transaksi" %}
+<div class="panel"><div class="panel-head"><h2>Transaksi Terbaru</h2><div class="actions"><a class="btn btn-sm" href="{% url 'sale_list' %}">Semua</a></div></div>
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Tanggal</th><th>Nomor</th><th>{% translate "Pelanggan" context "satu" %}</th><th class="num">Total</th><th>Status</th></tr></thead><tbody>
+{% for s in recent_sales %}<tr><td data-label="Tanggal">{{ s.date|tgl }}</td><td data-label="Nomor"><a href="{% url 'sale_detail' s.pk %}"><b>{{ s.number }}</b></a></td><td data-label="Pelanggan">{{ s.customer_name }}</td><td data-label="Total" class="num"><b>{{ s.total|rupiah }}</b></td><td data-label="Status">{% include "partials/sale_status.html" %} {% include "partials/pay_status.html" %}</td></tr>
+{% empty %}<tr><td colspan="5" class="empty">Belum ada transaksi.</td></tr>{% endfor %}</tbody></table></div></div>
+{% elif w.key == "stok" %}
+<div class="panel"><div class="panel-head"><h2>Stok rendah</h2><span class="badge {% if low_stock_n %}b-err{% else %}b-ok{% endif %}">{{ low_stock_n }}</span><div class="actions"><a class="btn btn-sm" href="{% url 'low_stock' %}">Semua</a></div></div>
+<div class="table-wrap"><table class="table"><thead><tr><th>Barang</th><th>Gudang</th><th class="num">Stok</th><th class="num">Min.</th></tr></thead><tbody>
+{% for lv in low_stock %}<tr><td><a href="{% url 'product_detail' lv.product.pk %}">{{ lv.product.sku }}</a><br><small>{{ lv.product.name }}</small></td><td>{{ lv.warehouse.name }}</td><td class="num"><b style="color:var(--danger)">{{ lv.qty|qty }}</b> {{ lv.product.unit }}</td><td class="num">{{ lv.product.min_stock|qty }}</td></tr>
+{% empty %}<tr><td colspan="4" class="empty">Semua stok di atas batas minimum.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+</div>{% endfor %}
+{% if dash_choices %}<button type="button" class="dw-add" data-wpick><b>+ Tambah widget</b><span>Penjualan harian, arus penjualan, umur piutang, dll.</span></button>{% endif %}
+</div>
+{% if dash_choices %}<div class="wpick" id="wpick" role="dialog" aria-label="Widget dashboard" hidden>
+  <div class="wpick-h"><b>Widget dashboard</b><button type="button" class="wpick-x" data-wpick-close aria-label="Tutup">✕</button></div>
+  <p>Nyalakan yang ingin tampil. Hanya untuk akun Anda, tidak mengubah dashboard user lain.</p>
+  <div class="wpick-list">{% for w in dash_choices %}<label class="wpick-row"><span><b>{{ w.label }}</b>{% if w.desc %}<em>{{ w.desc }}</em>{% endif %}</span><input type="checkbox" class="tg" data-key="{{ w.key }}"{% if w.on %} checked{% endif %}></label>{% endfor %}</div>
+  <div class="wpick-f"><button type="button" class="link-btn" data-wpick-reset>Kembalikan ke bawaan</button><span class="muted">Daftar mengikuti hak akses</span></div>
+</div>{% endif %}
+{% if can_sales %}{{ mx_series|json_script:"mx-series" }}{{ mx_cust.rows|json_script:"mx-cust" }}{% endif %}
+
+{% if not can_sales and not can_stock %}
+<div class="panel"><p>Akun Anda belum memiliki peran. Hubungi Admin.</p></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if can_sales %}<script src="{% static 'js/dashboard.js' %}"></script>{% endif %}{% if dash_choices %}<script src="{% static 'js/dashlayout.js' %}"></script>{% endif %}{% endblock %}

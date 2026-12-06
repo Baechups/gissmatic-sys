@@ -1,0 +1,72 @@
+{% extends "base.html" %}{% load erp static %}{% block title %}{% if quo %}Ubah {{ quo.number }}{% else %}Penawaran baru{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if quo %}Ubah penawaran {{ quo.number }}{% else %}Penawaran baru{% endif %}</h1>{% if not quo %}<span class="autosave-status"{% if not autosave_id %} hidden{% endif %}>{% if autosave_id %}Melanjutkan draft otomatis{% endif %}</span>{% endif %}
+{% if quo %}<span class="muted">dibuat oleh {{ quo.created_by.display_name|default:"–" }}</span>{% endif %}
+<div class="actions"><a class="btn" href="{% if quo %}{% url 'quotation_detail' quo.pk %}{% else %}{% url 'quotation_list' %}{% endif %}">Batal</a></div></div>
+<form method="post" novalidate id="q-form"{% if not quo %} data-autosave-url="{% url 'quotation_autosave' %}" data-kind="item"{% endif %}>{% csrf_token %}<input type="hidden" name="autosave_id" value="{{ autosave_id }}">{% include "partials/form_errors.html" with form=header %}
+{% if lines.non_form_errors %}<div class="form-errors"><ul>{% for e in lines.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{{ header.token }}{{ header.new_contacts }}
+<div class="grid grid-2">
+<div class="panel"><h2>Kepada</h2>
+  <div class="form-grid">
+    <div>{% field header.customer %}<small><a href="{% url 'customer_create' %}?next={{ request.path|urlencode }}">+ Pelanggan baru</a></small></div>{% field header.customer_name %}
+    {% field header.attn %}{% field header.location %}{% field header.phone %}{% field header.email %}
+  </div>
+</div>
+<div class="panel"><h2>Surat</h2>
+  {% field header.number %}{{ header.number_auto }}
+  <div class="form-grid">{% field header.date %}{% field header.city %}{% field header.lamp %}{% field header.subject %}
+  {% if header.sales_code %}{% field header.sales_code %}{% endif %}{% field header.brand %}</div>
+  {% field header.intro %}
+</div>
+</div>
+
+<div class="panel" id="q-editor" data-search-url="{% url 'product_search' %}" data-round="{{ cs.price_round_to }}" data-new="{% if quo or header.is_bound or autosave_id %}0{% else %}1{% endif %}">
+<div class="panel-head"><h2>Barang</h2><span class="muted" style="font-size:.85rem">Ketik SKU/nama untuk mengambil dari katalog & price list, atau ketik bebas untuk barang di luar katalog.</span></div>
+{% if caps.pricelist_view %}<div class="form-grid price-calc" id="price-calc" data-step="{{ cs.price_level_step|stringformat:"s" }}">{% field header.eur_rate %}<div class="level-pick"><div>{% field header.price_up %}</div><div>{% field header.price_level %}</div><div>{% field header.price_minus %}</div></div><div id="manual-factor-box" hidden>{% field header.price_factor %}</div>{% if quo and quo.shipping_cost %}{% field header.shipping_cost help="Ongkir lama per penawaran — TIDAK dicetak (di PDF dibagi ke harga barang). Sebaiknya kosongkan dan isi Ongkir / pc di 'atur beda' tiap barang." %}{% else %}{{ header.shipping_cost.as_hidden }}{% endif %}</div>
+<p class="muted js-level-info" style="font-size:.8rem;margin-top:-.3rem"></p>
+{% else %}{{ header.shipping_cost.as_hidden }}{{ header.eur_rate.as_hidden }}{{ header.price_factor.as_hidden }}{{ header.price_level.as_hidden }}{{ header.price_minus.as_hidden }}{{ header.price_up.as_hidden }}{% endif %}
+{{ lines.management_form }}
+<div class="table-wrap lines-wrap"><table class="table lines-table q-lines"><thead><tr><th class="c-type">Type</th><th class="c-desc">Desc</th><th class="c-qty">Qty</th><th class="c-uom">Uom</th>{% if caps.pricelist_view %}<th class="c-p1">P1 · Harga</th>{% endif %}<th class="num c-price">@Price/Rp</th><th class="num c-total">Total/Rp</th><th class="c-stock">Stock</th><th class="c-x"></th></tr></thead>
+<tbody>
+{% for f in lines %}<tr class="line">
+<td data-label="Type"><div class="ac">{{ f.product }}{{ f.set_of }}{{ f.type_code }}<div class="ac-list" hidden></div></div><button class="btn btn-sm set-add js-set-add" type="button" title="Tambah komponen — barang dijual 1 set">+ Komponen</button>{% for e in f.type_code.errors %}<div class="err" style="color:var(--danger)">{{ e }}</div>{% endfor %}</td>
+<td data-label="Desc">{{ f.description }}</td>
+<td data-label="Qty">{{ f.qty }}{% for e in f.qty.errors %}<div class="err" style="color:var(--danger)">{{ e }}</div>{% endfor %}</td>
+<td data-label="Uom">{{ f.uom }}</td>
+{% if caps.pricelist_view %}{% include "partials/p1_cell.html" %}{% else %}<td hidden>{{ f.price_factor.as_hidden }}{{ f.price_level.as_hidden }}{{ f.price_minus.as_hidden }}{{ f.price_up.as_hidden }}{{ f.ship_per_unit.as_hidden }}{{ f.list_price.as_hidden }}{{ f.list_currency.as_hidden }}</td>{% endif %}
+<td data-label="@Price/Rp">{{ f.unit_price }}{% for e in f.unit_price.errors %}<div class="err" style="color:var(--danger)">{{ e }}</div>{% endfor %}</td>
+<td data-label="Total/Rp" class="num js-line-total">0</td>
+<td data-label="Stock">{{ f.stock_note }}</td>
+<td><span style="display:none">{{ f.DELETE }}</span><button class="btn btn-sm btn-danger js-remove" type="button" title="Hapus baris">✕</button></td></tr>{% endfor %}
+</tbody></table></div>
+<button class="btn" id="add-line" type="button">+ Tambah barang</button>
+<div class="totals" style="margin-top:1rem"><div class="row" id="q-ship-row"><span>Subtotal</span><span id="q-sub">Rp 0</span></div><div class="row" id="q-ship-row2"><span>Ongkos kirim</span><span id="q-ship">Rp 0</span></div><div class="row grand"><span>Total (belum PPN)</span><span id="q-total">Rp 0</span></div></div>
+</div>
+
+<div class="grid grid-2">
+<div class="panel"><h2>Syarat penawaran</h2>
+  {% field header.price_term help="Ganti \"...\" dengan kota tujuan, mis. Franco PATI. Terisi otomatis dari Kota pelanggan." %}
+  <div class="form-grid">{% field header.payment_term %}{% field header.payment_note %}</div>
+  {% field header.delivery_term %}{% field header.extra_terms %}{% field header.validity %}
+</div>
+<div class="panel"><h2>Penutup &amp; tanda tangan</h2>
+  {% field header.closing %}
+  <div class="form-grid">{% field header.signer_name %}{% field header.signer_title %}</div>
+  {% field header.show_grand_total %}
+  {% field header.use_signature %}
+  <p class="muted" style="font-size:.8rem;margin-top:-.4rem">{% if request.user.signature_data %}Memakai tanda tangan dari <a href="{% url 'profile' %}">Profil</a>.{% else %}Anda belum mengunggah tanda tangan — <a href="{% url 'profile' %}">unggah di Profil</a>.{% endif %}</p>
+  {% if header.use_stamp %}{% field header.use_stamp %}{% endif %}
+</div>
+</div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan penawaran</button></div>
+</form>
+<template id="line-template"><tr class="line">
+<td data-label="Type"><div class="ac">{{ lines.empty_form.product }}{{ lines.empty_form.set_of }}{{ lines.empty_form.type_code }}<div class="ac-list" hidden></div></div><button class="btn btn-sm set-add js-set-add" type="button" title="Tambah komponen — barang dijual 1 set">+ Komponen</button></td>
+<td data-label="Desc">{{ lines.empty_form.description }}</td><td data-label="Qty">{{ lines.empty_form.qty }}</td><td data-label="Uom">{{ lines.empty_form.uom }}</td>
+{% if caps.pricelist_view %}{% include "partials/p1_cell.html" with f=lines.empty_form %}{% else %}<td hidden>{{ lines.empty_form.price_factor.as_hidden }}{{ lines.empty_form.price_level.as_hidden }}{{ lines.empty_form.price_minus.as_hidden }}{{ lines.empty_form.price_up.as_hidden }}{{ lines.empty_form.ship_per_unit.as_hidden }}{{ lines.empty_form.list_price.as_hidden }}{{ lines.empty_form.list_currency.as_hidden }}</td>{% endif %}
+<td data-label="@Price/Rp">{{ lines.empty_form.unit_price }}</td><td data-label="Total/Rp" class="num js-line-total">0</td><td data-label="Stock">{{ lines.empty_form.stock_note }}</td>
+<td><button class="btn btn-sm btn-danger js-remove" type="button" title="Hapus baris">✕</button></td></tr></template>
+{{ wh_codes|json_script:"wh-codes" }}{{ cust_info|json_script:"cust-info" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/quotation.js' %}"></script><script src="{% static 'js/contacts.js' %}"></script><script src="{% static 'js/autosave.js' %}"></script>{% endblock %}

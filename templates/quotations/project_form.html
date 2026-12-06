@@ -1,0 +1,71 @@
+{% extends "base.html" %}{% load erp static %}{% block title %}{% if quo %}Ubah {{ quo.number }}{% else %}Penawaran project baru{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if quo %}Ubah penawaran project {{ quo.number }}{% else %}Penawaran project baru{% endif %}</h1>{% if not quo %}<span class="autosave-status"{% if not autosave_id %} hidden{% endif %}>{% if autosave_id %}Melanjutkan draft otomatis{% endif %}</span>{% endif %}
+{% if quo %}<span class="muted">dibuat oleh {{ quo.created_by.display_name|default:"–" }}</span>{% endif %}
+<div class="actions"><a class="btn" href="{% if quo %}{% url 'project_detail' quo.pk %}{% else %}{% url 'project_list' %}{% endif %}">Batal</a></div></div>
+<form method="post" novalidate id="q-form"{% if not quo %} data-autosave-url="{% url 'quotation_autosave' %}" data-kind="project"{% endif %}>{% csrf_token %}<input type="hidden" name="autosave_id" value="{{ autosave_id }}">{% include "partials/form_errors.html" with form=header %}
+{% if lines.non_form_errors %}<div class="form-errors"><ul>{% for e in lines.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{{ header.token }}{{ header.new_contacts }}
+<div class="grid grid-2">
+<div class="panel"><h2>Kepada</h2>
+  <div class="form-grid">
+    <div>{% field header.customer %}<small><a href="{% url 'customer_create' %}?next={{ request.path|urlencode }}">+ Pelanggan baru</a></small></div>{% field header.customer_name %}
+    {% field header.attn %}{% field header.cc %}{% field header.location %}{% field header.phone %}{% field header.email %}
+  </div>
+</div>
+<div class="panel"><h2>Surat</h2>
+  {% field header.number %}{{ header.number_auto }}
+  <div class="form-grid">{% field header.date %}{% field header.city %}{% field header.subject %}
+  {% if header.sales_code %}{% field header.sales_code %}{% endif %}</div>
+  {% field header.project_title %}
+  {% field header.intro %}
+</div>
+</div>
+
+<div id="q-editor" data-search-url="{% url 'product_search' %}" data-step="{{ co.price_level_step|stringformat:"s" }}">
+<div class="panel">
+<div class="form-grid price-calc proj-calc">{% field header.eur_rate %}<div class="level-pick"><div>{% field header.price_up %}</div><div>{% field header.price_level %}</div><div>{% field header.price_minus %}</div></div></div>
+<p class="muted" style="font-size:.82rem;margin:.2rem 0 0">FP "P default" = Up/Level/Minus di atas. Pilih "× manual" untuk markup harga vendor / jasa (mis. × 1,2). Kolom abu-abu hanya untuk internal, tidak dicetak.</p>
+</div>
+{{ lines.management_form }}{{ panels.management_form }}
+{% if panels.non_form_errors %}<div class="form-errors"><ul>{% for e in panels.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<div id="panel-blocks">{% for b in blocks %}{% include "quotations/_project_panel.html" with pf=b.form mat_forms=b.mat_forms svc_forms=b.svc_forms %}{% endfor %}</div>
+<p class="panel-add"><button class="btn js-add-panel" type="button">+ Tambah panel</button> <span class="muted" style="font-size:.85rem">Untuk penawaran berisi beberapa panel: tiap panel punya material, jasa & harga sendiri, grand total di bawah.</span></p>
+</div>
+
+<div class="grid grid-2">
+<div class="panel"><h2>Rekap harga</h2>
+<div class="table-wrap grand-recap"><table class="table proj-sum"><thead><tr><th></th><th class="num">Hitungan</th><th class="num">+ SF</th><th class="num">Dicetak</th></tr></thead><tbody>
+<tr class="grand"><td><b>Grand total semua panel</b></td><td class="num" id="sum-all">0</td><td class="num" id="sf-all">0</td><td class="num"><b id="print-all">0</b></td></tr></tbody></table></div>
+<div class="form-grid" style="margin-top:.8rem">{% field header.sf_percent %}{% field header.round_to %}</div>
+<p class="muted" style="font-size:.8rem;margin:.2rem 0 .6rem">Kolom "Dicetak" di tiap panel terisi otomatis (hitungan + SF, dibulatkan ke atas per panel). Ketik angka sendiri untuk mengunci; <button type="button" class="btn-link js-reprice">pakai usulan lagi</button>.</p>
+{% field header.print_line_prices %}
+</div>
+<div class="panel"><h2>Note</h2>
+  {% field header.scope help="Dicetak sebagai: 1. Scope pekerjaan dalam penawaran ini adalah : - ..." %}
+  {% field header.notes %}
+</div>
+</div>
+
+<div class="grid grid-2">
+<div class="panel"><h2>Syarat penawaran</h2>
+  {% field header.price_term %}{% field header.delivery_term %}
+  <div class="form-grid">{% field header.payment_term %}{% field header.payment_note %}</div>
+  {% field header.extra_terms %}{% field header.validity %}
+</div>
+<div class="panel"><h2>Penutup &amp; tanda tangan</h2>
+  {% field header.closing %}
+  <div class="form-grid">{% field header.signer_name %}{% field header.signer_title %}</div>
+  {% field header.use_signature %}
+  <p class="muted" style="font-size:.8rem;margin-top:-.4rem">{% if request.user.signature_data %}Memakai tanda tangan dari <a href="{% url 'profile' %}">Profil</a>.{% else %}Anda belum mengunggah tanda tangan — <a href="{% url 'profile' %}">unggah di Profil</a>.{% endif %}</p>
+  {% if header.use_stamp %}{% field header.use_stamp %}{% endif %}
+</div>
+</div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan penawaran project</button></div>
+</form>
+<template id="tpl-panel">{% include "quotations/_project_panel.html" with pf=panels.empty_form %}</template>
+<template id="tpl-material">{% include "quotations/_project_line.html" with f=lines.empty_form sec="material" %}</template>
+<template id="tpl-service">{% include "quotations/_project_line.html" with f=lines.empty_form sec="service" %}</template>
+{{ cust_info|json_script:"cust-info" }}{{ wh_codes|json_script:"wh-codes" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/project.js' %}"></script><script src="{% static 'js/contacts.js' %}"></script><script src="{% static 'js/autosave.js' %}"></script>{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Booking {{ q.number }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Booking stok</h1><span class="muted">{{ q.number }} · {{ q.customer_name }}</span>
+<div class="actions"><a class="btn" href="{% url 'quotation_detail' q.pk %}">Kembali ke penawaran</a></div></div>
+<div class="callout">Booking <b>tidak mengurangi stok fisik</b> — hanya mengurangi stok <b>tersedia</b> yang dilihat sales lain. Booking lepas otomatis bila penawaran ditolak/dihapus atau lewat tanggal berlaku; bila dijadikan penjualan, booking ikut pesanan sampai barangnya dikirim.</div>
+
+{% if current %}<div class="panel"><div class="panel-head"><h2>Booking aktif</h2><div class="actions">
+<form method="post" action="{% url 'quotation_booking_release' q.pk %}" data-confirm="Lepas semua booking penawaran ini?">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Lepas booking</button></form></div></div>
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Barang</th><th>Gudang</th><th class="num">Qty</th><th>Berlaku s/d</th><th>Status</th></tr></thead><tbody>
+{% for b in current %}<tr><td data-label="Barang">{{ b.product.sku }}</td><td data-label="Gudang">{{ b.warehouse.name }}</td><td data-label="Qty" class="num">{{ b.qty|qty }}</td><td data-label="s/d">{{ b.valid_until|tgl }}</td><td data-label="Status">{% if b.sale_id %}<span class="badge b-ok">Ikut pesanan</span>{% else %}<span class="badge b-info">Aktif</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></div>{% endif %}
+
+{% if q.sale_id %}<div class="panel"><p>Penawaran ini sudah menjadi penjualan <a href="{% url 'sale_detail' q.sale_id %}">{{ q.sale.number }}</a>. Booking yang ada ikut pesanan dan berkurang otomatis saat surat jalan dibuat.</p></div>
+{% elif not warehouses %}<div class="panel"><p class="muted">Akun Anda belum punya cabang/gudang untuk booking. Hubungi Admin.</p></div>
+{% else %}
+<div class="panel"><h2>{% if current %}Ubah booking{% else %}Booking baru{% endif %}</h2>
+<form class="filters" method="get"><div class="f"><label>Gudang</label><select class="input" name="gudang" onchange="this.form.submit()">{% for w in warehouses %}<option value="{{ w.pk }}" {% if wh and w.pk == wh.pk %}selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></div></form>
+<form method="post">{% csrf_token %}<input type="hidden" name="warehouse" value="{{ wh.pk }}">
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Type</th><th>Nama</th><th class="num">Qty penawaran</th><th class="num">Stok {{ wh.name }}</th><th class="num">Dibooking lain</th><th class="num">Tersedia</th><th class="num">Booking</th></tr></thead><tbody>
+{% for r in rows %}<tr><td data-label="Type"><b>{{ r.product.sku }}</b></td><td data-label="Nama">{{ r.product.name|truncatechars:60 }}</td><td data-label="Qty" class="num">{{ r.qty|qty }}</td><td data-label="Stok" class="num">{{ r.stock|qty }}</td><td data-label="Dibooking lain" class="num">{{ r.other|qty }}</td>
+<td data-label="Tersedia" class="num">{% if r.available < r.qty %}<b style="color:var(--danger)">{{ r.available|qty }}</b>{% else %}{{ r.available|qty }}{% endif %}</td>
+<td data-label="Booking" class="num"><input class="input num" type="number" step="0.01" min="0" max="{{ r.available|angka_input }}" name="qty-{{ r.product.pk }}" value="{{ r.default|angka_input }}" style="width:6rem"></td></tr>
+{% empty %}<tr><td colspan="7" class="empty">Tidak ada barang stok di penawaran ini yang bisa dibooking.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if free_lines %}<p class="muted" style="font-size:.85rem">Tidak bisa dibooking (belum ada di katalog / barang non-stok): {% for l in free_lines %}{{ l.type_code|default:l.description|truncatechars:30 }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+{% if rows %}<div class="form-grid" style="max-width:420px"><div class="field"><label>Berlaku s/d</label><input class="input" type="date" name="valid_until" value="{{ valid_until|date:'Y-m-d' }}"></div></div>
+<p class="muted" style="font-size:.85rem">Default mengikuti validity penawaran. Qty 0 = tidak dibooking. Menyimpan akan mengganti booking penawaran ini sebelumnya.</p>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan booking</button></div>{% endif %}
+</form></div>{% endif %}
+{% endblock %}

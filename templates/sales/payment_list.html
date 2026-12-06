@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Pembayaran{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Pembayaran Diterima</h1><div class="actions">{% include "partials/export_buttons.html" %}</div></div>
+<div class="panel">
+<form class="filters" method="get"><div class="f grow"><label>Cari</label><input class="input" name="q" value="{{ q }}" placeholder="No. penjualan, pelanggan, referensi"></div>
+<div class="f"><label>Metode</label><select class="input" name="method"><option value="">Semua</option>{% for v,l in methods %}<option value="{{ v }}" {% if v == method %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="f"><label>Dari</label><input class="input" type="date" name="date_from" value="{{ date_from }}"></div><div class="f"><label>Sampai</label><input class="input" type="date" name="date_to" value="{{ date_to }}"></div>
+<div class="f"><label>&nbsp;</label><label class="check-row" style="font-weight:400;font-size:.9rem"><input class="checkbox" type="checkbox" name="void" value="1" {% if void %}checked{% endif %}> Tampilkan yang di-void</label></div>
+{% include "partials/branch_filter.html" %}<button class="btn">Terapkan</button></form>
+<p><b>Total pembayaran aktif (sesuai filter): {{ total|rupiah }}</b></p>
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Tanggal</th><th>Penjualan</th><th>Pelanggan</th><th>Cabang</th><th>Metode</th><th>Referensi</th><th class="num">Nominal</th><th>Oleh</th></tr></thead><tbody>
+{% for p in page %}<tr class="{% if p.is_void %}row-muted{% endif %}"><td data-label="Tanggal">{{ p.date|tgl }}</td><td data-label="Penjualan"><a href="{% url 'sale_detail' p.sale_id %}">{{ p.sale.number }}</a></td><td data-label="Pelanggan">{{ p.sale.customer_name }}</td><td data-label="Cabang">{% if p.sale.branch %}<span class="badge b-info">{{ p.sale.branch.code }}</span>{% else %}<span class="muted">–</span>{% endif %}</td><td data-label="Metode">{{ p.get_method_display }}</td><td data-label="Referensi">{{ p.reference|default:"–" }}</td>
+<td data-label="Nominal" class="num">{% if p.is_void %}<s>{{ p.amount|rupiah }}</s> <span class="badge b-grey">Void</span>{% else %}{{ p.amount|rupiah }}{% endif %}</td><td data-label="Oleh">{{ p.created_by }}</td></tr>
+{% empty %}<tr><td colspan="8" class="empty">Belum ada pembayaran.</td></tr>{% endfor %}</tbody></table></div>
+{% include "partials/pagination.html" %}</div>
+{% endblock %}

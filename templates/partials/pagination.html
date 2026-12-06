@@ -1,0 +1,11 @@
+{% load erp %}{% if page.paginator.count %}
+<div class="pagination">
+  <span class="pg-info">Menampilkan <b>{{ page.start_index }}–{{ page.end_index }}</b> dari <b>{{ page.paginator.count }}</b> data</span>
+  {% if page.per_choices %}<label class="pg-per"><span>Per halaman</span><select aria-label="Jumlah per halaman" onchange="location.href=this.value">{% for n in page.per_choices %}<option value="{% qs per=n page=None %}"{% if n == page.paginator.per_page %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>{% endif %}
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="pg-seg" aria-label="Halaman">
+    {% if page.has_previous %}<a href="{% qs page=page.previous_page_number %}" aria-label="Sebelumnya">‹</a>{% else %}<span class="off">‹</span>{% endif %}
+    {% for n in page.links %}{% if n == page.number %}<span class="cur" aria-current="page">{{ n }}</span>{% elif n == page.paginator.ELLIPSIS %}<span class="gap">…</span>{% else %}<a href="{% qs page=n %}">{{ n }}</a>{% endif %}{% endfor %}
+    {% if page.has_next %}<a href="{% qs page=page.next_page_number %}" aria-label="Berikutnya">›</a>{% else %}<span class="off">›</span>{% endif %}
+  </nav>{% endif %}
+</div>{% endif %}

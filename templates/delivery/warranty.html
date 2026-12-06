@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Cek garansi{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Cek garansi (serial number)</h1><div class="actions"><a class="btn" href="{% url 'delivery_list' %}">Surat jalan</a></div></div>
+<div class="panel"><form class="filters" method="get"><div class="f grow"><label>Serial number</label><input class="input" name="sn" value="{{ sn }}" placeholder="min. 3 karakter" autofocus></div><button class="btn btn-primary">Cari</button></form>
+<p class="muted" style="font-size:.82rem;margin-top:0">Masa garansi {{ co.warranty_months }} bulan sejak tanggal surat jalan (atur di Pengaturan Perusahaan).</p>
+{% if sn %}
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Serial number</th><th>Tipe</th><th>Customer</th><th>Surat jalan</th><th>Dikirim</th><th>Garansi s/d</th><th></th></tr></thead><tbody>
+{% for s in results %}<tr class="{% if not s.is_active %}row-muted{% endif %}"><td data-label="SN"><b class="sn-list">{{ s.serial }}</b></td><td data-label="Tipe">{{ s.product.sku }}</td><td data-label="Customer">{{ s.customer.name }}</td>
+<td data-label="Surat jalan"><a href="{% url 'delivery_detail' s.delivery_line.delivery_id %}">{{ s.delivery_line.delivery.number }}</a><br><small class="muted">{{ s.sale.number }}</small></td><td data-label="Dikirim">{{ s.delivered_on|tgl }}</td>
+<td data-label="Garansi">{% if not s.is_active %}<span class="badge b-grey">Tidak aktif (SJ batal / retur / diganti)</span>{% elif s.valid %}<span class="badge b-ok">Berlaku s/d {{ s.until|tgl }}</span>{% else %}<span class="badge b-err">Habis {{ s.until|tgl }}</span>{% endif %}</td><td>{% if s.is_active %}<a class="btn btn-sm" href="{% url 'claim_create' %}?sn={{ s.serial|urlencode }}&amp;product={{ s.product.sku|urlencode }}&amp;customer={{ s.customer_id }}">Buat klaim</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty">Serial number "{{ sn }}" tidak ditemukan di surat jalan.</td></tr>{% endfor %}</tbody></table></div>
+{% if pending %}<h3>Tercatat di pesanan (belum dikirim)</h3><ul>{% for l in pending %}<li>{{ l.sale.number }} · {{ l.product_sku }} · {{ l.sale.customer_name }}</li>{% endfor %}</ul>{% endif %}
+{% endif %}</div>
+{% endblock %}

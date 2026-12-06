@@ -1,0 +1,1 @@
+{% if l.status == "complete" %}<span class="badge b-ok">Lengkap</span>{% elif l.status == "partial" %}<span class="badge b-warn">Datang sebagian</span>{% elif l.status == "cancelled" %}<span class="badge b-grey" title="{{ l.cancel_reason }}">Batal</span>{% else %}<span class="badge b-info">Menunggu</span>{% endif %}

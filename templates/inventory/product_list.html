@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Barang & stok{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Barang &amp; Stok</h1><div class="actions">{% include "partials/export_buttons.html" %}{% if can_manage %}{% if not update_mode %}<a class="btn btn-primary" href="{% qs update='1' page=page.number %}">Update stok</a>{% endif %}<a class="btn" href="{% url 'stock_import' %}">Impor stok (Excel)</a><a class="btn" href="{% url 'product_desc_upload' %}">Ganti deskripsi (Excel)</a><a class="btn btn-primary" href="{% url 'product_create' %}">+ Tambah barang</a>{% endif %}</div></div>
+{% if sel_wh %}<div class="callout">Menampilkan stok <b>{{ sel_wh.name }}</b> saja{% if not show_all and not low %} — hanya barang yang ada stok di gudang ini. <a href="?gudang={{ sel_wh.pk }}&all=1{% if category %}&category={{ category }}{% endif %}{% if q %}&q={{ q }}{% endif %}">tampilkan semua barang katalog</a>{% endif %}.</div>{% endif %}
+
+<div class="panel">
+<form class="filters" method="get"><div class="f grow"><label>Cari</label><input class="input" name="q" value="{{ q }}" placeholder="SKU atau nama barang" autofocus></div>
+<div class="f"><label>Kategori</label><select class="input" name="category"><option value="">Semua</option>{% for c in categories %}<option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == category %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+<div class="f"><label>Gudang</label><select class="input" name="gudang"><option value="">Semua gudang</option>{% for w in all_warehouses %}<option value="{{ w.pk }}" {% if w.pk|stringformat:"s" == gudang %}selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></div>
+<div class="f"><label>Status</label><select class="input" name="status"><option value="active" {% if status == "active" %}selected{% endif %}>Aktif</option><option value="inactive" {% if status == "inactive" %}selected{% endif %}>Nonaktif</option><option value="all" {% if status == "all" %}selected{% endif %}>Semua</option><option value="nonstock" {% if status == "nonstock" %}selected{% endif %}>Non-stok (dari penjualan)</option></select></div>
+<div class="f"><label>Terjual</label><select class="input" name="sold">{% for k, v in sold_periods %}<option value="{{ k }}" {% if k == sold_period %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+<div class="f"><label>Urutkan</label><select class="input" name="sort"><option value="">SKU</option><option value="sold" {% if sort == "sold" %}selected{% endif %}>Terjual terbanyak</option></select></div>
+<div class="f"><label>&nbsp;</label><label class="check-row" style="font-weight:400;font-size:.9rem"><input type="checkbox" class="checkbox" name="low" value="1" {% if low %}checked{% endif %}> Hanya stok rendah</label></div>
+<button class="btn">Terapkan</button></form>
+{% if update_mode %}<div class="callout warn">Mode <b>Update stok</b>: ketik qty yang benar (hasil hitung). Qty lama <b>diganti</b>, bukan ditambah. Selisihnya tercatat di Riwayat Pergerakan sebagai "Update stok". Hanya barang di halaman ini.</div>
+<form id="upd-form" method="post" action="{% url 'stock_update' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ back_url }}"></form>{% endif %}
+{% if nonstock_hits %}<div class="callout">{{ nonstock_hits|length }}{% if nonstock_hits|length > 5 %}+{% endif %} barang <b>non-stok</b> (dari penjualan/penawaran) juga cocok dengan "{{ q }}": <b>{{ nonstock_hits|slice:":5"|join:", " }}</b> — <a href="?status=nonstock&q={{ q|urlencode }}">lihat</a>. Buka barangnya lalu <b>Ubah → centang "Barang stok"</b> untuk mencatat stoknya.</div>{% endif %}
+{% if can_delete and not update_mode %}<form id="pdel" method="post" action="{% url 'product_bulk_delete' %}" class="bulk-bar js-bulk" data-noun="barang" hidden>{% csrf_token %}<input type="hidden" name="next" value="{{ here }}">
+<span class="bulk-count"><b class="js-bulk-n">0</b> barang dipilih</span>
+<button type="button" class="btn btn-sm js-bulk-clear">Batal pilih</button>
+<button type="submit" class="btn btn-sm btn-danger">Hapus yang dipilih</button></form>{% endif %}
+<div class="table-wrap"><table class="table responsive"><thead><tr>{% if can_delete and not update_mode %}<th class="chk"><input type="checkbox" class="checkbox js-bulk-all" aria-label="Pilih semua"></th>{% endif %}<th>SKU</th><th>Nama</th><th>Kategori</th>{% for w in warehouses %}<th class="num">{{ w.name }}</th>{% endfor %}<th class="num">Total</th><th class="num">{{ sold_label }}</th><th class="num">Min.</th><th>Catatan gudang</th></tr></thead><tbody>
+{% for p in page %}<tr class="{% if not p.is_active %}row-muted{% endif %}">{% if can_delete and not update_mode %}<td class="chk">{% if p.delete_block %}<input type="checkbox" class="checkbox" disabled title="Tidak bisa dihapus: {{ p.delete_block|join:', ' }} — nonaktifkan lewat Ubah data">{% else %}<input type="checkbox" class="checkbox js-bulk-item" name="ids" value="{{ p.pk }}" form="pdel" aria-label="Pilih {{ p.sku }}">{% endif %}</td>{% endif %}<td data-label="SKU"><a href="{% url 'product_detail' p.pk %}">{{ p.sku }}</a></td><td data-label="Nama">{{ p.name }}{% if p.any_low %} <span class="badge b-err">Stok rendah</span>{% endif %}</td><td data-label="Kategori">{{ p.category.name|default:"–" }}</td>
+{% for w, q, b in p.stock %}<td data-label="{{ w.name }}" class="num">{% if update_mode %}{% include "inventory/_upd_input.html" %}{% elif p.min_stock and q <= p.min_stock %}<b style="color:var(--danger)">{{ q|qty }}</b>{% else %}{{ q|qty }}{% endif %}{% if b and not update_mode %}<br><small class="muted" title="Dibooking penawaran — tersedia {{ q|sub:b|qty }}">{{ b|qty }} booking</small>{% endif %}</td>{% endfor %}
+<td data-label="Total" class="num"><b>{{ p.total_stock|qty }}</b> {{ p.unit }}</td><td data-label="{{ sold_label }}" class="num">{% if p.sold %}<b>{{ p.sold|qty }}</b>{% else %}<span class="muted">–</span>{% endif %}</td><td data-label="Min." class="num">{{ p.min_stock|qty }}</td>
+<td data-label="Catatan gudang" class="note-cell"><span class="js-note-view">{% if p.stock_note %}<span class="badge b-warn note-badge">{{ p.stock_note }}</span>{% else %}<span class="muted">–</span>{% endif %}{% if can_manage and not update_mode %} <a href="#" class="muted note-edit js-note-edit">ubah</a>{% endif %}</span>{% if can_manage and not update_mode %}<form class="note-form js-note-form" method="post" action="{% url 'product_note' p.pk %}" hidden>{% csrf_token %}<input type="hidden" name="next" value="{{ here }}"><input class="input" name="stock_note" value="{{ p.stock_note }}" maxlength="200" placeholder="mis. 1 pcs segel buka (SBY)"><button class="btn btn-sm btn-primary">Simpan</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="12" class="empty">Belum ada barang{% if q %} yang cocok dengan "{{ q }}"{% endif %}.</td></tr>{% endfor %}</tbody></table></div>
+{% if update_mode %}{% include "inventory/_upd_bar.html" %}{% else %}{% include "partials/pagination.html" %}{% endif %}</div>
+{% if can_manage and not update_mode %}<script>
+document.addEventListener("click", function (e) {
+  var a = e.target.closest(".js-note-edit"); if (!a) return;
+  e.preventDefault();
+  var td = a.closest("td"), f = td.querySelector(".js-note-form");
+  td.querySelector(".js-note-view").hidden = true; f.hidden = false;
+  var i = f.querySelector("input[name=stock_note]"); i.focus(); i.select();
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Escape" || !e.target.closest(".js-note-form")) return;
+  var td = e.target.closest("td");
+  td.querySelector(".js-note-form").hidden = true; td.querySelector(".js-note-view").hidden = false;
+});
+</script>{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load erp %}{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1><div class="actions">
+<a class="btn btn-sm {% if kind == 'opening' %}btn-primary{% endif %}" href="{% url 'movement_new' 'opening' %}">Stok awal</a>
+<a class="btn btn-sm {% if kind == 'in' %}btn-primary{% endif %}" href="{% url 'movement_new' 'in' %}">Masuk</a>
+<a class="btn btn-sm {% if kind == 'out' %}btn-primary{% endif %}" href="{% url 'movement_new' 'out' %}">Keluar</a>
+<a class="btn btn-sm {% if kind == 'adjust' %}btn-primary{% endif %}" href="{% url 'movement_new' 'adjust' %}">Opname</a>
+<a class="btn btn-sm {% if kind == 'transfer' %}btn-primary{% endif %}" href="{% url 'movement_new' 'transfer' %}">Transfer</a></div></div>
+<div class="panel" style="max-width:720px"><form method="post" id="mv-form">{% csrf_token %}{% include "partials/form_errors.html" %}{{ form.token }}
+
+{% if kind == "opening" %}<div class="callout">Stok awal hanya bisa dicatat sekali per barang per gudang, sebelum ada pergerakan lain. Setelah itu gunakan Stok Opname.</div>
+{% elif kind == "adjust" %}<div class="callout">Masukkan jumlah hasil hitung fisik. Sistem mencatat selisih terhadap stok di sistem sebagai penyesuaian (stok sebelum, sesudah, selisih, alasan, waktu, pengguna). Hanya untuk opname/koreksi — bukan pengganti barang masuk/keluar.</div>
+{% elif kind == "out" %}<div class="callout">Untuk barang yang terjual, jangan catat di sini — stok berkurang otomatis saat surat jalan dibuat. Gunakan untuk barang rusak, pemakaian internal, dsb.</div>{% endif %}
+<div class="form-grid">{% field form.product %}{% field form.warehouse %}{% if form.to_warehouse %}{% field form.to_warehouse %}{% endif %}{% field form.qty %}</div>
+<div id="cur-stock" class="callout" style="display:none"></div>
+{% field form.reference %}{% field form.reason %}
+<div class="form-actions"><button class="btn btn-primary" type="submit">Simpan</button><button class="btn" type="submit" name="again" value="1">Simpan &amp; catat lagi</button></div></form></div>
+{{ levels|json_script:"levels-data" }}
+{% endblock %}
+{% block scripts %}<script>
+(function(){var L=JSON.parse(document.getElementById("levels-data").textContent);var p=document.getElementById("id_product"),w=document.getElementById("id_warehouse"),box=document.getElementById("cur-stock");
+function upd(){var v=(L[p.value]||{})[w.value];if(p.value&&w.value){box.style.display="";box.textContent="Stok di sistem saat ini: "+(v===undefined?"0":Number(v).toLocaleString("id-ID"));}else box.style.display="none";}
+p.addEventListener("change",upd);w.addEventListener("change",upd);upd();})();
+</script>{% endblock %}

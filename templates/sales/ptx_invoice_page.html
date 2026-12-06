@@ -1,0 +1,14 @@
+{% load static erp %}<!doctype html><html lang="{{ lang|default:"id" }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ term.number }} · Invoice termin</title>
+<link rel="stylesheet" href="{% static 'css/app.css' %}">{% include "documents/_doc_css.html" %}
+<style>
+body { background: #e9edf2; }
+.sheet { background: #fff; width: 215mm; min-height: 330mm; margin: 1rem auto 2rem; padding: 10mm 14mm; box-shadow: 0 2px 12px rgba(0,0,0,.12); position: relative; overflow: hidden; }
+.toolbar { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); padding: .6rem 1rem; display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; z-index: 5; }
+@media (max-width: 860px) { .sheet { width: auto; min-height: 0; margin: .5rem; padding: 4mm; } .doc .items { font-size: 8.5pt; } .doc .totals { width: 100%; } }
+@media print { body { background: #fff; } .toolbar { display: none; } .sheet { margin: 0; padding: 0; width: auto; min-height: 0; box-shadow: none; } @page { size: 215mm 330mm; margin: 10mm 14mm; } }
+</style></head>
+<body>
+<div class="toolbar no-print"><a class="btn" href="{{ detail_url }}">← Kembali ke {{ sale.number }}</a><span style="flex:1"></span>
+{% if can_edit and caps.invoice_create %}<a class="btn" href="{% url 'ptx_term_edit' term.pk %}">Ubah invoice</a>{% endif %}<a class="btn" href="{% url 'ptx_term_xlsx' term.pk %}">Unduh Faktur (Excel)</a><a class="btn btn-primary" href="{% url 'ptx_term_doc' term.pk %}?pdf=1">Unduh PDF</a></div>
+<div class="sheet">{% include "sales/_ptx_invoice_body.html" %}</div>
+</body></html>

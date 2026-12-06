@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Catat pembayaran{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Catat pembayaran</h1><span class="muted">{{ sale.number }} · {{ sale.customer_name }}</span><div class="actions"><a class="btn" href="{% url 'sale_detail' sale.pk %}">Kembali</a></div></div>
+<div class="grid grid-2">
+{% if credit > 0 %}<div class="callout">Pelanggan ini punya <b>saldo kredit {{ credit|rupiah }}</b> dari nota kredit retur — bisa dipakai dengan metode "Saldo kredit pelanggan".</div>{% endif %}
+<div class="panel"><form method="post">{% csrf_token %}{% include "partials/form_errors.html" %}{{ form.token }}
+<div class="form-grid">{% field form.date %}{% field form.amount %}{% field form.method %}{% field form.reference help="No. bukti transfer, no. giro, dll." %}</div>{% field form.notes %}
+<div class="form-actions"><button class="btn btn-success" type="submit">Simpan pembayaran</button></div></form></div>
+<div class="panel"><h2>Ringkasan tagihan</h2><div class="totals" style="max-width:none"><div class="row"><span>Total transaksi</span><span>{{ sale.total|rupiah }}</span></div><div class="row"><span>Sudah dibayar</span><span>{{ sale.amount_paid|rupiah }}</span></div><div class="row grand"><span>Sisa tagihan</span><span>{{ sale.balance_due|rupiah }}</span></div></div>
+<p class="muted" style="font-size:.85rem">Pembayaran sebagian diperbolehkan. Nominal tidak boleh melebihi sisa tagihan.</p></div></div>
+{% endblock %}

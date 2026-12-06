@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load erp %}{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Audit Log</h1></div>
+<div class="panel">
+<form class="filters" method="get"><div class="f grow"><label>Cari</label><input class="input" name="q" value="{{ q }}" placeholder="Pengguna, objek, alasan"></div>
+<div class="f"><label>Modul</label><select class="input" name="action"><option value="">Semua</option>{% for a in actions %}<option value="{{ a }}" {% if a == action %}selected{% endif %}>{{ a|capfirst }}</option>{% endfor %}</select></div>
+<button class="btn">Terapkan</button></form>
+<div class="table-wrap"><table class="table responsive"><thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Objek</th><th>Alasan</th><th>Detail</th></tr></thead><tbody>
+{% for l in page %}<tr><td data-label="Waktu" class="nowrap">{{ l.created_at|tgl }}</td><td data-label="Pengguna">{{ l.username }}</td><td data-label="Aksi"><code>{{ l.action }}</code></td>
+<td data-label="Objek">{{ l.object_repr }}</td><td data-label="Alasan">{{ l.reason|default:"–" }}</td>
+<td data-label="Detail"><details><summary>Lihat</summary><pre style="white-space:pre-wrap;font-size:.78rem;max-width:420px">{{ l.data|pprint }}</pre></details></td></tr>
+{% empty %}<tr><td colspan="6" class="empty">Belum ada catatan.</td></tr>{% endfor %}</tbody></table></div>
+{% include "partials/pagination.html" %}</div>
+{% endblock %}
