@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load erp %}{% block title %}PO Supplier{% endblock %}
 {% block content %}
 <div class="page-head"><h1>PO Supplier</h1><div class="actions">{% if is_finance %}<a class="btn" href="{% url 'bill_create' %}">+ Tagihan supplier</a>{% endif %}{% if can_manage %}<a class="btn btn-primary" href="{% url 'supplier_po_create' %}"><svg class="ic"><use href="#i-plus"/></svg>Buat PO</a>{% endif %}</div></div>
-<div class="callout">Semua marketing bisa membuat PO ke supplier. PO dicek &amp; disetujui <b>Finance (Ce Dewi)</b> dulu — PDF baru bisa diunduh setelah disetujui.</div>
+<div class="callout">Semua marketing bisa membuat PO ke supplier. PO dicek &amp; disetujui <b>Finance</b> dulu — PDF baru bisa diunduh setelah disetujui.</div>
 {% if is_finance %}<div class="grid grid-2">
 <div class="panel"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem">
 <div class="stat"><div class="k">PO bulan ini</div><div class="v" style="font-size:1.3rem">{{ month_total|money }}</div></div>

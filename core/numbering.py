@@ -1,5 +1,5 @@
 """Usulan nomor dokumen yang diketik user (invoice, penjualan, surat jalan): nomor terakhir cabang yang sama,
-angka urutnya +1. SBY & JKT bisa memakai format masing-masing; user tetap boleh mengetik nomor lain."""
+angka urutnya +1. Tiap cabang bisa memakai format masing-masing; user tetap boleh mengetik nomor lain."""
 import re
 
 
@@ -32,7 +32,7 @@ def pick_last(numbers):
 
 
 def next_after(last, exists=None, tries=50):
-    """'INV/SBY/0156/X/26' → 'INV/SBY/0157/X/26'; 'SO-202610-0018' → 'SO-202610-0019'.
+    """'INV/SG/0156/X/26' → 'INV/SG/0157/X/26'; 'SO-202610-0018' → 'SO-202610-0019'.
     Angka urut = deret angka terpanjang yang bukan tahun/periode (bila sama panjang, yang paling kanan);
     nol di depan dipertahankan. exists(nomor) → True bila sudah dipakai (dicoba nomor berikutnya)."""
     if not last:

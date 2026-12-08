@@ -51,7 +51,7 @@ window.tf = function (s) {
   if (clock) {
     var tick = function () {
       var now = new Date();
-      var opts = { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false };
+      var opts = { timeZone: "Asia/Singapore", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false };
       clock.textContent = now.toLocaleTimeString("id-ID", opts).replace(/\./g, ":");
     };
     tick(); setInterval(tick, 1000);

@@ -34,7 +34,7 @@ def sales_scope(user, qs, field="branch"):
 
 
 def sales_branch_filter(request, qs, field="branch"):
-    """branch_filter + kunci cabang untuk Sales: Sales JKT tidak bisa melihat SBY dan sebaliknya."""
+    """branch_filter + kunci cabang untuk Sales: Sales satu cabang tidak bisa melihat cabang lain."""
     user = request.user
     if not sales_locked(user):
         return branch_filter(request, qs, field)

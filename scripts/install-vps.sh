@@ -10,8 +10,8 @@ OWNER_USER="${2:-owner}"
 APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$APP_DIR"
 
-echo "==> Zona waktu Asia/Jakarta"
-timedatectl set-timezone Asia/Jakarta || true
+echo "==> Zona waktu Asia/Singapore"
+timedatectl set-timezone Asia/Singapore || true
 
 if ! swapon --show | grep -q .; then
   echo "==> Membuat swap 2 GB (aman untuk VPS RAM 2 GB)"

@@ -126,7 +126,7 @@ LANGUAGES = [("id", "Indonesia"), ("en", "English")]
 UI_LANGUAGE = "id" if sys.argv[1:2] == ["test"] else "en"
 LOCALE_PATHS = [BASE_DIR / "locale"]
 FORMAT_MODULE_PATH = ["config.formats"]
-TIME_ZONE = "Asia/Jakarta"
+TIME_ZONE = "Asia/Singapore"
 USE_I18N = True
 USE_TZ = True
 

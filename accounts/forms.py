@@ -44,7 +44,7 @@ class UserForm(StyledForm):
                                 help_text="PNG/JPG tanda tangan di kertas putih. Latar putih otomatis dibuat transparan.")
     remove_signature = forms.BooleanField(label="Hapus tanda tangan", required=False)
     branch = forms.ModelChoiceField(label="Cabang", queryset=None, required=False, empty_label="– Tidak ada –",
-                                    help_text="Mis. marketing Surabaya / Jakarta. Penawaran & penjualan yang dibuat ditandai cabang ini.")
+                                    help_text="Penawaran & penjualan yang dibuat ditandai cabang ini.")
     roles = forms.MultipleChoiceField(label="Peran", choices=ROLE_CHOICES, widget=forms.CheckboxSelectMultiple,
                                       error_messages={"required": "Pilih minimal satu peran."})
     is_active = forms.BooleanField(label="Aktif", required=False, initial=True)

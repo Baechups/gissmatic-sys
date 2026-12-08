@@ -40,7 +40,7 @@
   // Rincian stok per gudang untuk marketing (TIDAK dicetak di penawaran)
   var whOrder = Object.keys(whCodes).sort(function (a, b) {
     var x = whCodes[a], y = whCodes[b];
-    return x.code === y.code ? 0 : (x.code === "JKT" ? -1 : 1);
+    return x.code === y.code ? 0 : (x.code < y.code ? -1 : 1);
   });
   function fmtQty(n) { return (Math.round(n * 100) / 100).toLocaleString("en-SG"); }
   function stockParts(it) {

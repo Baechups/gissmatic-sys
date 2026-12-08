@@ -25,7 +25,7 @@ _DOC = re.compile(r"[A-Z0-9][A-Z0-9/\-]{4,38}[A-Z0-9]")
 
 
 def _short(name):
-    """"Cabang Surabaya" → "Surabaya" (label ruang & keterangan pengirim)."""
+    """"Cabang Singapore" → "Singapore" (label ruang & keterangan pengirim)."""
     return name[7:] if name.lower().startswith("cabang ") else name
 
 

@@ -792,8 +792,8 @@ msgstr "Remove signature"
 msgid "– Tidak ada –"
 msgstr "– None –"
 
-msgid "Mis. marketing Surabaya / Jakarta. Penawaran & penjualan yang dibuat ditandai cabang ini."
-msgstr "E.g. Surabaya / Jakarta marketing. Quotations & sales this user creates are tagged with this branch."
+msgid "Penawaran & penjualan yang dibuat ditandai cabang ini."
+msgstr "Quotations & sales this user creates are tagged with this branch."
 
 msgid "Terhubung ke karyawan"
 msgstr "Linked to employee"
@@ -1137,12 +1137,6 @@ msgstr "Letterhead (top image)"
 
 msgid "Footer surat (gambar bawah)"
 msgstr "Letter footer (bottom image)"
-
-msgid "Nomor penawaran berikutnya (Surabaya)"
-msgstr "Next quotation number (Surabaya)"
-
-msgid "Nomor penawaran berikutnya (Jakarta)"
-msgstr "Next quotation number (Jakarta)"
 
 msgid "Kota di surat"
 msgstr "City on letters"
@@ -1713,9 +1707,6 @@ msgstr "Bill no. / period"
 msgid "Tanggal tagihan"
 msgstr "Bill date"
 
-msgid "Tagihan dari PO (Surabaya maupun Jakarta) selalu dibayar cabang Surabaya."
-msgstr "Bills from a PO (Surabaya or Jakarta) are always paid by the Surabaya branch."
-
 msgid "— tanpa PO —"
 msgstr "— no PO —"
 
@@ -2091,9 +2082,6 @@ msgstr "Invoice {0} updated."
 
 msgid "Tidak ada yang berubah."
 msgstr "Nothing changed."
-
-msgid "Mis. INV/SBY/0157/X/26"
-msgstr "E.g. INV/SBY/0157/X/26"
 
 msgid "Up 0–100%, maksimal 2 angka di belakang koma."
 msgstr "Up 0–100%, at most 2 decimal places."
@@ -2739,12 +2727,6 @@ msgstr "{0}: DEL. DATE is empty / not a date — skipped."
 msgid "{}: nomor surat jalan kosong — isi kolom SURAT JALAN atau kotak No. surat jalan."
 msgstr "{0}: delivery note number is empty — fill in the SURAT JALAN column or the Delivery note no. box."
 
-msgid "{}: QTY SBY dan QTY JKT kosong — isi gudang tujuannya."
-msgstr "{0}: QTY SBY and QTY JKT are empty — fill in the destination warehouse."
-
-msgid "{}: SBY {} + JKT {} ≠ datang {} — dilewati, perbaiki lalu unggah ulang."
-msgstr "{0}: SBY {1} + JKT {2} ≠ arrived {3} — skipped, fix it and upload again."
-
 msgid "{}: tanggal/qty tidak valid — dilewati."
 msgstr "{0}: invalid date/qty — skipped."
 
@@ -2757,14 +2739,8 @@ msgstr "{0} · remaining {1}"
 msgid "{} qty datang {} tanpa tanggal — tidak dicatat."
 msgstr "{0}: arrived qty {1} has no date — not recorded."
 
-msgid "{}: qty SBY {} tidak cocok dengan qty datang {} — dilewati."
-msgstr "{0}: SBY qty {1} does not match arrived qty {2} — skipped."
-
 msgid "{} {} ke {}: tidak ada order terbuka — tetap masuk stok tanpa order."
 msgstr "{0} {1} to {2}: no open order — still added to stock without an order."
-
-msgid "{}: SBY {} + JKT {} ≠ datang {} — dilewati, perbaiki kolom QTY SBY/JKT lalu unggah ulang."
-msgstr "{0}: SBY {1} + JKT {2} ≠ arrived {3} — skipped, fix the QTY SBY/JKT columns and upload again."
 
 msgid "Supplier / jalur order"
 msgstr "Supplier / order channel"
@@ -2807,9 +2783,6 @@ msgstr "Warehouse for the MJ sheet"
 
 msgid "Tanggal datang tidak boleh di masa depan."
 msgstr "The arrival date cannot be in the future."
-
-msgid "Isi qty SBY dan/atau JKT."
-msgstr "Enter the SBY and/or JKT qty."
 
 msgid "Gunakan file Excel .xlsx (simpan ulang file .xls sebagai .xlsx)."
 msgstr "Use an Excel .xlsx file (re-save .xls files as .xlsx)."
@@ -3004,9 +2977,6 @@ msgid "Tambah stok"
 msgstr "Adds stock"
 
 # ---- py_quotations_1 ----
-msgid "Dicetak di bawah nama pelanggan, mis. SURABAYA"
-msgstr "Printed below the customer name, e.g. SURABAYA"
-
 msgid "Terisi otomatis (urutan QTT yang sama); boleh diganti."
 msgstr "Filled in automatically (same QTT sequence); can be changed."
 
@@ -3572,9 +3542,6 @@ msgstr "Month (1st day)"
 msgid "Nama yang dicetak di penawaran, mis. PT. BINA INDONESIA. Kosong = nama pelanggan."
 msgstr "Name printed on quotations, e.g. PT. BINA INDONESIA. Blank = customer name."
 
-msgid "Dicetak di penawaran, mis. SURABAYA"
-msgstr "Printed on quotations, e.g. SURABAYA"
-
 msgid "Dicetak di surat jalan & invoice. Kosong = nama di surat / nama pelanggan"
 msgstr "Printed on delivery notes & invoices. Blank = name on letters / customer name"
 
@@ -3634,9 +3601,6 @@ msgstr "Commission rates saved."
 
 msgid "Potongan disimpan."
 msgstr "Deductions saved."
-
-msgid "Pengaturan komisi Jakarta disimpan."
-msgstr "Jakarta commission settings saved."
 
 msgid "Tarif {} harus 0–100%."
 msgstr "The rate for {0} must be 0–100%."
@@ -4260,12 +4224,6 @@ msgstr "(none yet)"
 msgid "PNG/JPG, maksimal 1 MB."
 msgstr "PNG/JPG, maximum 1 MB."
 
-msgid "Nomor urut penawaran Surabaya berikutnya."
-msgstr "Next Surabaya quotation sequence number."
-
-msgid "Nomor urut penawaran Jakarta berikutnya (ditulis 4 digit, mis. 0001)."
-msgstr "Next Jakarta quotation sequence number (written as 4 digits, e.g. 0001)."
-
 msgid "Kosongkan untuk memakai footer bawaan (Inovance, Schneider, Siemens)."
 msgstr "Leave blank to use the default footer (Inovance, Schneider, Siemens)."
 
@@ -4293,8 +4251,8 @@ msgstr "Example: pcs, unit, meter, set, roll."
 msgid "Peringatan muncul bila stok suatu gudang mencapai atau di bawah angka ini. 0 = tanpa peringatan."
 msgstr "A warning appears when a warehouse's stock reaches or falls below this number. 0 = no warning."
 
-msgid "Kondisi barang untuk tim penjualan, mis. &quot;1 pcs segel buka (SBY)&quot;, &quot;2 pcs bekas demo (JKT)&quot;. Tampil saat barang dipilih di Penjualan &amp; Penawaran."
-msgstr "Item condition for the sales team, e.g. &quot;1 pcs seal opened (SBY)&quot;, &quot;2 pcs ex-demo (JKT)&quot;. Shown when the item is selected in Sales &amp; Quotations."
+msgid "Kondisi barang untuk tim penjualan, mis. &quot;1 pcs segel buka &quot;, &quot;2 pcs bekas demo&quot;. Tampil saat barang dipilih di Penjualan &amp; Penawaran."
+msgstr "Item condition for the sales team, e.g. &quot;1 pcs seal opened&quot;, &quot;2 pcs ex-demo&quot;. Shown when the item is selected in Sales &amp; Quotations."
 
 msgid "Bisa diubah manual bila perlu."
 msgstr "Can be edited manually if needed."
@@ -5015,9 +4973,6 @@ msgstr "Cancelled:"
 msgid "Unduh Excel"
 msgstr "Download Excel"
 
-msgid "(SJ Jakarta)"
-msgstr "(Jakarta SJ)"
-
 msgid "Unduh PDF"
 msgstr "Download PDF"
 
@@ -5336,12 +5291,6 @@ msgstr "→ the source warehouse clicks"
 msgid "(stok gudang asal berkurang, masuk surat jalan"
 msgstr "(source warehouse stock decreases, goes into delivery note"
 
-msgid "dari Jakarta /"
-msgstr "from Jakarta /"
-
-msgid "dari Surabaya; sehari serute = 1 SJ) → cabang peminta klik"
-msgstr "from Surabaya; same day and route = 1 SJ) → the requesting branch clicks"
-
 msgid "(stok gudang tujuan bertambah)."
 msgstr "(destination warehouse stock increases)."
 
@@ -5398,9 +5347,6 @@ msgstr "when this page was opened (this shipment already deducted). Not printed 
 
 msgid "Baris bebas (tidak mengubah stok)"
 msgstr "Free-text lines (do not change stock)"
-
-msgid "1 AMPLOP | DOKUMEN GISS26-PL15297 UNTUK CE DEWI"
-msgstr "1 ENVELOPE | DOCUMENT GISS26-PL15297 FOR CE DEWI"
 
 msgid "Satu baris per item: qty | keterangan."
 msgstr "One line per item: qty | description."
@@ -5592,9 +5538,6 @@ msgstr "Reject…"
 msgid "Menunggu approval Finance"
 msgstr "Awaiting Finance approval"
 
-msgid "Dibayar cabang Surabaya"
-msgstr "Paid by the Surabaya branch"
-
 msgid "Jadikan tagihan"
 msgstr "Create bill"
 
@@ -5616,8 +5559,8 @@ msgstr "— after that the creator can download the PDF (with your signature, st
 msgid "PO ini"
 msgstr "This PO"
 
-msgid "menunggu approval Finance (Ce Dewi)"
-msgstr "is awaiting approval from Finance (Ce Dewi)"
+msgid "menunggu approval Finance"
+msgstr "is awaiting approval from Finance"
 
 msgid "untuk dicek. PDF bisa diunduh setelah disetujui. Dibuat oleh"
 msgstr "for checking. The PDF can be downloaded once approved. Created by"
@@ -5682,9 +5625,6 @@ msgstr "No bills yet."
 msgid "Saat invoice dari supplier datang, klik"
 msgstr "When the supplier's invoice arrives, click"
 
-msgid "semua PO (Surabaya maupun Jakarta) dibayar cabang Surabaya."
-msgstr "all POs (Surabaya and Jakarta) are paid by the Surabaya branch."
-
 msgid "Buat PO supplier"
 msgstr "Create supplier PO"
 
@@ -5712,8 +5652,8 @@ msgstr "After saving, the PO"
 msgid "menunggu approval"
 msgstr "awaits approval"
 
-msgid "Finance (Ce Dewi) / Admin / Owner untuk dicek. PDF bisa diunduh setelah disetujui, dengan tanda tangan, stempel &amp; nama yang menyetujui."
-msgstr "from Finance (Ce Dewi) / Admin / Owner for checking. The PDF can be downloaded once approved, with the approver's signature, stamp &amp; name."
+msgid "Finance / Admin / Owner untuk dicek. PDF bisa diunduh setelah disetujui, dengan tanda tangan, stempel &amp; nama yang menyetujui."
+msgstr "from Finance / Admin / Owner for checking. The PDF can be downloaded once approved, with the approver's signature, stamp &amp; name."
 
 msgid "Deskripsi"
 msgstr "Description"
@@ -5914,9 +5854,6 @@ msgstr "Suggested from the last invoice number of branch"
 msgid "— boleh diganti."
 msgstr "— may be changed."
 
-msgid "Ketik nomor invoice (format bebas, mis. per cabang Surabaya / Jakarta)."
-msgstr "Type the invoice number (free format, e.g. per branch Surabaya / Jakarta)."
-
 msgid "Nomor wajib unik (dicek terhadap semua invoice, termasuk invoice termin project)."
 msgstr "The number must be unique (checked against all invoices, including project term invoices)."
 
@@ -6004,17 +5941,11 @@ msgstr "Payments exist — void them first if you want to delete this invoice"
 msgid "Termin"
 msgstr "Term"
 
-msgid "Faktur format Jakarta"
-msgstr "Excel invoice"
-
 msgid "Belum ada invoice. Invoice dibuat dari halaman detail penjualan yang sudah dikonfirmasi."
 msgstr "No invoices yet. Invoices are created from the details page of a confirmed sale."
 
 msgid "← Kembali ke"
 msgstr "← Back to"
-
-msgid "Unduh Faktur Jakarta (Excel)"
-msgstr "Download invoice (Excel)"
 
 msgid "Unduh"
 msgstr "Download"
@@ -6857,8 +6788,8 @@ msgstr "booked"
 msgid "ubah"
 msgstr "edit"
 
-msgid "mis. 1 pcs segel buka (SBY)"
-msgstr "e.g. 1 pcs, seal opened (SBY)"
+msgid "mis. 1 pcs segel buka"
+msgstr "e.g. 1 pcs, seal opened"
 
 msgid "Belum ada barang"
 msgstr "No items"
@@ -7377,18 +7308,6 @@ msgstr "Does not create new orders."
 msgid "Tiap barang dicocokkan ke order terbuka dengan tipe yang sama, yang paling lama dulu."
 msgstr "Each item is matched to an open order of the same type, oldest first."
 
-msgid "QTY SBY ke"
-msgstr "QTY SBY to"
-
-msgid "Gudang Surabaya"
-msgstr "Surabaya Warehouse"
-
-msgid ", QTY JKT ke"
-msgstr ", QTY JKT to"
-
-msgid "Gudang Jakarta"
-msgstr "Jakarta Warehouse"
-
 msgid "; jumlahnya harus sama dengan qty datang."
 msgstr "; their sum must equal the arrived qty."
 
@@ -7424,9 +7343,6 @@ msgstr "Rows with"
 
 msgid "dicatat sebagai"
 msgstr "are recorded as"
-
-msgid ": QTY SBY ke"
-msgstr ": QTY SBY to"
 
 msgid ", beserta catatan bookingan."
 msgstr ", along with the booking notes."
@@ -8099,9 +8015,6 @@ msgstr "Sales commission —"
 msgid "Khusus Owner"
 msgstr "Owner only"
 
-msgid "Surabaya · persen tetap"
-msgstr "Surabaya · fixed percent"
-
 msgid "Bulan pembayaran"
 msgstr "Payment month"
 
@@ -8168,9 +8081,6 @@ msgstr "Revenue (excl. GST)"
 msgid "Simpan tarif"
 msgstr "Save rates"
 
-msgid "Komisi Jakarta"
-msgstr "Jakarta Commission"
-
 msgid "Atur target &amp; area"
 msgstr "Set targets &amp; areas"
 
@@ -8207,12 +8117,6 @@ msgstr "Salesperson total"
 msgid "Belum ada sales penerima. Pilih sales tiap area di Atur target &amp; area."
 msgstr "No commission recipients yet. Choose the salespeople for each area in Set targets &amp; areas."
 
-msgid "Total komisi Jakarta"
-msgstr "Total Jakarta commission"
-
-msgid "invoice Jakarta belum masuk area"
-msgstr "Jakarta invoices not assigned to an area"
-
 msgid ") — kode areanya tidak dikenal, jadi belum dihitung komisi. Tambahkan kodenya di Atur target &amp; area."
 msgstr ") — the area code is not recognized, so no commission is calculated yet. Add the code in Set targets &amp; areas."
 
@@ -8230,9 +8134,6 @@ msgstr "Code"
 
 msgid "tanpa kode"
 msgstr "no code"
-
-msgid "Belum ada invoice penjualan Jakarta di bulan ini."
-msgstr "No Jakarta sales invoices this month."
 
 msgid "Tangga komisi"
 msgstr "Commission ladder"
@@ -8261,12 +8162,6 @@ msgstr "Achieved = Nett ÷ area Target."
 msgid "Komisi = Nett × tarif, dibulatkan ke bawah per sales."
 msgstr "Commission = Nett × rate, rounded down per salesperson."
 
-msgid "Surabaya memakai tab persen tetap."
-msgstr "Surabaya uses the fixed percent tab."
-
-msgid "Atur komisi Jakarta"
-msgstr "Jakarta commission settings"
-
 msgid "Area, target &amp; sales"
 msgstr "Areas, targets &amp; salespeople"
 
@@ -8290,9 +8185,6 @@ msgstr "e.g. BKS"
 
 msgid "Pilih sales setelah disimpan."
 msgstr "Choose salespeople after saving."
-
-msgid "Kode area = bagian kode di nomor penawaran/pesanan Jakarta, mis."
-msgstr "Area code = the code part of a Jakarta quotation/order number, e.g."
 
 msgid ". Beberapa kode dipisah koma. Sales yang dicentang masing-masing menerima komisi penuh area itu."
 msgstr ". Separate multiple codes with commas. Each ticked salesperson receives the full commission of that area."

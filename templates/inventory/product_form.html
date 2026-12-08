@@ -6,7 +6,7 @@
 {% field form.min_stock help="Peringatan muncul bila stok suatu gudang mencapai atau di bawah angka ini. 0 = tanpa peringatan." %}
 {% if "track_stock" in form.fields %}<div class="full">{% field form.track_stock %}</div>{% endif %}
 <div class="full">{% field form.description %}</div>
-<div class="full">{% field form.stock_note help="Kondisi barang untuk tim penjualan, mis. &quot;1 pcs segel buka (SBY)&quot;, &quot;2 pcs bekas demo (JKT)&quot;. Tampil saat barang dipilih di Penjualan &amp; Penawaran." %}</div><div>{% field form.is_active %}</div></div>
+<div class="full">{% field form.stock_note help="Kondisi barang untuk tim penjualan, mis. &quot;1 pcs segel buka&quot;, &quot;2 pcs bekas demo&quot;. Tampil saat barang dipilih di Penjualan &amp; Penawaran." %}</div><div>{% field form.is_active %}</div></div>
 {% if form.nonstock_dup %}{% with d=form.nonstock_dup %}<div class="callout warn"><b>{{ d.sku }} sudah ada di katalog sebagai barang non-stok</b> (dibuat otomatis dari penjualan/penawaran {{ d.created_at|date:"j M Y" }}), karena itu tidak muncul di daftar Barang &amp; Stok.
 <label class="check-row" style="margin-top:.45rem;font-weight:600"><input type="checkbox" class="checkbox" name="takeover" value="1" checked> Jadikan barang stok dengan data di atas (nama, kategori, satuan diperbarui)</label></div>{% endwith %}{% endif %}
 {% if not obj %}<div class="callout">Stok tidak diisi di sini. Setelah disimpan, catat stok awal per gudang melalui tombol "Stok awal" supaya tercatat di riwayat.</div>{% endif %}

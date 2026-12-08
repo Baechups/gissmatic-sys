@@ -1,6 +1,6 @@
 """Up %, level harga P1..Pn, dan minus.
 
-Cara hitung (sesuai sheet CAL & file penawaran JKT):
+Cara hitung (sesuai sheet CAL & file penawaran):
   P1 naik  = P1 × (1 + up/100)                   mis. "Up 3%" saat ada kenaikan harga
   Pn       = P1 × (1 − selisih)^(n−1)            selisih default 5% → P2 = P1×0,95, P3 = P1×0,95², ...
   Pn − m   = Pn × (1 − m/100)                    mis. P1−0,5 = P1 × 0,995

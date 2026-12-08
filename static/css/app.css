@@ -1094,7 +1094,7 @@ tr.set-part .js-line-total, tr.set-part .fp-cell, tr.set-part .js-fp-text, tr.se
 .bk-sum.err { color: var(--danger, #c0392b); font-weight: 600; }
 .bk-po { font-size: .75rem; margin-top: .25rem; }
 
-/* Komisi Jakarta (v1.10.85) */
+/* Komisi per area (v1.10.85) */
 .cj-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 1.1rem; align-items: start; }
 .cj-in { min-width: 6.5rem; max-width: 9rem; padding: .3rem .5rem; font-size: .85rem; margin-left: auto; }
 .cj-dl { grid-template-columns: 1fr auto; }

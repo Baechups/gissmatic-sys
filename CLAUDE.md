@@ -51,7 +51,6 @@ Server belum ada. Skrip di `scripts/` (`install-vps.sh`, `gissmatic-deploy`, `ba
 
 ## Belum disesuaikan untuk Singapore
 - Kop surat bawaan (`static/img/kop-header.jpg`, `kop-footer.jpg`) masih gambar sementara tanpa logo; ikon aplikasi masih huruf "G".
-- Zona waktu masih `Asia/Jakarta`.
 - Peran "Karyawan" masih ada tanpa akses.
 - Belum ada laporan GST F5 (hanya total pajak di laporan penjualan).
 
