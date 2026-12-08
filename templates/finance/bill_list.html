@@ -2,9 +2,9 @@
 {% block content %}
 <div class="page-head"><h1>Bayar Tagihan</h1><div class="actions"><a class="btn" href="{% url 'bill_create' %}?kind=rutin">+ Tagihan rutin</a><a class="btn btn-primary" href="{% url 'bill_create' %}"><svg class="ic"><use href="#i-plus"/></svg>Tagihan supplier</a></div></div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;margin-bottom:1rem">
-<a class="stat" href="?status=open"><div class="k">Belum dibayar</div><div class="v" style="font-size:1.3rem">{{ sum_open|rupiah }}</div></a>
-<a class="stat" href="?status=overdue"><div class="k">Lewat jatuh tempo</div><div class="v" style="font-size:1.3rem;{% if sum_overdue %}color:var(--danger,#c0392b){% endif %}">{{ sum_overdue|rupiah }}</div></a>
-<div class="stat"><div class="k">Jatuh tempo 7 hari ke depan</div><div class="v" style="font-size:1.3rem">{{ sum_week|rupiah }}</div></div>
+<a class="stat" href="?status=open"><div class="k">Belum dibayar</div><div class="v" style="font-size:1.3rem">{{ sum_open|money }}</div></a>
+<a class="stat" href="?status=overdue"><div class="k">Lewat jatuh tempo</div><div class="v" style="font-size:1.3rem;{% if sum_overdue %}color:var(--danger,#c0392b){% endif %}">{{ sum_overdue|money }}</div></a>
+<div class="stat"><div class="k">Jatuh tempo 7 hari ke depan</div><div class="v" style="font-size:1.3rem">{{ sum_week|money }}</div></div>
 </div>
 <div class="panel">
 <form class="filters" method="get"><div class="f grow"><label>Cari</label><input class="input" name="q" value="{{ q }}" placeholder="Supplier / penagih, no. tagihan, no. PO"></div>
@@ -16,7 +16,7 @@
 {% for b in page %}<tr class="{% if b.is_void %}row-muted{% endif %}"><td data-label="Jenis">{% if b.kind == "supplier" %}Supplier{% else %}Rutin{% if b.category %} · {{ b.category_label }}{% endif %}{% endif %}</td>
 <td data-label="Dari"><a href="{% url 'bill_detail' b.pk %}"><b>{{ b.vendor }}</b></a>{% if b.po %}<br><small><a href="{% url 'supplier_po_detail' b.po_id %}">{{ b.po.number }}</a></small>{% endif %}</td>
 <td data-label="No. tagihan">{{ b.number|default:"–" }}</td><td data-label="Cabang"><span class="badge b-info">{{ b.branch.code }}</span></td><td data-label="Jatuh tempo">{{ b.due_date|tgl }}</td>
-<td data-label="Nominal" class="num">{{ b.amount|rupiah }}</td><td data-label="Sisa" class="num">{% if b.is_void %}–{% else %}{{ b.balance|rupiah }}{% endif %}</td><td data-label="Status">{% include "finance/_bill_status.html" %}</td>
+<td data-label="Nominal" class="num">{{ b.amount|money }}</td><td data-label="Sisa" class="num">{% if b.is_void %}–{% else %}{{ b.balance|money }}{% endif %}</td><td data-label="Status">{% include "finance/_bill_status.html" %}</td>
 <td class="nowrap">{% if not b.is_void and b.status != "paid" %}<a class="btn btn-sm btn-success" href="{% url 'bill_detail' b.pk %}#bayar">Bayar</a>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="9" class="empty">Tidak ada tagihan untuk filter ini.</td></tr>{% endfor %}</tbody></table></div>
 {% include "partials/pagination.html" %}</div>

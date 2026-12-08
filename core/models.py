@@ -53,7 +53,9 @@ class CompanySetting(models.Model):
     phone = models.CharField("Telepon", max_length=50, blank=True)
     email = models.EmailField("Email", blank=True)
     website = models.CharField("Website", max_length=100, blank=True)
-    npwp = models.CharField("NPWP", max_length=40, blank=True)
+    uen = models.CharField("UEN", max_length=20, blank=True, help_text="Nomor registrasi perusahaan (ACRA).")
+    gst_reg_no = models.CharField("GST Reg. No.", max_length=20, blank=True,
+                                  help_text="Wajib dicetak di tax invoice. Kosongkan bila perusahaan belum terdaftar GST.")
     logo = models.ImageField("Logo", upload_to=logo_upload_to, blank=True)
     bank_info = models.TextField(
         "Rekening perusahaan (default di invoice)", blank=True,
@@ -66,7 +68,7 @@ class CompanySetting(models.Model):
     quotation_next_number = models.PositiveIntegerField("Nomor penawaran berikutnya", default=1)
     quotation_city = models.CharField("Kota di surat", max_length=50, default="Singapore")
     stamp_data = models.TextField("Stempel perusahaan", blank=True)
-    eur_rate = models.DecimalField("Kurs EUR (Rp)", max_digits=12, decimal_places=2, default=Decimal("17300"),
+    eur_rate = models.DecimalField("Kurs EUR (S$)", max_digits=12, decimal_places=4, default=Decimal("1.45"),
                                    help_text="Default kurs saat membuat penawaran/penjualan; bisa diubah per dokumen.")
     eur_rate_updated_at = models.DateTimeField("Kurs terakhir diubah", null=True, blank=True)
     eur_rate_updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
@@ -81,16 +83,16 @@ class CompanySetting(models.Model):
     default_price_minus = models.DecimalField("Minus default (%)", max_digits=5, decimal_places=2, default=Decimal("0"))
     default_price_up = models.DecimalField("Up default (%)", max_digits=6, decimal_places=2, default=Decimal("0"),
                                            help_text="Kenaikan P1 sebelum diberi level/minus (mis. saat ada kenaikan harga).")
-    price_round_to = models.PositiveIntegerField("Pembulatan harga ke atas (Rp)", default=1000,
+    price_round_to = models.DecimalField("Pembulatan harga ke atas (S$)", max_digits=10, decimal_places=2, default=Decimal("1"),
                                                  help_text="Harga hasil P1 × kurs × faktor dibulatkan ke atas ke kelipatan ini.")
     warranty_months = models.PositiveIntegerField("Masa garansi (bulan)", default=12)
     receipt_stock_cutoff = models.DateField(
         "Batas tanggal stok awal", null=True, blank=True,
         help_text="Kedatangan barang (dari Excel) bertanggal sampai hari ini dianggap SUDAH termasuk stok awal, "
                   "jadi hanya dicatat sebagai riwayat tanpa menambah stok.")  # PNG transparan (data URI), tidak publik
-    tax_name = models.CharField("Nama pajak", max_length=30, default="PPN")
+    tax_name = models.CharField("Nama pajak", max_length=30, default="GST")
     tax_rate = models.DecimalField(
-        "Tarif pajak (%)", max_digits=5, decimal_places=2, default=Decimal("0"),
+        "Tarif pajak (%)", max_digits=5, decimal_places=2, default=Decimal("9"),
         validators=[MinValueValidator(Decimal("0")), MaxValueValidator(Decimal("100"))],
         help_text="Diisi sesuai ketentuan yang berlaku. Tarif disalin ke setiap transaksi saat disimpan.",
     )

@@ -52,8 +52,8 @@ class PanelTests(Fixtures, TestCase):
         q = self.make()
         # usulan per panel: 500 jt × 1,025 = 512,5 jt; 8 jt × 1,025 = 8,2 jt; 300 jt × 1,025 = 307,5 jt; jasa panel 2 diketik
         self.assertEqual(q.panels, [
-            {"name": "Mixer 1", "material_price": "512500000", "service_price": "8200000"},
-            {"name": "Mixer 2", "material_price": "307500000", "service_price": "7000000"}])
+            {"name": "Mixer 1", "material_price": "512500000.00", "service_price": "8200000.00"},
+            {"name": "Mixer 2", "material_price": "307500000.00", "service_price": "7000000.00"}])
         self.assertEqual(list(q.lines.values_list("panel", flat=True)), [0, 0, 1, 1])      # indeks dirapatkan
         self.assertEqual((q.material_price, q.service_price), (D("820000000"), D("15200000")))
         self.assertEqual(q.subtotal, D("835200000"))
@@ -104,8 +104,8 @@ class PanelTests(Fixtures, TestCase):
         q = self.make()
         self.client.login(username="sales", password=PASSWORD)
         r = self.client.get(reverse("project_detail", args=[q.pk]))
-        for text in ("Mixer 1", "Engineering Fee", "Total Mixer 2", "Rp 520.700.000,-", "Rp 314.500.000,-",
-                     "Rp 835.200.000,-", "<th style=\"width:24%\">Type</th>"):
+        for text in ("Mixer 1", "Engineering Fee", "Total Mixer 2", "S$ 520,700,000.00", "S$ 314,500,000.00",
+                     "S$ 835,200,000.00", "<th style=\"width:24%\">Type</th>"):
             self.assertContains(r, text)
         self.assertNotContains(r, "STOCK")
         self.assertEqual(r.content.decode().count("Grand Total"), 1)
@@ -146,7 +146,7 @@ class PanelTests(Fixtures, TestCase):
                                                        ("material", "Kabel", "4000000", "1"))):
             d.update({f"lines-{i}-section": sec, f"lines-{i}-type_code": "", f"lines-{i}-product": "",
                       f"lines-{i}-description": desc, f"lines-{i}-qty": "1", f"lines-{i}-uom": "PC",
-                      f"lines-{i}-brand": "", f"lines-{i}-list_currency": "IDR", f"lines-{i}-list_price": "",
+                      f"lines-{i}-brand": "", f"lines-{i}-list_currency": "SGD", f"lines-{i}-list_price": "",
                       f"lines-{i}-price_level": "", f"lines-{i}-price_factor": "", f"lines-{i}-unit_price": price,
                       f"lines-{i}-stock_note": "", f"lines-{i}-panel": panel})
         d.update(kw)
@@ -160,8 +160,8 @@ class PanelTests(Fixtures, TestCase):
         r = self.client.post(reverse("project_create"), self.post_data())
         q = Quotation.objects.get(kind=Quotation.PROJECT)
         self.assertRedirects(r, reverse("project_detail", args=[q.pk]))
-        self.assertEqual(q.panels, [{"name": "Mixer 1", "material_price": "2100000", "service_price": "1100000"},
-                                    {"name": "Mixer 2", "material_price": "5000000", "service_price": "0"}])
+        self.assertEqual(q.panels, [{"name": "Mixer 1", "material_price": "2100000.00", "service_price": "1100000.00"},
+                                    {"name": "Mixer 2", "material_price": "5000000.00", "service_price": "0.00"}])
         self.assertEqual(list(q.lines.values_list("description", "panel")),
                          [("Inverter", 0), ("Instalasi", 0), ("Kabel", 1)])
         self.assertEqual(q.subtotal, D("8200000"))

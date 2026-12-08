@@ -1,7 +1,7 @@
 {% load erp %}{# Surat penawaran project multi-panel (v1.10.109): tabel + total per panel, grand total di akhir. #}
 {% for p in panels %}<div class="panel-title b">{{ p.name }}</div>
 <table class="items proj-items proj-panel">
-  <thead><tr><th style="width:5%">No</th><th>Description</th><th style="width:{% if q.print_line_prices %}18{% else %}24{% endif %}%">Type</th><th style="width:6%">Qty</th><th style="width:8%">Unit</th><th style="width:{% if q.print_line_prices %}10{% else %}13{% endif %}%">Brand</th>{% if q.print_line_prices %}<th style="width:13%">@Price/Rp</th><th style="width:14%">Total/Rp</th>{% endif %}</tr></thead>
+  <thead><tr><th style="width:5%">No</th><th>Description</th><th style="width:{% if q.print_line_prices %}18{% else %}24{% endif %}%">Type</th><th style="width:6%">Qty</th><th style="width:8%">Unit</th><th style="width:{% if q.print_line_prices %}10{% else %}13{% endif %}%">Brand</th>{% if q.print_line_prices %}<th style="width:13%">@Price/S$</th><th style="width:14%">Total/S$</th>{% endif %}</tr></thead>
   <tbody>
   {% for l in p.mat_lines %}<tr><td>{{ forloop.counter }}</td><td class="desc l">{{ l.description|linebreaksbr }}</td><td class="l">{{ l.type_code|linebreaksbr }}</td><td>{{ l.qty|qty }}</td><td>{{ l.uom }}</td><td>{{ l.brand }}</td>{% if q.print_line_prices %}<td class="num">{{ l.unit_price|angka_koma }}</td><td class="num">{{ l.line_total|angka_koma }}</td>{% endif %}</tr>{% endfor %}
   {% if p.svc_lines %}<tr><td></td><td class="desc l b">Engineering Fee</td><td></td><td></td><td></td><td></td>{% if q.print_line_prices %}<td></td><td></td>{% endif %}</tr>
@@ -9,9 +9,9 @@
   </tbody>
 </table>
 <table class="proj-total panel-total b">
-  {% if p.material_price %}<tr><td>Material</td><td>: Rp {{ p.material_price|angka }},-</td></tr>{% endif %}
-  {% if p.service_price %}<tr><td>Jasa</td><td>: Rp {{ p.service_price|angka }},-</td></tr>{% endif %}
-  <tr><td>Total {{ p.name }}</td><td>: Rp {{ p.total|angka }},-</td></tr>
+  {% if p.material_price %}<tr><td>Material</td><td>: S$ {{ p.material_price|angka }}</td></tr>{% endif %}
+  {% if p.service_price %}<tr><td>Service</td><td>: S$ {{ p.service_price|angka }}</td></tr>{% endif %}
+  <tr><td>Total {{ p.name }}</td><td>: S$ {{ p.total|angka }}</td></tr>
 </table>
 {% endfor %}
-<table class="proj-total grand-total b"><tr><td>Grand Total</td><td>: Rp {{ q.project_total|angka }},-</td></tr></table>
+<table class="proj-total grand-total b"><tr><td>Grand Total</td><td>: S$ {{ q.project_total|angka }}</td></tr></table>

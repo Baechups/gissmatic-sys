@@ -26,8 +26,8 @@ class DashboardBranchTests(Fixtures, TestCase):
         record_opening(cls.product, cls.gjkt, Decimal("10"), cls.users["gudang"])
         cls.low = Product.objects.create(sku="LOW-1", name="Barang Menipis", unit="unit", min_stock=Decimal("5"))
         ensure_levels(cls.low)                                   # stok 0 di GSBY & GJKT → rendah di dua cabang
-        cls.sale_sby = cls.sell(cls.users["sales"], cls.gsby, "1")       # Rp 1.000.000
-        cls.sale_jkt = cls.sell(cls.sales_jkt, cls.gjkt, "3")            # Rp 3.000.000
+        cls.sale_sby = cls.sell(cls.users["sales"], cls.gsby, "1")       # S$ 1.000.000
+        cls.sale_jkt = cls.sell(cls.sales_jkt, cls.gjkt, "3")            # S$ 3.000.000
 
     @classmethod
     def sell(cls, user, wh, qty):
@@ -67,8 +67,8 @@ class DashboardBranchTests(Fixtures, TestCase):
         c = self.ctx("owner")
         for rows in (c["mx_cards"]["sales"]["branches"], c["mx_daily"]["branches"]):
             got = {r["id"]: (r["count"], r["num"], r["pct"]) for r in rows}
-            self.assertEqual(got[self.sby.pk], (1, ("1", "jt"), 25.0))
-            self.assertEqual(got[self.jkt.pk], (1, ("3", "jt"), 75.0))
+            self.assertEqual(got[self.sby.pk], (1, ("1", "M"), 25.0))
+            self.assertEqual(got[self.jkt.pk], (1, ("3", "M"), 75.0))
         r = self.client.get(reverse("dashboard"))
         self.assertContains(r, "kc-br")
         for username in ("admin", "sales", "salesjkt"):

@@ -111,7 +111,7 @@ def _cash_xlsx(branch, book, y, m, opening, rows, closing):
     ws.append(["", "Saldo akhir", "", "", None, None, float(closing), ""])
     for row in ws.iter_rows(min_row=4, min_col=5, max_col=7):
         for c in row:
-            c.number_format = "#,##0"
+            c.number_format = "#,##0.00"
     for col, w in zip("ABCDEFGH", (12, 48, 22, 16, 15, 15, 16, 12)):
         ws.column_dimensions[col].width = w
     from io import BytesIO
@@ -245,7 +245,7 @@ def po_form(request, pk=None):
         u = request.user
         br = Branch.objects.filter(pk=getattr(u, "branch_id", None)).first() or Branch.objects.order_by("code").last()
         today = timezone.localdate()
-        h_init = {"branch": br.pk if br else None, "date": today, "price_mode": PF.EXCL, "tax_rate": Decimal("11"),
+        h_init = {"branch": br.pk if br else None, "date": today, "price_mode": PF.EXCL, "tax_rate": CompanySetting.get().tax_rate or Decimal("9"),
                   "number": "", "subject": "Purchase Order",
                   "franco": CompanySetting.get().quotation_city, "delivery_to": services.default_delivery_address(),
                   "note_box": services.current_po_note()}

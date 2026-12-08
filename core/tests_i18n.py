@@ -138,7 +138,7 @@ class EnglishOnlyTests(Fixtures, TestCase):
             self.assertNotContains(r, "Penjualan bulan ini")
             self.assertNotContains(r, "lang-seg")                  # tidak ada tombol ID/EN
         with translation.override("en"):                       # format angka tetap gaya Indonesia
-            self.assertEqual(Template("{{ v|floatformat:1 }}").render(Context({"v": 1234.5})), "1234,5")
+            self.assertEqual(Template("{{ v|floatformat:1 }}").render(Context({"v": 1234.5})), "1234.5")
 
     def test_production_setting_is_english(self):
         src = (settings.BASE_DIR / "config" / "settings.py").read_text(encoding="utf-8")

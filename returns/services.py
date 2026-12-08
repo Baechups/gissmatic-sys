@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from core import audit
 from core.exceptions import BusinessError
-from core.money import round_rupiah
+from core.money import format_money, round_money
 from inventory.models import StockMovement
 from inventory.services import apply_movement
 from sales.models import Payment, Sale
@@ -48,10 +48,10 @@ def returnable(sale):
 
 
 def line_value(sale, line, qty):
-    """Nilai retur per baris termasuk bagian PPN/ongkir (proporsional terhadap total penjualan)."""
+    """Nilai retur per baris termasuk bagian GST/ongkir (proporsional terhadap total penjualan)."""
     lines_total = sum((l.line_total for l in sale.lines.all()), ZERO)
     factor = (sale.total / lines_total) if lines_total else Decimal("1")
-    return round_rupiah(line.line_total / line.qty * qty * factor)
+    return round_money(line.line_total / line.qty * qty * factor)
 
 
 def customer_credit(customer):
@@ -91,7 +91,7 @@ def create_return(user, sale_id, header, lines):
         x["amount"] = line_value(sale, l, x["qty"])
         total += x["amount"]
     if settlement == SaleReturn.DEDUCT and total > sale.balance_due:
-        raise BusinessError(f"Nilai retur Rp {total:,.0f} melebihi sisa tagihan Rp {sale.balance_due:,.0f}. "
+        raise BusinessError(f"Nilai retur {format_money(total)} melebihi sisa tagihan {format_money(sale.balance_due)}. "
                             "Pilih Saldo kredit atau Refund.".replace(",", "."))
     ret = SaleReturn.objects.create(number=next_number(date), date=date, sale=sale, customer=sale.customer,
                                     warehouse=header["warehouse"], reason=reason, settlement=settlement,

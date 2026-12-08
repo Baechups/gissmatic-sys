@@ -9,10 +9,10 @@
 <button class="btn">Tampilkan</button></form>
 
 <div class="grid grid-4" style="margin:.4rem 0 1rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
-<div class="stat"><div class="k">Saldo awal {{ period|date:"M Y" }}</div><div class="v" style="font-size:1.3rem">{{ opening|rupiah }}</div></div>
-<div class="stat"><div class="k">Masuk</div><div class="v" style="font-size:1.3rem;color:var(--ok-ink,inherit)">{{ total_in|rupiah }}</div></div>
-<div class="stat"><div class="k">Keluar</div><div class="v" style="font-size:1.3rem">{{ total_out|rupiah }}</div></div>
-<div class="stat"><div class="k">Saldo akhir bulan</div><div class="v" style="font-size:1.3rem">{{ closing|rupiah }}</div><div class="s">Saldo hari ini {{ now_balance|rupiah }}</div></div>
+<div class="stat"><div class="k">Saldo awal {{ period|date:"M Y" }}</div><div class="v" style="font-size:1.3rem">{{ opening|money }}</div></div>
+<div class="stat"><div class="k">Masuk</div><div class="v" style="font-size:1.3rem;color:var(--ok-ink,inherit)">{{ total_in|money }}</div></div>
+<div class="stat"><div class="k">Keluar</div><div class="v" style="font-size:1.3rem">{{ total_out|money }}</div></div>
+<div class="stat"><div class="k">Saldo akhir bulan</div><div class="v" style="font-size:1.3rem">{{ closing|money }}</div><div class="s">Saldo hari ini {{ now_balance|money }}</div></div>
 </div>
 
 <div class="table-wrap"><table class="table responsive"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>No. bukti</th><th class="num">Masuk</th><th class="num">Keluar</th><th class="num">Saldo</th><th></th></tr></thead><tbody>

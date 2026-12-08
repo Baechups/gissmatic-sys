@@ -45,10 +45,10 @@ def _defaults(user):
     base = {
         "date": timezone.localdate(), "subject": "Quotation", "lamp": "-", "brand": "SIEMENS",
         "intro": DEFAULT_INTRO, "closing": DEFAULT_CLOSING, "city": co.quotation_city,
-        "price_term": "harga netto, Franco ... dan belum termasuk PPN 11 %",
-        "payment_term": "Max. 30 Hari setelah barang terkirim.", "payment_note": "Pembayaran TT Full Amount",
-        "delivery_term": "Ready (Selama persediaan masih ada).",
-        "extra_terms": "Penawaran hanya berlaku untuk barang saja.", "validity": "3 (tiga) hari.",
+        "price_term": "Net price, Franco ... and excluding 9% GST",
+        "payment_term": "Max. 30 days after delivery.", "payment_note": "Payment by TT, full amount",
+        "delivery_term": "Ready (subject to prior sale).",
+        "extra_terms": "This quotation covers goods only.", "validity": "3 (three) days.",
         "show_grand_total": True,
         "signer_name": user.full_name or user.username, "signer_title": user.signature_title,
         "sales_code": user.sales_code, "use_signature": bool(user.signature_data),
@@ -79,10 +79,10 @@ def _next_preview(user):
 
 
 TERM_FIELDS = ["location", "price_term", "payment_term", "payment_note", "delivery_term", "extra_terms", "validity"]
-STANDARD_TERMS = {"location": "", "price_term": "harga netto, Franco ... dan belum termasuk PPN 11 %",
-                  "payment_term": "Max. 30 Hari setelah barang terkirim.", "payment_note": "Pembayaran TT Full Amount",
-                  "delivery_term": "Ready (Selama persediaan masih ada).",
-                  "extra_terms": "Penawaran hanya berlaku untuk barang saja.", "validity": "3 (tiga) hari."}
+STANDARD_TERMS = {"location": "", "price_term": "Net price, Franco ... and excluding 9% GST",
+                  "payment_term": "Max. 30 days after delivery.", "payment_note": "Payment by TT, full amount",
+                  "delivery_term": "Ready (subject to prior sale).",
+                  "extra_terms": "This quotation covers goods only.", "validity": "3 (three) days."}
 
 
 def _customer_info():

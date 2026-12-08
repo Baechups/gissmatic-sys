@@ -24,7 +24,7 @@
 
 {% if is_finance %}<div class="panel"><h2>Tagihan dari PO ini</h2>
 {% if bills %}<table class="table"><thead><tr><th>Tagihan</th><th>Jatuh tempo</th><th class="num">Nominal</th><th class="num">Sisa</th><th>Status</th></tr></thead><tbody>
-{% for b in bills %}<tr class="{% if b.is_void %}row-muted{% endif %}"><td><a href="{% url 'bill_detail' b.pk %}">{{ b.number|default:"(tanpa nomor)" }}</a></td><td>{{ b.due_date|tgl }}</td><td class="num">{{ b.amount|rupiah }}</td><td class="num">{{ b.balance|rupiah }}</td><td>{% include "finance/_bill_status.html" %}</td></tr>{% endfor %}</tbody></table>
+{% for b in bills %}<tr class="{% if b.is_void %}row-muted{% endif %}"><td><a href="{% url 'bill_detail' b.pk %}">{{ b.number|default:"(tanpa nomor)" }}</a></td><td>{{ b.due_date|tgl }}</td><td class="num">{{ b.amount|money }}</td><td class="num">{{ b.balance|money }}</td><td>{% include "finance/_bill_status.html" %}</td></tr>{% endfor %}</tbody></table>
 {% else %}<p class="muted">Belum ada tagihan.{% if po.is_approved and can_pay %} Saat invoice dari supplier datang, klik <b>Jadikan tagihan</b>.{% endif %}</p>{% endif %}</div>{% endif %}
 
 <div class="panel" style="overflow-x:auto">{% include "finance/_po_body.html" %}</div>

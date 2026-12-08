@@ -1,29 +1,29 @@
 {% load erp %}<div class="doc">
-{% if d.is_void %}<div class="watermark">DIBATALKAN</div>{% endif %}
-<div class="kop{% if screen %} kop-screen{% endif %}">{% if kop_header %}<img src="{{ kop_header }}" alt="Kop surat">{% endif %}</div>
+{% if d.is_void %}<div class="watermark">CANCELLED</div>{% endif %}
+<div class="kop{% if screen %} kop-screen{% endif %}">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
 {% if not screen %}<div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
-<div class="right" style="margin:1mm 0 2mm">{{ co.quotation_city }}, {{ d.date|tgl_panjang }}</div>
-<div class="title">SURAT JALAN</div>
+<div class="right" style="margin:1mm 0 2mm">{{ co.quotation_city }}, {{ d.date|tgl_doc }}</div>
+<div class="title">DELIVERY ORDER</div>
 <table class="head-grid"><tr>
 <td style="width:50%"><table>
-<tr><td style="width:30mm">No. Surat Jalan</td><td class="colon">:</td><td class="b">{{ d.number }}</td></tr>
-<tr><td>Tanggal</td><td>:</td><td>{{ d.date|tgl_panjang }}</td></tr>
-<tr><td>No. Pesanan</td><td>:</td><td>{{ d.sale.number }}</td></tr>
-{% if d.customer_po %}<tr><td>No. PO</td><td>:</td><td class="b">{{ d.customer_po }}</td></tr>{% endif %}
-{% if d.vehicle %}<tr><td>Kendaraan</td><td>:</td><td>{{ d.vehicle }}</td></tr>{% endif %}
+<tr><td style="width:30mm">DO No.</td><td class="colon">:</td><td class="b">{{ d.number }}</td></tr>
+<tr><td>Date</td><td>:</td><td>{{ d.date|tgl_doc }}</td></tr>
+<tr><td>Sales Order No.</td><td>:</td><td>{{ d.sale.number }}</td></tr>
+{% if d.customer_po %}<tr><td>PO No.</td><td>:</td><td class="b">{{ d.customer_po }}</td></tr>{% endif %}
+{% if d.vehicle %}<tr><td>Vehicle</td><td>:</td><td>{{ d.vehicle }}</td></tr>{% endif %}
 </table></td>
-<td>Kepada Yth.<br><b>{{ d.ship_to_name }}</b><br>{{ d.ship_to_address|linebreaksbr }}{% if d.attn %}<br>Attn: {{ d.attn }}{% endif %}{% if d.phone %}<br>Telp: {{ d.phone }}{% endif %}</td>
+<td>To:<br><b>{{ d.ship_to_name }}</b><br>{{ d.ship_to_address|linebreaksbr }}{% if d.attn %}<br>Attn: {{ d.attn }}{% endif %}{% if d.phone %}<br>Tel: {{ d.phone }}{% endif %}</td>
 </tr></table>
-<p style="margin:0 0 2mm">Bersama ini kami kirimkan barang-barang sebagai berikut:</p>
+<p style="margin:0 0 2mm">Please receive the following goods:</p>
 <table class="items"><thead><tr><th style="width:6%">No.</th><th style="width:22%">Type</th><th>Description</th><th style="width:7%">Qty</th><th style="width:7%">Uom</th><th style="width:22%">Serial Number</th></tr></thead><tbody>
 {% for l in lines %}<tr><td>{{ forloop.counter }}</td><td>{{ l.product_sku }}</td><td class="desc">{{ l.product_name }}</td><td class="b">{{ l.qty|qty }}</td><td>{{ l.unit|upper }}</td><td style="font-size:9pt">{{ l.serial_numbers|linebreaksbr|default:"-" }}</td></tr>{% endfor %}
 </tbody></table>
-{% if d.notes %}<p style="margin:0 0 3mm"><b>Catatan:</b> {{ d.notes|linebreaksbr }}</p>{% endif %}
-<p class="small" style="margin:0 0 2mm">Mohon diperiksa; barang yang sudah diterima dalam keadaan baik dan lengkap. Garansi berlaku dengan menunjukkan serial number di atas.</p>
+{% if d.notes %}<p style="margin:0 0 3mm"><b>Remarks:</b> {{ d.notes|linebreaksbr }}</p>{% endif %}
+<p class="small" style="margin:0 0 2mm">Please check the goods on receipt; goods signed for are deemed received complete and in good order. Warranty claims require the serial numbers above.</p>
 <table class="sign" style="margin-top:8mm"><tr>
-<td class="box">Penerima,<div class="space"></div>( ............................ )<br><small>Nama, tanda tangan, cap &amp; tanggal</small></td>
-<td class="box">Pengirim,<div class="space"></div>( ............................ )</td>
-<td class="box">Hormat Kami,<div class="space"></div>{{ d.created_by.full_name|default:d.created_by.username|default:"" }}</td>
+<td class="box">Received by,<div class="space"></div>( ............................ )<br><small>Name, signature, company stamp &amp; date</small></td>
+<td class="box">Delivered by,<div class="space"></div>( ............................ )</td>
+<td class="box">Yours faithfully,<div class="space"></div>{{ d.created_by.full_name|default:d.created_by.username|default:"" }}</td>
 </tr></table>
 {% if screen %}<div class="foot" style="margin-top:10mm">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
 </div>

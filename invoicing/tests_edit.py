@@ -1,4 +1,4 @@
-"""Ubah invoice (v1.10.42): nomor, tanggal, jatuh tempo, PPN, rekening & catatan; barang/stok tidak berubah."""
+"""Ubah invoice (v1.10.42): nomor, tanggal, jatuh tempo, GST, rekening & catatan; barang/stok tidak berubah."""
 import datetime as dt
 from decimal import Decimal as D
 
@@ -103,7 +103,7 @@ class InvoiceEditTests(SaleMixin, TestCase):
         # jatuh tempo lewat → muncul di filter "lewat jatuh tempo" daftar invoice
         self.assertContains(self.client.get(reverse("invoice_list"), {"status": "overdue"}), "INV/A/1")
 
-    # --- PPN & pembayaran ------------------------------------------------------------------------------------------
+    # --- GST & pembayaran ------------------------------------------------------------------------------------------
     def test_tax_and_payments(self):
         inv = self.invoice("INV/A/1")
         s = inv.sale
@@ -112,7 +112,7 @@ class InvoiceEditTests(SaleMixin, TestCase):
         s.refresh_from_db()
         self.assertEqual(s.payment_status, Sale.PAID)
         self.login("finance")
-        self.post(inv, tax_enabled="on", tax_rate="11")                                 # PPN naik → belum lunas lagi
+        self.post(inv, tax_enabled="on", tax_rate="11")                                 # GST naik → belum lunas lagi
         s.refresh_from_db()
         self.assertEqual((s.tax_enabled, s.tax_rate, s.total), (True, D("11"), base + s.tax_amount))
         self.assertEqual(s.payment_status, Sale.PARTIAL)
@@ -120,12 +120,12 @@ class InvoiceEditTests(SaleMixin, TestCase):
         s.refresh_from_db()
         self.assertEqual(s.tax_rate, D("12"))
         sales_services.add_payment(s.pk, self.users["finance"], dt.date(2026, 10, 7), s.balance_due, Payment.TRANSFER)
-        r = self.post(inv, number="INV/A/BARU", tax_enabled="", tax_rate="")           # PPN dihapus < dibayar → ditolak
+        r = self.post(inv, number="INV/A/BARU", tax_enabled="", tax_rate="")           # GST dihapus < dibayar → ditolak
         self.assertContains(r, "lebih kecil dari pembayaran")
         s.refresh_from_db()
         inv.refresh_from_db()
         self.assertEqual((s.tax_enabled, inv.number), (True, "INV/A/1"))               # tidak ada yang tersimpan
-        self.assertContains(self.post(inv, tax_enabled="on", tax_rate=""), "Isi tarif PPN")
+        self.assertContains(self.post(inv, tax_enabled="on", tax_rate=""), "Isi tarif GST")
 
     # --- isi lain, tanda tangan, audit, stok -----------------------------------------------------------------------
     def test_snapshot_audit_and_stock_untouched(self):
@@ -142,7 +142,7 @@ class InvoiceEditTests(SaleMixin, TestCase):
         inv.refresh_from_db()
         snap = inv.company_snapshot
         self.assertEqual((snap["bank_info"], snap["payment_notes"], inv.notes), ("Mandiri 9", "", "<b>catatan</b>"))
-        for k in ("signer_name", "signer_title", "signature", "name", "address", "npwp"):
+        for k in ("signer_name", "signer_title", "signature", "name", "address", "gst_reg_no"):
             self.assertEqual(snap.get(k), snap0.get(k), k)                             # penanda tangan & kop tetap
         self.assertEqual(snap["signer_name"], "Sales")
         page = self.client.get(reverse("invoice_detail", args=[inv.pk]))

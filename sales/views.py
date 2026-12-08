@@ -13,7 +13,7 @@ from core.idempotency import new_token, parse_token
 from core.models import CompanySetting, Warehouse
 from core.branchscope import check_sale_branch, sales_branch_filter
 from core.permissions import can, can_delete_sales, capability_required, require, require_delete_sales
-from core.money import to_decimal
+from core.money import format_money, to_decimal
 from core.utils import paginate, parse_date
 from pricing import levels
 from inventory.models import Product, StockLevel
@@ -70,7 +70,7 @@ def customer_form(request, pk=None):
     from .contacts import ensure_primary
     from .forms import ContactFormSet
     fields = ["name", "letter_name", "contact_person", "city", "phone", "email", "address", "payment_terms_days",
-              "is_active", "npwp", "nitku", "npwp_name", "npwp_address"]
+              "is_active", "uen", "billing_name"]
     before = {f: str(getattr(obj, f)) for f in fields} if obj else None
     if before is not None:
         before["kontak"] = [c.name for c in obj.contacts.all()]
@@ -135,7 +135,7 @@ def customer_delete(request, pk):
     klaim, SN). Sudah ada transaksi → ditolak (FK PROTECT); sarankan Nonaktif."""
     from django.db.models import ProtectedError
     c = get_object_or_404(Customer, pk=pk)
-    data = {"nama": c.name, "nama_npwp": c.npwp_name, "npwp": c.npwp, "kota": c.city}
+    data = {"nama": c.name, "nama_invoice": c.billing_name, "uen": c.uen, "kota": c.city}
     try:
         c.delete()
     except ProtectedError:
@@ -728,7 +728,7 @@ def payment_add(request, pk):
             p, created = services.add_payment(sale.pk, request.user, d["date"], d["amount"], d["method"],
                                               d.get("reference"), d.get("notes"), parse_token(d["token"]))
             if created:
-                messages.success(request, f"Pembayaran Rp {p.amount:,.0f} dicatat.".replace(",", "."))
+                messages.success(request, f"Pembayaran {format_money(p.amount)} dicatat.")
             else:
                 messages.info(request, "Pembayaran ini sudah tercatat sebelumnya (tidak dicatat ganda).")
             return redirect("sale_detail", pk=pk)

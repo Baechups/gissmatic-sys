@@ -89,7 +89,7 @@ class SaleTermTests(Fixtures, TestCase):
         self.assertTrue(s.tax_enabled)
         self.assertEqual((t1.tax_amount, t2.tax_amount), (Decimal("66000"), Decimal("154000")))
         self.assertEqual(t1.total + t2.total, s.total)
-        with self.assertRaises(BusinessError):                         # PPN terkunci setelah termin pertama ditagih
+        with self.assertRaises(BusinessError):                         # GST terkunci setelah termin pertama ditagih
             project.invoice_term(t2.pk, self.users["admin"], timezone.localdate(), tax_enabled=False)
 
     def test_term_invoice_in_list_and_edit(self):

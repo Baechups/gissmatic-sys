@@ -106,7 +106,7 @@ class DeliveryTests(SaleMixin, TestCase):
         self.assertEqual(r["Content-Type"], "application/pdf")
         self.assertIn(".pdf", r["Content-Disposition"])
         self.assertIn(d.number, seen["html"])
-        self.assertIn("SURAT JALAN", seen["html"])
+        self.assertIn("DELIVERY ORDER", seen["html"])
 
     def test_pdf_detail_warranty_and_permissions(self):
         s = self.confirmed("1")
@@ -122,7 +122,7 @@ class DeliveryTests(SaleMixin, TestCase):
         self.assertEqual(ws["E11"].value, "PLC-1")
         self.assertIn("WX-778899", ws["F11"].value)
         r = self.client.get(reverse("delivery_detail", args=[d.pk]))
-        self.assertContains(r, "SURAT JALAN")
+        self.assertContains(r, "DELIVERY ORDER")
         self.assertContains(r, reverse("delivery_pdf", args=[d.pk]))     # pilih Excel / PDF
         self._check_pdf(d)
         self.assertContains(r, "WX-778899")

@@ -26,5 +26,5 @@
 <td class="nowrap"><a class="btn btn-sm" href="{% url 'project_pdf' x.pk %}">PDF</a></td></tr>
 {% empty %}<tr><td colspan="12" class="empty">{% if followup %}Tidak ada penawaran project yang perlu di-follow up.{% else %}Belum ada penawaran project.{% endif %}</td></tr>{% endfor %}</tbody></table></div>
 {% include "partials/pagination.html" %}
-<p class="muted" style="font-size:.82rem">Nomor memakai urutan QTT yang sama dengan menu Penawaran (tidak dobel). Nilai = harga yang dicetak, belum PPN.</p></div>
+<p class="muted" style="font-size:.82rem">Nomor memakai urutan QTT yang sama dengan menu Penawaran (tidak dobel). Nilai = harga yang dicetak, belum GST.</p></div>
 {% endblock %}

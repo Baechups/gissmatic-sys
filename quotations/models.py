@@ -28,7 +28,7 @@ class Quotation(models.Model):
     project_title = models.CharField("Judul project", max_length=200, blank=True)
     cc = models.CharField("CC", max_length=100, blank=True)
     sf_percent = models.DecimalField("SF (%)", max_digits=5, decimal_places=2, default=Decimal("2.5"))
-    round_to = models.PositiveIntegerField("Bulatkan ke (Rp)", default=100000)
+    round_to = models.PositiveIntegerField("Bulatkan ke (S$)", default=100)
     material_cost = models.DecimalField("Material (hitungan)", max_digits=18, decimal_places=2, default=Decimal("0"))
     service_cost = models.DecimalField("Jasa (hitungan)", max_digits=18, decimal_places=2, default=Decimal("0"))
     material_price = models.DecimalField("Material dicetak", max_digits=18, decimal_places=2, default=Decimal("0"))
@@ -75,7 +75,7 @@ class Quotation(models.Model):
 
     subtotal = models.DecimalField(max_digits=18, decimal_places=2, default=Decimal("0"))
     shipping_cost = models.DecimalField("Ongkos kirim", max_digits=18, decimal_places=2, default=Decimal("0"))
-    eur_rate = models.DecimalField("Kurs EUR", max_digits=12, decimal_places=2, null=True, blank=True)
+    eur_rate = models.DecimalField("Kurs EUR", max_digits=12, decimal_places=4, null=True, blank=True)
     price_factor = models.DecimalField("Faktor pengali", max_digits=14, decimal_places=8, null=True, blank=True)
     price_level = models.PositiveSmallIntegerField("Level P", null=True, blank=True)  # 0 = faktor manual
     price_minus = models.DecimalField("Minus (%)", max_digits=5, decimal_places=2, null=True, blank=True)

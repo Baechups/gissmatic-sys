@@ -7,31 +7,28 @@ from django.http import HttpResponse
 from django.template.loader import render_to_string
 from django.utils import timezone
 
-from core.utils import parse_date
+from core.utils import MONTHS, WEEKDAYS, parse_date
 
 from . import followup
 
-HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
-BULAN = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September",
-         "Oktober", "November", "Desember"]
 
 
 def _tgl(d):
-    return f"{HARI[d.weekday()]}, {d.day} {BULAN[d.month]} {d.year}"
+    return f"{WEEKDAYS[d.weekday()]}, {d.day} {MONTHS[d.month]} {d.year}"
 
 
 def _filter_text(request, title):
     g = request.GET
     dfrom, dto = parse_date(g.get("date_from")), parse_date(g.get("date_to"))
     if dfrom and dto:
-        period = f"{dfrom.day} {BULAN[dfrom.month]} {dfrom.year}" if dfrom == dto else \
-            f"{dfrom.day} {BULAN[dfrom.month]} {dfrom.year} – {dto.day} {BULAN[dto.month]} {dto.year}"
+        period = f"{dfrom.day} {MONTHS[dfrom.month]} {dfrom.year}" if dfrom == dto else \
+            f"{dfrom.day} {MONTHS[dfrom.month]} {dfrom.year} – {dto.day} {MONTHS[dto.month]} {dto.year}"
     elif dfrom:
-        period = f"sejak {dfrom.day} {BULAN[dfrom.month]} {dfrom.year}"
+        period = f"from {dfrom.day} {MONTHS[dfrom.month]} {dfrom.year}"
     elif dto:
-        period = f"s/d {dto.day} {BULAN[dto.month]} {dto.year}"
+        period = f"until {dto.day} {MONTHS[dto.month]} {dto.year}"
     else:
-        period = "semua tanggal"
+        period = "all dates"
     return period
 
 
@@ -70,7 +67,7 @@ def _xlsx(data, filename):
     ws.append([f"{data['title']} — {data['period']}"])
     ws["A1"].font = Font(bold=True, size=12)
     ws.append([" · ".join(f"{k}: {v}" for k, v in data["filters"]) or "Tanpa filter tambahan"])
-    ws.append([f"{data['n']} penawaran · total {data['total']:,.0f}".replace(",", ".")])
+    ws.append([f"{data['n']} penawaran · total {data['total']:,.2f}"])
     ws.append([])
     head = ["Tanggal", "Nomor", "Berlaku s/d", "Pelanggan", "Attn", "Cabang", "Dibuat oleh", "Nilai", "Status",
             "No. penjualan"]
@@ -95,7 +92,7 @@ def _xlsx(data, filename):
         c.font = Font(bold=True)
     for row in ws.iter_rows(min_row=hr + 1, min_col=8, max_col=8):
         for c in row:
-            c.number_format = "#,##0"
+            c.number_format = "#,##0.00"
     for col, w in zip("ABCDEFGHIJ", (24, 26, 12, 40, 22, 8, 14, 15, 12, 16)):
         ws.column_dimensions[col].width = w
     ws.freeze_panes = ws.cell(hr + 1, 1)

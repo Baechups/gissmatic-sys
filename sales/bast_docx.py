@@ -44,30 +44,30 @@ def build(sale, co, ba_number, ba_city, signer_name, signer_title):
 
     cust = sale.customer_name.upper()
     p = _para(doc, WD_ALIGN_PARAGRAPH.CENTER, before=28)
-    _run(p, "B E R I T A   A C A R A", bold=True, underline=True)       # judul berspasi seperti PDF
+    _run(p, "COMPLETION CERTIFICATE", bold=True, underline=True)       # judul berspasi seperti PDF
     _run(_para(doc, WD_ALIGN_PARAGRAPH.CENTER, after=45), f"No. : {ba_number}", bold=True)
 
     p = _para(doc, WD_ALIGN_PARAGRAPH.JUSTIFY, after=14, indent=Mm(12))
-    _run(p, "Telah diselesaikan Pekerjaan ")
+    _run(p, "The work ")
     _run(p, f'"{sale.project_title}"', bold=True)
-    _run(p, " sesuai dengan ")
-    _run(p, f"PO {cust}", bold=True)
+    _run(p, " under the purchase order of ")
+    _run(p, cust, bold=True)
     if sale.customer_po:
-        _run(p, " dengan ")
-        _run(p, f"No PO : {sale.customer_po}.", bold=True)
-    else:
-        _run(p, ".")
+        _run(p, ", ")
+        _run(p, f"PO No.: {sale.customer_po}", bold=True)
+        _run(p, ",")
+    _run(p, " has been completed.")
     p = _para(doc, WD_ALIGN_PARAGRAPH.JUSTIFY, after=14, indent=Mm(12))
-    _run(p, f"Kami, {co.name} telah menyelesaikan pekerjaan tersebut diatas dengan baik. Demikian Berita Acara ini "
-            "dibuat untuk melengkapi keperluan administrasi.")
+    _run(p, f"We, {co.name}, have completed the above work in good order. This certificate is issued for "
+            "administrative purposes.")
 
     _run(_para(doc, before=70), f"{ba_city}, ....................................")
 
     # baris 1 = pihak, baris 2 = nama → nama kiri & kanan tetap sejajar walau nama pelanggan 2 baris
     t = doc.add_table(rows=2, cols=2)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
-    sides = (("Diserahkan Oleh :", co.name, f"({signer_name})" if signer_name else DOTS, signer_title),
-             ("Disetujui oleh :", cust, DOTS, ""))
+    sides = (("Handed over by:", co.name, f"({signer_name})" if signer_name else DOTS, signer_title),
+             ("Accepted by:", cust, DOTS, ""))
     for col, (label, org, name, title) in enumerate(sides):
         top, bottom = t.cell(0, col), t.cell(1, col)
         top.width = bottom.width = width // 2

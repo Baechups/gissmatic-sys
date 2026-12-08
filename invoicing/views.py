@@ -29,8 +29,8 @@ class InvoiceCreateForm(StyledForm):
                                     help_text="Mis. 0 = tunai, 30, 45, 60. Jatuh tempo dihitung otomatis.")
     due_date = forms.DateField(label="Jatuh tempo", widget=DateInput())
     save_terms = forms.BooleanField(label="Simpan termin ini sebagai default pelanggan", required=False)
-    tax_enabled = forms.BooleanField(label="Kenakan PPN", required=False)
-    tax_rate = forms.DecimalField(label="Tarif PPN (%)", required=False, min_value=0, max_value=100,
+    tax_enabled = forms.BooleanField(label="Kenakan GST", required=False)
+    tax_rate = forms.DecimalField(label="Tarif GST (%)", required=False, min_value=0, max_value=100,
                                   decimal_places=2, max_digits=5)
     bank_info = forms.CharField(label="Rekening tujuan pembayaran", required=False, widget=forms.Textarea(attrs={"rows": 3}))
     payment_notes = forms.CharField(label="Catatan pembayaran", required=False, widget=forms.Textarea(attrs={"rows": 2}))
@@ -48,7 +48,7 @@ class InvoiceCreateForm(StyledForm):
     def clean(self):
         d = super().clean()
         if d.get("tax_enabled") and not d.get("tax_rate"):
-            self.add_error("tax_rate", "Isi tarif PPN, atau hilangkan centang PPN.")
+            self.add_error("tax_rate", "Isi tarif GST, atau hilangkan centang GST.")
         if d.get("invoice_date") and d.get("due_date") and d["due_date"] < d["invoice_date"]:
             self.add_error("due_date", "Jatuh tempo tidak boleh sebelum tanggal invoice.")
         return d
@@ -163,7 +163,7 @@ def invoice_create(request, sale_pk):
     inv_date = max(today, sale.date)
     co = CompanySetting.get()
     terms = sale.customer.payment_terms_days if sale.customer.payment_terms_days is not None else co.payment_terms_days
-    # Default PPN mengikuti invoice terakhir yang memakai PPN (bila ada)
+    # Default GST mengikuti invoice terakhir yang memakai GST (bila ada)
     last_taxed = Sale.objects.filter(invoices__isnull=False, tax_enabled=True).order_by("-invoices__id").first()
     last_inv = Invoice.objects.select_related("sale").order_by("-id").first()
     allow_stamp = can(request.user, "docs.stamp") and bool(co.stamp_data)
@@ -194,7 +194,7 @@ def invoice_create(request, sale_pk):
             return redirect("invoice_detail", pk=inv.pk)
         except BusinessError as e:
             form.add_error(None, e.message)
-    if sale.invoices.exists():          # invoice berikutnya: PPN mengikuti invoice pertama
+    if sale.invoices.exists():          # invoice berikutnya: GST mengikuti invoice pertama
         form.initial.update(tax_enabled=sale.tax_enabled, tax_rate=sale.tax_rate if sale.tax_enabled else None)
     amt = services._amounts(sale, delivery)
     return render(request, "invoicing/invoice_create.html", {
@@ -306,52 +306,3 @@ def invoice_xlsx(request, pk):
     name = f"{inv.number} - {inv.sale.customer_name}".replace('"', "").replace("/", "-")[:120]
     resp["Content-Disposition"] = f'attachment; filename="{name}.xlsx"'
     return resp
-
-
-@capability_required("tax.export")
-def invoice_coretax(request):
-    """Export faktur keluaran (invoice ber-PPN) per masa pajak ke XML impor Coretax DJP."""
-    import datetime as dt
-
-    from django.http import HttpResponse
-
-    from core.utils import month_bounds
-
-    from . import coretax
-    today = timezone.localdate()
-    try:
-        y, m = (int(x) for x in request.GET.get("month", "").split("-"))
-        dt.date(y, m, 1)
-    except (ValueError, TypeError):
-        y, m = today.year, today.month
-    start, end = month_bounds(y, m)
-    qs = (Invoice.objects.filter(invoice_date__range=(start, end), sale__tax_enabled=True)
-          .select_related("sale", "sale__customer", "sale__branch").order_by("invoice_date", "number"))
-    qs, bctx = sales_branch_filter(request, qs, "sale__branch")
-    from sales.models import SaleTerm
-    terms, _ = sales_branch_filter(request, SaleTerm.objects.exclude(number="").filter(
-        invoice_date__range=(start, end), sale__tax_enabled=True).select_related("sale", "sale__customer", "sale__branch"),
-        "sale__branch")
-    invoices = sorted(list(qs) + [coretax.TermInvoice(t) for t in terms], key=lambda i: (i.invoice_date, i.number))
-    rows = []
-    for inv in invoices:
-        g, code = coretax.goods(inv) if inv.sale.tax_rate else ([], "")
-        rows.append({"inv": inv, "problems": coretax.problems(inv), "dpp": sum((r["base"] for r in g), coretax.ZERO),
-                     "vat": sum((r["vat"] for r in g), coretax.ZERO), "code": code,
-                     "tin": coretax.tin(inv.sale.customer.npwp)})
-    ok = [r for r in rows if not r["problems"]]
-    if request.GET.get("download"):
-        if not ok:
-            messages.error(request, "Tidak ada invoice yang siap diekspor di masa pajak ini.")
-        else:
-            resp = HttpResponse(coretax.build_xml([r["inv"] for r in ok]), content_type="application/xml")
-            resp["Content-Disposition"] = f'attachment; filename="coretax-faktur-{y:04d}-{m:02d}.xml"'
-            from core import audit
-            audit.log(request.user, "pajak.export_coretax", None, data={"masa": f"{y:04d}-{m:02d}", "jumlah": len(ok)})
-            return resp
-    from core.models import CompanySetting
-    return render(request, "invoicing/coretax.html", {
-        "rows": rows, "n_ok": len(ok), "month": f"{y:04d}-{m:02d}", "period": start,
-        "seller_ok": bool(coretax.tin(CompanySetting.get().npwp)),
-        "tot_dpp": sum((r["dpp"] for r in ok), coretax.ZERO), "tot_vat": sum((r["vat"] for r in ok), coretax.ZERO),
-        **bctx})

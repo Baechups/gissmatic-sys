@@ -1,5 +1,5 @@
 // Form Transaksi Project (v1.10.19): baris material (BOQ) + jasa, nilai sesuai PO, termin pembayaran.
-// Hitungan di sini hanya pratinjau — server menghitung ulang harga per baris, DPP & PPN tiap termin.
+// Hitungan di sini hanya pratinjau — server menghitung ulang harga per baris, DPP & GST tiap termin.
 (function () {
   var form = document.getElementById("ptx-form");
   if (!form) return;
@@ -10,7 +10,7 @@
   var matBody = document.getElementById("mat-lines"), svcBody = document.getElementById("svc-lines"), termBody = document.getElementById("term-lines");
   function $(id) { return document.getElementById(id); }
   function num(v) { var x = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isNaN(x) ? 0 : x; }
-  function rp(n) { return Math.round(n).toLocaleString("id-ID"); }
+  function rp(n) { return (n).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function el(html) { var t = document.createElement("tbody"); t.innerHTML = html.trim(); return t.firstChild; }
   function setVals(tr, vals) { Object.keys(vals).forEach(function (k) { var i = tr.querySelector("[name='" + k + "']"); if (i && vals[k] != null) i.value = vals[k]; }); }
   var DEL = '<td><button class="btn btn-sm btn-danger js-del" type="button" title="' + t("Hapus baris") + '">✕</button></td>';
@@ -92,13 +92,13 @@
     var mv = $("id_material_value").value.trim() === "" ? mat : num($("id_material_value").value);
     var sv = $("id_service_value").value.trim() === "" ? svc : num($("id_service_value").value);
     var dpp = mv + sv, taxOn = $("id_tax_enabled").checked, rate = num($("id_tax_rate").value);
-    var tax = taxOn ? Math.round(dpp * rate / 100) : 0;
+    var tax = taxOn ? (Math.round((dpp * rate / 100) * 100) / 100) : 0;
     $("v-dpp").textContent = rp(dpp); $("v-tax").textContent = taxOn ? rp(tax) : "–"; $("v-total").textContent = rp(dpp + tax);
     $("id_tax_rate").disabled = !taxOn;
     var base = {material: mv, service: sv, total: dpp}, pct = {}, sum = 0;
     termBody.querySelectorAll("tr.line").forEach(function (tr) {
       var b = tr.querySelector("[name='t_basis']").value, p = num(tr.querySelector("[name='t_pct']").value);
-      var d = Math.round((base[b] || 0) * p / 100);
+      var d = (Math.round(((base[b] || 0) * p / 100) * 100) / 100);
       tr.querySelector(".js-dpp").textContent = rp(d);
       pct[b] = (pct[b] || 0) + p; sum += d;
     });
@@ -126,7 +126,7 @@
         d.className = "ac-item" + (i === active ? " active" : "");
         var s = document.createElement("span"); s.className = "sku"; s.textContent = it.sku;
         var m = document.createElement("div"); m.className = "meta";
-        m.textContent = (it.new ? t("Belum di katalog (price list)") : tf("Stok {0}: {1} {2}", whName(), num((it.stock || {})[wh()]).toLocaleString("id-ID"), it.unit || "")) + " · " + (it.name || "");
+        m.textContent = (it.new ? t("Belum di katalog (price list)") : tf("Stok {0}: {1} {2}", whName(), num((it.stock || {})[wh()]).toLocaleString("en-SG"), it.unit || "")) + " · " + (it.name || "");
         d.appendChild(s); d.appendChild(m);
         d.addEventListener("mousedown", function (e) { e.preventDefault(); choose(it); });
         list.appendChild(d);
@@ -138,7 +138,7 @@
       var name = tr.querySelector("[name='m_name']"), unit = tr.querySelector("[name='m_unit']");
       if (!name.value.trim()) name.value = it.name || "";
       if (!unit.value.trim()) unit.value = (it.unit || "pcs").toUpperCase();
-      hint.textContent = it.new ? t("Belum di katalog — dibuat otomatis (stok 0)") : tf("Stok {0}: {1} {2}", whName(), num((it.stock || {})[wh()]).toLocaleString("id-ID"), it.unit || "");
+      hint.textContent = it.new ? t("Belum di katalog — dibuat otomatis (stok 0)") : tf("Stok {0}: {1} {2}", whName(), num((it.stock || {})[wh()]).toLocaleString("en-SG"), it.unit || "");
       close();
     }
     inp.addEventListener("input", function () {

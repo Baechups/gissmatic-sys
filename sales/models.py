@@ -18,10 +18,8 @@ class Customer(models.Model):
     letter_name = models.CharField("Nama di surat", max_length=200, blank=True,
                                    help_text="Nama yang dicetak di penawaran, mis. PT. BINA INDONESIA. Kosong = nama pelanggan.")
     city = models.CharField("Kota", max_length=100, blank=True, help_text="Dicetak di penawaran, mis. SINGAPORE")
-    npwp = models.CharField("NPWP", max_length=25, blank=True, help_text="15 atau 16 digit — untuk export e-Faktur Coretax")
-    nitku = models.CharField("NITKU", max_length=30, blank=True, help_text="22 digit. Kosong = NPWP + 000000 (pusat)")
-    npwp_name = models.CharField("Nama sesuai NPWP", max_length=200, blank=True, help_text="Dicetak di surat jalan & invoice. Kosong = nama di surat / nama pelanggan")
-    npwp_address = models.TextField("Alamat sesuai NPWP", blank=True, help_text="Kosong = alamat pelanggan")
+    uen = models.CharField("UEN", max_length=20, blank=True, help_text="Nomor registrasi perusahaan pelanggan (opsional)")
+    billing_name = models.CharField("Nama di invoice", max_length=200, blank=True, help_text="Dicetak di surat jalan & invoice. Kosong = nama di surat / nama pelanggan")
     payment_terms_days = models.PositiveIntegerField(
         "Termin pembayaran (hari)", null=True, blank=True,
         help_text="Jatuh tempo default untuk pelanggan ini, mis. 30, 45, 60. Kosongkan untuk memakai default perusahaan.")
@@ -38,8 +36,8 @@ class Customer(models.Model):
 
     @property
     def doc_name(self):
-        """Nama di surat jalan & invoice (v1.10.64): sesuai NPWP → nama di surat → nama pelanggan."""
-        return (self.npwp_name or self.letter_name or self.name).strip()
+        """Nama di surat jalan & invoice (v1.10.64): nama di invoice → nama di surat → nama pelanggan."""
+        return (self.billing_name or self.letter_name or self.name).strip()
 
 
 class CustomerContact(models.Model):
@@ -103,7 +101,7 @@ class Sale(models.Model):
     discount_total = models.DecimalField(max_digits=18, decimal_places=2, default=Decimal("0"))
     shipping_cost = models.DecimalField("Ongkos kirim", max_digits=18, decimal_places=2, default=Decimal("0"),
                                         validators=[MinValueValidator(Decimal("0"))])
-    eur_rate = models.DecimalField("Kurs EUR", max_digits=12, decimal_places=2, null=True, blank=True)
+    eur_rate = models.DecimalField("Kurs EUR", max_digits=12, decimal_places=4, null=True, blank=True)
     price_factor = models.DecimalField("Faktor pengali", max_digits=14, decimal_places=8, null=True, blank=True)
     price_level = models.PositiveSmallIntegerField("Level P", null=True, blank=True)  # 0 = faktor manual
     price_minus = models.DecimalField("Minus (%)", max_digits=5, decimal_places=2, null=True, blank=True)
@@ -331,8 +329,8 @@ class Payment(models.Model):
 
 class SaleTerm(models.Model):
     """Termin pembayaran Transaksi Project (v1.10.19) dan penjualan barang (DP / pelunasan, v1.10.60, `sales/terms.py`).
-    Tiap termin ditagih dengan invoice sendiri (nomor dari urutan INV yang sama dengan invoice biasa, PPN per termin).
-    DPP & PPN dihitung saat transaksi disimpan; termin terakhir tiap bagian menampung sisa pembulatan supaya jumlah
+    Tiap termin ditagih dengan invoice sendiri (nomor dari urutan INV yang sama dengan invoice biasa, GST per termin).
+    DPP & GST dihitung saat transaksi disimpan; termin terakhir tiap bagian menampung sisa pembulatan supaya jumlah
     termin = nilai kontrak."""
     MATERIAL, SERVICE, TOTAL = "material", "service", "total"
     BASIS_CHOICES = [(MATERIAL, "Material"), (SERVICE, "Jasa"), (TOTAL, "Total")]
@@ -375,4 +373,5 @@ class SaleTerm(models.Model):
 
     @property
     def needs_bast(self):
-        return "bast" in self.condition.lower()
+        cond = self.condition.lower()          # "After handover certificate" (bawaan) atau ketikan "BAST"
+        return "bast" in cond or "handover" in cond

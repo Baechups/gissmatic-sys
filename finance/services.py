@@ -8,7 +8,7 @@ from django.utils import timezone
 from core import audit
 from core.exceptions import BusinessError
 from core.models import DocumentSequence
-from core.money import round_qty, round_rupiah
+from core.money import format_money, round_money, round_qty
 
 from .models import ZERO, Bill, BillPayment, CashEntry, SupplierPO, SupplierPOLine
 
@@ -46,7 +46,7 @@ def balance(branch, book, before=None, upto=None):
 
 @transaction.atomic
 def add_cash(user, data, f=None):
-    amt_in, amt_out = round_rupiah(data.get("amount_in") or 0), round_rupiah(data.get("amount_out") or 0)
+    amt_in, amt_out = round_money(data.get("amount_in") or 0), round_money(data.get("amount_out") or 0)
     if amt_in <= 0 and amt_out <= 0:
         raise BusinessError("Isi nominal masuk atau keluar.")
     if amt_in > 0 and amt_out > 0:
@@ -63,7 +63,7 @@ def add_cash(user, data, f=None):
 @transaction.atomic
 def transfer(user, branch, date, amount, from_book, to_book, description=""):
     """Pindah dana antar buku kas di cabang yang sama (mis. isi Kas Kecil dari Kas Besar)."""
-    amount = round_rupiah(amount or 0)
+    amount = round_money(amount or 0)
     if amount <= 0:
         raise BusinessError("Nominal transfer harus lebih dari 0.")
     if from_book == to_book:
@@ -206,10 +206,10 @@ def save_po(user, header, lines, po=None):
     po.lines.all().delete()
     subtotal = ZERO
     for pos, l in enumerate(lines):
-        qty, price = round_qty(l["qty"]), round_rupiah(l["unit_price"])
+        qty, price = round_qty(l["qty"]), round_money(l["unit_price"])
         if qty <= 0:
             raise BusinessError(f"Baris {pos + 1}: qty harus lebih dari 0.")
-        total = round_rupiah(qty * price)
+        total = round_money(qty * price)
         subtotal += total
         code = l["type_code"].strip()[:60]
         product = find_product(code)
@@ -217,13 +217,13 @@ def save_po(user, header, lines, po=None):
                                       description=l.get("description") or (product.name if product else ""),
                                       qty=qty, uom=(l.get("uom") or "PC")[:20], unit_price=price, line_total=total)
     if po.tax_enabled and po.price_includes_tax:
-        # Harga sudah termasuk PPN: jumlah baris = Grand Total; Total (DPP) = jumlah × 100/(100+PPN)
+        # Harga sudah termasuk GST: jumlah baris = Grand Total; Total (DPP) = jumlah × 100/(100+GST)
         po.total = subtotal
-        po.subtotal = round_rupiah(subtotal * 100 / (100 + po.tax_rate))
+        po.subtotal = round_money(subtotal * 100 / (100 + po.tax_rate))
         po.tax_amount = po.total - po.subtotal
     else:
         po.subtotal = subtotal
-        po.tax_amount = round_rupiah(subtotal * po.tax_rate / 100) if po.tax_enabled else ZERO
+        po.tax_amount = round_money(subtotal * po.tax_rate / 100) if po.tax_enabled else ZERO
         po.total = po.subtotal + po.tax_amount
     po.save(update_fields=["subtotal", "tax_amount", "total", "updated_at"])
     audit.log(user, "po_supplier.buat" if created else "po_supplier.ubah", po,
@@ -237,7 +237,7 @@ def save_po(user, header, lines, po=None):
         po.save(update_fields=["approval_status", "approved_by", "approved_at", "reject_reason", "signature_data",
                                "stamp_data", "updated_at"])
         _notify_po(po, user, approvers(po), f"{user.display_name} minta approval PO {po.number}",
-                   f"{po.supplier} • {po.total:,.0f}".replace(",", "."))
+                   f"{po.supplier} • {po.total:,.2f}")
     return po
 
 
@@ -339,7 +339,7 @@ def cancel_po(user, po_id, reason):
 
 
 def last_buy_prices():
-    """{product_id: (harga beli terakhir sebelum PPN, nomor PO, tanggal)} dari PO supplier yang aktif."""
+    """{product_id: (harga beli terakhir sebelum GST, nomor PO, tanggal)} dari PO supplier yang aktif."""
     out = {}
     rows = (SupplierPOLine.objects.filter(po__status=SupplierPO.OPEN, po__approval_status=SupplierPO.APPROVED,
                                           product__isnull=False)
@@ -347,7 +347,7 @@ def last_buy_prices():
             .values_list("product_id", "unit_price", "po__number", "po__date", "po__price_includes_tax", "po__tax_rate"))
     for pid, price, num, date, incl, rate in rows:
         if pid not in out:
-            out[pid] = (round_rupiah(price * 100 / (100 + rate)) if incl else price, num, date)
+            out[pid] = (round_money(price * 100 / (100 + rate)) if incl else price, num, date)
     return out
 
 
@@ -361,7 +361,7 @@ def _stamp_for(user):
 
 @transaction.atomic
 def create_bill(user, data, f=None):
-    amount = round_rupiah(data.get("amount") or 0)
+    amount = round_money(data.get("amount") or 0)
     if amount <= 0:
         raise BusinessError("Nominal tagihan harus lebih dari 0.")
     if data.get("po"):          # tagihan dari PO supplier = cabang PO itu sendiri
@@ -381,11 +381,11 @@ def pay_bill(user, bill_id, date, amount, book, notes=""):
     b = Bill.objects.select_for_update().get(pk=bill_id)
     if b.is_void:
         raise BusinessError("Tagihan ini sudah dibatalkan.")
-    amount = round_rupiah(amount or 0)
+    amount = round_money(amount or 0)
     if amount <= 0:
         raise BusinessError("Nominal bayar harus lebih dari 0.")
     if amount > b.balance:
-        raise BusinessError(f"Nominal melebihi sisa tagihan (Rp {b.balance:,.0f}).".replace(",", "."))
+        raise BusinessError(f"Nominal melebihi sisa tagihan ({format_money(b.balance)}).")
     cat = "tagihan_supplier" if b.kind == Bill.SUPPLIER else "tagihan_rutin"
     desc = f"Bayar {b.vendor}" + (f" {b.number}" if b.number else "") + (f" ({b.po.number})" if b.po else "")
     e = CashEntry.objects.create(branch=b.branch, book=book, date=date, description=desc[:255], category=cat,

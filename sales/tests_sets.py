@@ -146,16 +146,16 @@ class BarangSetTests(Fixtures, TestCase):
         merged = sets.merged(sale.lines.all(), "product_sku", "product_name")
         self.assertEqual(merged[0].product_sku, f"KBL-1 + {self.holder.sku} + PLC-1")
 
-    def test_invoice_and_coretax_one_row_per_set(self):
+    def test_invoice_one_row_per_set(self):
         sale, _ = services.save_draft(self.users["sales"], self.header(), self.set_lines("2"))
         services.confirm_sale(sale.pk, self.users["sales"])
-        from invoicing.coretax import goods
         from invoicing.services import create_invoice
         inv, _ = create_invoice(sale.pk, self.users["sales"], timezone.localdate(), tax_enabled=True,
-                                tax_rate=Decimal("11"))
-        rows, _ = goods(inv)
+                                tax_rate=Decimal("9"))
+        from invoicing.services import invoice_lines
+        rows = sets.merged(invoice_lines(sale, inv.delivery), "product_sku", "product_name", sets.PRINT_SEP)
         self.assertEqual(len(rows), 1)
-        self.assertIn("+ holder, 3-way", rows[0]["name"])
+        self.assertIn("holder, 3-way", rows[0].product_name)
 
     def test_edit_qty_recomputes_stale_indent(self):
         """v1.10.59: salinan 4 set (holder 8 → indent) diubah jadi 2 set (holder 4, stok 5) — status Indent lama yang

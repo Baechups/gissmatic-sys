@@ -1,7 +1,7 @@
 from django import template
 from django.utils import timezone
 
-from core.money import format_qty, format_rupiah
+from core.money import format_qty, format_money
 
 register = template.Library()
 
@@ -10,13 +10,22 @@ BULAN = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
 
 
 @register.filter
-def rupiah(value):
-    return format_rupiah(value)
+def money(value):
+    return format_money(value)
 
 
 @register.filter
 def angka(value):
-    return format_rupiah(value, prefix="")
+    return format_money(value, prefix="")
+
+
+@register.filter
+def kurs(value):
+    """Kurs: sampai 4 desimal tanpa nol di belakang — 1.4500 → "1.45", 20900 → "20,900"."""
+    if value in (None, ""):
+        return "-"
+    s = f"{value:,.4f}"
+    return s.rstrip("0").rstrip(".")
 
 
 @register.filter
@@ -57,6 +66,23 @@ def tgl_panjang(value):
     if not value:
         return "-"
     return f"{value.day} {BULAN[value.month]} {value.year}"
+
+
+@register.filter
+def tgl_doc(value):
+    """Tanggal di dokumen cetak: selalu Inggris ("7 December 2026"), apa pun bahasa tampilan."""
+    from core.utils import long_date
+    return long_date(value)
+
+
+@register.filter
+def en(value):
+    """Teks dari kode Python (status, pilihan) di dokumen cetak → selalu Inggris lewat katalog."""
+    from django.utils import translation
+
+    from core.i18n import tr_text
+    with translation.override("en"):
+        return tr_text(str(value))
 
 
 @register.filter
@@ -104,11 +130,11 @@ def field(f, label=None, help=None):
 
 @register.filter
 def angka_koma(value):
-    """Format seperti contoh penawaran: 43,054,000"""
-    from core.money import round_rupiah
+    """43,054,000.00"""
+    from core.money import round_money
     if value is None:
         return "-"
-    return f"{round_rupiah(value):,.0f}"
+    return f"{round_money(value):,.2f}"
 
 
 @register.filter
@@ -124,20 +150,20 @@ def split_pairs(value):
 
 
 @register.filter
-def rupiah_short(value):
-    """1.250.000.000 → "1,25 M" (untuk kartu dashboard)."""
+def money_short(value):
+    """1,250,000 → "1.25 M" (untuk kartu dashboard)."""
     from core.dashboard import short
     num, unit = short(value)
     return f"{num} {unit}".strip()
 
 @register.filter
 def persen(value):
-    """Angka persen tanpa nol di belakang, koma desimal: 0.400 → "0,4", 60.00 → "60", 0.250 → "0,25"."""
+    """Angka persen tanpa nol di belakang, 0.400 → "0.4", 60.00 → "60", 0.250 → "0.25"."""
     if value in (None, ""):
         return ""
     s = format(value, "f")
     s = s.rstrip("0").rstrip(".") if "." in s else s
-    return s.replace(".", ",")
+    return s
 
 
 @register.simple_tag(takes_context=True)

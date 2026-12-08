@@ -122,7 +122,7 @@ def parse_inovance_pdf_text(text, source):
         if not m:
             continue
         desc = " ".join(m.group(2).split())
-        rows.append({"sku": m.group(3), "brand": "INOVANCE", "currency": "IDR", "price": _idr(m.group(5)),
+        rows.append({"sku": m.group(3), "brand": "INOVANCE", "currency": "SGD", "price": _idr(m.group(5)),
                      "moq": "", "group": "", "coo": "", "ex_work": "", "description": desc,
                      "note": " ".join(m.group(6).split()), "source": source})
     return rows
@@ -165,7 +165,7 @@ def parse_xlsx(path, source):
                     for i, t in enumerate(texts):
                         if t.startswith("P1"):
                             cols["price"] = i
-                            cols["currency"] = "IDR" if ("RP" in t and "EUR" not in t and "KURS" not in t) else "EUR"
+                            cols["currency"] = "SGD" if ("RP" in t and "EUR" not in t and "KURS" not in t) else "EUR"
                         elif t == "MOQ":
                             cols["moq"] = i
                         elif t in ("GRUP", "GROUP"):
@@ -208,7 +208,7 @@ def parse_csv(path, source):
             row = {k: (r.get(k) or "").strip() for k in CSV_FIELDS}
             row["price"] = price
             row["currency"] = (row["currency"] or "EUR").upper()
-            if row["currency"] not in ("EUR", "IDR"):
+            if row["currency"] not in ("EUR", "SGD"):
                 raise PriceListError(f"Mata uang tidak dikenal untuk {row['sku']}: {row['currency']}")
             row["source"] = row["source"] or source
             rows.append(row)

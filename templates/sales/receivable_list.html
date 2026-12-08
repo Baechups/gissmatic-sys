@@ -9,8 +9,8 @@
 {% include "sales/_aging.html" with tot=tot %}
 <div class="table-wrap"><table class="table responsive"><thead><tr><th>Pelanggan</th>{% for k, label in buckets %}<th class="num">{{ label }}</th>{% endfor %}<th class="num">Total</th><th></th></tr></thead><tbody>
 {% for c in custs %}<tr><td data-label="Pelanggan"><a href="{% url 'customer_detail' c.customer.pk %}"><b>{{ c.customer.name }}</b></a> <small class="muted">· {{ c.n }} transaksi</small></td>
-{% for k, label in buckets %}<td data-label="{{ label }}" class="num{% if k == 'd90' and c.d90 %} t-danger{% elif k == 'd60' and c.d60 or k == 'd30' and c.d30 %} t-warn{% endif %}">{% with v=c|get_item:k %}{% if v %}{{ v|rupiah }}{% else %}<span class="muted">–</span>{% endif %}{% endwith %}</td>{% endfor %}
-<td data-label="Total" class="num"><b>{{ c.total|rupiah }}</b></td><td class="nowrap"><a class="btn btn-sm" href="{% url 'customer_statement' c.customer.pk %}">Statement</a></td></tr>
+{% for k, label in buckets %}<td data-label="{{ label }}" class="num{% if k == 'd90' and c.d90 %} t-danger{% elif k == 'd60' and c.d60 or k == 'd30' and c.d30 %} t-warn{% endif %}">{% with v=c|get_item:k %}{% if v %}{{ v|money }}{% else %}<span class="muted">–</span>{% endif %}{% endwith %}</td>{% endfor %}
+<td data-label="Total" class="num"><b>{{ c.total|money }}</b></td><td class="nowrap"><a class="btn btn-sm" href="{% url 'customer_statement' c.customer.pk %}">Statement</a></td></tr>
 {% empty %}<tr><td colspan="8" class="empty">Tidak ada piutang. Semua tagihan sudah lunas.</td></tr>{% endfor %}</tbody></table></div>
 <p class="muted" style="font-size:.8rem">Umur dihitung dari jatuh tempo invoice. "Belum invoice" = penjualan terkonfirmasi yang invoicenya belum dibuat.</p></div>
 {% endblock %}

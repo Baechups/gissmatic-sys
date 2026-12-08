@@ -27,7 +27,7 @@ def allocations(sale):
 def invoice_lines(sale, delivery=None):
     """Baris penjualan untuk invoice (belum digabung per set): invoice per surat jalan = barang & qty SJ itu (nilai
     baris dibagi proporsional qty); delivery None = semua baris penjualan. Salinan objek — jangan disimpan."""
-    from core.money import round_rupiah
+    from core.money import round_money
     if delivery is None:
         return list(sale.lines.all())
     out = []
@@ -35,8 +35,8 @@ def invoice_lines(sale, delivery=None):
         sl = copy.copy(dl.sale_line)
         if dl.qty != sl.qty:
             f = dl.qty / sl.qty
-            sl.gross_amount = round_rupiah(sl.gross_amount * f)
-            sl.discount_amount = round_rupiah(sl.discount_amount * f)
+            sl.gross_amount = round_money(sl.gross_amount * f)
+            sl.discount_amount = round_money(sl.discount_amount * f)
             sl.line_total = sl.gross_amount - sl.discount_amount
             sl.qty = dl.qty
         out.append(sl)
@@ -53,7 +53,7 @@ def _amounts(sale, delivery, exclude=None):
     pembulatan supaya jumlah invoice = total penjualan."""
     if delivery is None:
         return {k: getattr(sale, k) for k in AMOUNT_FIELDS}
-    from core.money import round_rupiah
+    from core.money import round_money
     from delivery.services import delivered_map
     others = [i for i in sale.invoices.all() if i.pk != getattr(exclude, "pk", None)]
     lines = invoice_lines(sale, delivery)
@@ -62,7 +62,7 @@ def _amounts(sale, delivery, exclude=None):
     ship = sale.shipping_cost if not others else Decimal(0)
     taxable = gross - disc + ship
     rate = Decimal(sale.tax_rate or 0) if sale.tax_enabled else Decimal(0)
-    tax = round_rupiah(taxable * rate / 100)
+    tax = round_money(taxable * rate / 100)
     sent = delivered_map(sale)
     done = all((sent.get(l.pk) or 0) >= l.qty for l in sale.lines.all())
     open_sj = sale.deliveries.filter(is_void=False).exclude(pk=delivery.pk).filter(invoice__isnull=True).exists()
@@ -83,7 +83,7 @@ def company_snapshot(sale=None):
     c = CompanySetting.get()
     return {
         "name": c.name, "address": c.address, "phone": c.phone, "email": c.email,
-        "website": c.website, "npwp": c.npwp, "logo": c.logo.name if c.logo else "",
+        "website": c.website, "uen": c.uen, "gst_reg_no": c.gst_reg_no, "logo": c.logo.name if c.logo else "",
         "bank_info": c.bank_info, "payment_notes": c.payment_notes,
     }
 
@@ -94,15 +94,15 @@ def _tax_differs(sale, tax_enabled, tax_rate):
 
 
 def apply_tax(sale, tax_enabled, tax_rate):
-    """Hitung ulang total penjualan dengan PPN yang dipilih saat membuat invoice. Sale harus terkunci."""
+    """Hitung ulang total penjualan dengan GST yang dipilih saat membuat invoice. Sale harus terkunci."""
     from decimal import Decimal
 
     from core.money import compute_totals
     rate = Decimal(tax_rate or 0) if tax_enabled else Decimal("0")
     if tax_enabled and rate <= 0:
-        raise BusinessError("Isi tarif PPN (lebih dari 0%) atau hilangkan centang PPN.")
+        raise BusinessError("Isi tarif GST (lebih dari 0%) atau hilangkan centang GST.")
     if rate > 100:
-        raise BusinessError("Tarif PPN tidak valid.")
+        raise BusinessError("Tarif GST tidak valid.")
     lines = [(l.gross_amount, l.discount_amount, l.line_total) for l in sale.lines.all()]
     totals = compute_totals(lines, bool(tax_enabled), rate, sale.shipping_cost)
     if totals["total"] < sale.amount_paid:
@@ -140,7 +140,7 @@ def create_invoice(sale_id, user, invoice_date, due_date=None, notes="", tax_ena
     qty SJ itu, 1 SJ = 1 invoice (idempoten). Tanpa delivery_id: penjualan yang belum punya SJ → invoice semua
     barang; sudah ada tepat 1 SJ → invoice SJ itu; lebih dari 1 SJ → wajib pilih SJ.
 
-    PPN (ya/tidak + tarif) dan jatuh tempo ditentukan di sini. Tidak mengubah stok.
+    GST (ya/tidak + tarif) dan jatuh tempo ditentukan di sini. Tidak mengubah stok.
     tax_enabled=None berarti memakai pajak yang sudah tersimpan di penjualan.
     """
     sale = Sale.objects.select_for_update().get(pk=sale_id)
@@ -178,8 +178,8 @@ def create_invoice(sale_id, user, invoice_date, due_date=None, notes="", tax_ena
     before = {"pajak": sale.tax_enabled, "tarif": sale.tax_rate, "total": sale.total}
     if tax_enabled is not None and _tax_differs(sale, tax_enabled, tax_rate):
         if sale.invoices.exists():
-            raise BusinessError("PPN harus sama dengan invoice sebelumnya di penjualan ini "
-                                f"({'PPN ' + format(sale.tax_rate, 'g') + '%' if sale.tax_enabled else 'tanpa PPN'}).")
+            raise BusinessError("GST harus sama dengan invoice sebelumnya di penjualan ini "
+                                f"({'GST ' + format(sale.tax_rate, 'g') + '%' if sale.tax_enabled else 'tanpa GST'}).")
         apply_tax(sale, tax_enabled, tax_rate)
     snap = company_snapshot(sale)
     if bank_info is not None:
@@ -224,7 +224,7 @@ def create_invoice(sale_id, user, invoice_date, due_date=None, notes="", tax_ena
 @transaction.atomic
 def update_invoice(invoice_id, user, number, invoice_date, due_date, notes="", tax_enabled=False, tax_rate=None,
                    terms_days=None, save_terms_to_customer=False, bank_info="", payment_notes=""):
-    """Ubah invoice (v1.10.42): nomor, tanggal, jatuh tempo, PPN, rekening & catatan. Barang/harga/stok tidak berubah
+    """Ubah invoice (v1.10.42): nomor, tanggal, jatuh tempo, GST, rekening & catatan. Barang/harga/stok tidak berubah
     (ikut penjualan); penanda tangan & stempel tetap seperti saat dibuat. Tercatat di Audit Log (sebelum → sesudah)."""
     from sales.project import _invoice_number_taken
     inv = Invoice.objects.select_for_update().get(pk=invoice_id)
@@ -247,7 +247,7 @@ def update_invoice(invoice_id, user, number, invoice_date, due_date, notes="", t
     rate = tax_rate if tax_enabled else None
     if _tax_differs(sale, tax_enabled, rate):
         if sale.invoices.exclude(pk=inv.pk).exists():
-            raise BusinessError("PPN tidak bisa diubah: penjualan ini punya beberapa invoice (per surat jalan).")
+            raise BusinessError("GST tidak bisa diubah: penjualan ini punya beberapa invoice (per surat jalan).")
         apply_tax(sale, tax_enabled, rate)
         set_amounts(inv)
     snap["bank_info"], snap["payment_notes"] = (bank_info or "").strip(), (payment_notes or "").strip()

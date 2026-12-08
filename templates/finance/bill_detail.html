@@ -14,19 +14,19 @@
 {% if b.has_file %}<tr><td class="muted">File tagihan</td><td><a href="{% url 'bill_file' b.pk %}" target="_blank" rel="noopener">{{ b.file_name }}</a></td></tr>{% endif %}
 {% if b.is_void %}<tr><td class="muted">Dibatalkan</td><td>{{ b.void_reason|default:"–" }}</td></tr>{% endif %}
 </tbody></table>
-<div class="totals" style="max-width:none"><div class="row"><span>Nominal</span><span>{{ b.amount|rupiah }}</span></div><div class="row"><span>Sudah dibayar</span><span>{{ b.amount_paid|rupiah }}</span></div><div class="row grand"><span>Sisa</span><span>{{ b.balance|rupiah }}</span></div></div></div>
+<div class="totals" style="max-width:none"><div class="row"><span>Nominal</span><span>{{ b.amount|money }}</span></div><div class="row"><span>Sudah dibayar</span><span>{{ b.amount_paid|money }}</span></div><div class="row grand"><span>Sisa</span><span>{{ b.balance|money }}</span></div></div></div>
 
 <div class="panel" id="bayar">{% if not b.is_void and b.status != "paid" %}<h2>Bayar</h2>
 <form method="post" novalidate>{% csrf_token %}{% include "partials/form_errors.html" %}
 <div class="form-grid">{% field form.date %}{% field form.amount help="Boleh sebagian." %}{% field form.book %}{% field form.notes %}</div>
-<p class="muted" style="font-size:.85rem">Saldo {{ b.branch.code }} sekarang: Kas Besar {{ cash_now.besar|rupiah }} · Kas Kecil {{ cash_now.kecil|rupiah }}. Pembayaran otomatis tercatat sebagai kas keluar.</p>
+<p class="muted" style="font-size:.85rem">Saldo {{ b.branch.code }} sekarang: Kas Besar {{ cash_now.besar|money }} · Kas Kecil {{ cash_now.kecil|money }}. Pembayaran otomatis tercatat sebagai kas keluar.</p>
 <div class="form-actions"><button class="btn btn-success" type="submit">Simpan pembayaran</button></div></form>
 {% else %}<h2>Pembayaran</h2><p class="muted">{% if b.is_void %}Tagihan dibatalkan.{% else %}Tagihan sudah lunas.{% endif %}</p>{% endif %}</div>
 </div>
 <div class="panel"><h2>Riwayat pembayaran</h2>
 <div class="table-wrap"><table class="table responsive"><thead><tr><th>Tanggal</th><th>Dari kas</th><th class="num">Nominal</th><th>Catatan</th><th>Oleh</th><th></th></tr></thead><tbody>
 {% for p in payments %}<tr class="{% if p.is_void %}row-muted{% endif %}"><td data-label="Tanggal">{{ p.date|tgl }}</td><td data-label="Dari kas"><a href="{% url 'cash_book' p.cash_entry.book %}?branch={{ p.cash_entry.branch_id }}&month={{ p.date|date:'Y-m' }}">{{ p.cash_entry.get_book_display }} {{ b.branch.code }}</a></td>
-<td data-label="Nominal" class="num">{{ p.amount|rupiah }}</td><td data-label="Catatan">{{ p.notes }}{% if p.is_void %} <span class="badge b-grey">Dibatalkan</span>{% endif %}</td><td data-label="Oleh">{{ p.created_by.get_full_name|default:"" }}</td>
+<td data-label="Nominal" class="num">{{ p.amount|money }}</td><td data-label="Catatan">{{ p.notes }}{% if p.is_void %} <span class="badge b-grey">Dibatalkan</span>{% endif %}</td><td data-label="Oleh">{{ p.created_by.get_full_name|default:"" }}</td>
 <td class="nowrap">{% if not p.is_void %}<form method="post" action="{% url 'bill_payment_void' p.pk %}" class="inline" data-confirm="Batalkan pembayaran ini? Kas keluarnya ikut dibatalkan.">{% csrf_token %}<button class="btn btn-sm" type="submit">Batal</button></form>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="6" class="empty">Belum ada pembayaran.</td></tr>{% endfor %}</tbody></table></div></div>
 {% endblock %}

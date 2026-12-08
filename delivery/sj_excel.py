@@ -7,8 +7,8 @@ import io
 import openpyxl
 from openpyxl.styles import Alignment
 
-BULAN = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September",
-         "Oktober", "November", "Desember"]
+from core.utils import long_date
+
 # Cetakan v1.9.75: kepala baris 4–7 (Kepada, Alamat, NO. PO, PAYMENT), nomor L4, tanggal L6, halaman M9,
 # barang baris 11–25 (B qty, C satuan, E type, F S/N), PERHATIAN 26, tanda tangan 27.
 FIRST, LAST = 11, 25
@@ -62,7 +62,7 @@ def build(template_path, data):
     pages = paginate(data["lines"])
     sheets = [tpl] + [wb.copy_worksheet(tpl) for _ in pages[1:]]
     for i, (ws, rows) in enumerate(zip(sheets, pages), 1):
-        ws.title = f"SJ hal {i}" if len(pages) > 1 else "SURAT_JALAN"
+        ws.title = f"DO p{i}" if len(pages) > 1 else "DELIVERY_ORDER"
         # salinan sheet tidak membawa pengaturan cetak → samakan dengan cetakan
         ws.page_setup.paperSize, ws.page_setup.orientation = tpl.page_setup.paperSize, tpl.page_setup.orientation
         ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = tpl.page_setup.fitToWidth, tpl.page_setup.fitToHeight
@@ -79,7 +79,7 @@ def build(template_path, data):
         ws["L4"] = data["number"]
         ws["K6"] = f"   {data['city']},"
         d = data["date"]
-        ws["L6"] = f"{d.day} {BULAN[d.month]} {d.year}"
+        ws["L6"] = long_date(d)
         for row, ln, part in rows:
             if part["first"]:
                 ws[f"B{row}"] = _qty(ln["qty"])
@@ -112,14 +112,13 @@ def payment_text(sale):
 
 
 def discount_row(line):
-    """Baris DISKON di faktur Excel (v1.10.101): (label, nilai minus), atau None bila baris tanpa diskon.
-    Diskon nominal → "DISKON"; diskon persen → "DISKON 10%"."""
+    """Baris DISCOUNT di invoice Excel (v1.10.101): (label, nilai minus), atau None bila baris tanpa diskon.
+    Diskon nominal → "DISCOUNT"; diskon persen → "DISCOUNT 10%"."""
     if not line.discount_amount:
         return None
     if line.discount_fixed:
-        return "DISKON", -line.discount_amount
-    pct = f"{line.discount_percent.normalize():f}".replace(".", ",")
-    return f"DISKON {pct}%", -line.discount_amount
+        return "DISCOUNT", -line.discount_amount
+    return f"DISCOUNT {line.discount_percent.normalize():f}%", -line.discount_amount
 
 
 def city_of(warehouse):

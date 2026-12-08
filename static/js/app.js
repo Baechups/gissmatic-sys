@@ -92,8 +92,8 @@ window.tf = function (s) {
     },
     label: function (p1, cur) {
       p1 = this.num(p1); if (!p1) return "";
-      return cur === "EUR" ? "P1 € " + p1.toLocaleString("id-ID", { maximumFractionDigits: 2 })
-                           : "Net Rp " + Math.round(p1).toLocaleString("id-ID");
+      return cur === "EUR" ? "P1 € " + p1.toLocaleString("en-SG", { maximumFractionDigits: 2 })
+                           : "Net S$ " + (p1).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     },
     norm: function (t) { return String(t || "").replace(/[\s-]/g, "").toUpperCase(); },
     // Cari type persis (tanpa spasi/tanda hubung) lewat endpoint pencarian; cb(item|null)
@@ -136,7 +136,7 @@ window.tf = function (s) {
         return self.levelFactor(lvl, rowMinus(tr), o.step, rowUp(tr));
       }
       // Ongkir per 1 pc (penawaran) — ditambahkan ke @Price setelah pembulatan
-      function rowShip(tr) { var e = tr.querySelector(".js-ship"); return e ? Math.max(0, Math.round(self.num(e.value))) : 0; }
+      function rowShip(tr) { var e = tr.querySelector(".js-ship"); return e ? Math.max(0, (Math.round((self.num(e.value)) * 100) / 100)) : 0; }
       function basePrice(tr) {
         var p1 = tr.querySelector(".js-p1"), cur = tr.querySelector(".js-cur");
         if (!p1 || !p1.value) return null;
@@ -170,11 +170,11 @@ window.tf = function (s) {
           var p1 = tr.querySelector(".js-p1"), cur = tr.querySelector(".js-cur"), src = tr.dataset.plsrc || "";
           if (v != null) {
             var curv = cur && cur.value ? cur.value : "EUR", base = self.num(p1.value) * fac;
-            var mid = curv === "EUR" ? " · € " + base.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
+            var mid = curv === "EUR" ? " · € " + base.toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
             lab.innerHTML = self.levelText(lvl, rowMinus(tr), rowUp(tr)) + " (FP " +
-              fac.toLocaleString("id-ID", { maximumFractionDigits: 4 }) + ")" + mid +
-              (rowShip(tr) ? " = Rp " + basePrice(tr).toLocaleString("id-ID") + " + " + t("ongkir") + " Rp " + rowShip(tr).toLocaleString("id-ID") : "") +
-              " = <b>Rp " + v.toLocaleString("id-ID") + "</b>" +
+              fac.toLocaleString("en-SG", { maximumFractionDigits: 4 }) + ")" + mid +
+              (rowShip(tr) ? " = S$ " + basePrice(tr).toLocaleString("en-SG") + " + " + t("ongkir") + " S$ " + rowShip(tr).toLocaleString("en-SG") : "") +
+              " = <b>S$ " + v.toLocaleString("en-SG") + "</b>" +
               (src ? "<br><small>" + src.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }) + "</small>" : "");
           } else lab.innerHTML = tr.dataset.plmiss === "1" ? "<small>" + t("Tidak ada di price list — isi P1 manual") + "</small>" : "";
         }
@@ -193,7 +193,7 @@ window.tf = function (s) {
             tr.dataset.shipPrev = String(now);
             if (basePrice(tr) == null) {
               // Tanpa P1 (harga diketik manual): selisih ongkir langsung ditambahkan ke @Price
-              if (price.value !== "") price.value = Math.max(0, Math.round(self.num(price.value) + now - prev));
+              if (price.value !== "") price.value = Math.max(0, (Math.round((self.num(price.value) + now - prev) * 100) / 100));
             } else update(tr, true);
             o.onChange && o.onChange();
           };
@@ -229,11 +229,11 @@ window.tf = function (s) {
         if (o.upEl) o.upEl.disabled = headerLevel() === "0";
         if (info) {
           var lvl = headerLevel();
-          info.innerHTML = lvl === "0" ? tf("Harga = P1 × kurs × <b>faktor manual</b>, dibulatkan ke atas ke Rp {0}.", Number(o.roundTo).toLocaleString("id-ID"))
-            : tf("Harga = P1 × kurs × <b>{0}</b> (FP {1}), dibulatkan ke atas ke Rp {2}. Urutan: P1 dinaikkan (Up) dulu, lalu P2 = P1 −{3}%, P3 = P2 −{3}%, dst. <b>Default</b> dipakai otomatis untuk barang baru; tiap baris bisa diganti langsung di kolom P1. Mengganti default hanya mengubah baris bertanda ○ ikut default — baris ● diatur sendiri tidak ikut berubah. Harga tetap bisa diketik manual.",
+          info.innerHTML = lvl === "0" ? tf("Harga = P1 × kurs × <b>faktor manual</b>, dibulatkan ke atas ke S$ {0}.", Number(o.roundTo).toLocaleString("en-SG"))
+            : tf("Harga = P1 × kurs × <b>{0}</b> (FP {1}), dibulatkan ke atas ke S$ {2}. Urutan: P1 dinaikkan (Up) dulu, lalu P2 = P1 −{3}%, P3 = P2 −{3}%, dst. <b>Default</b> dipakai otomatis untuk barang baru; tiap baris bisa diganti langsung di kolom P1. Mengganti default hanya mengubah baris bertanda ○ ikut default — baris ● diatur sendiri tidak ikut berubah. Harga tetap bisa diketik manual.",
               self.levelText(lvl, headerMinus(), headerUp()),
-              self.levelFactor(lvl, headerMinus(), o.step, headerUp()).toLocaleString("id-ID", { maximumFractionDigits: 6 }),
-              Number(o.roundTo).toLocaleString("id-ID"), String(self.num(o.step)).replace(".", ","));
+              self.levelFactor(lvl, headerMinus(), o.step, headerUp()).toLocaleString("en-SG", { maximumFractionDigits: 6 }),
+              Number(o.roundTo).toLocaleString("en-SG"), String(self.num(o.step)).replace(".", ","));
         }
         var rows = 0, withP1 = 0;
         o.root.querySelectorAll(o.rowSel).forEach(function (tr) {
@@ -302,7 +302,7 @@ window.tf = function (s) {
         if (!tag) { tag = document.createElement("div"); tag.className = "set-tag js-set-tag"; cell.appendChild(tag); }
         if (self.isPart(tr)) {
           var total = P.num(tr.querySelector(".js-qty").value) * self.setQty(tbody, tr);
-          tag.textContent = tf("Komponen · qty per set → {0}", (Math.round(total * 100) / 100).toLocaleString("id-ID"));
+          tag.textContent = tf("Komponen · qty per set → {0}", (Math.round(total * 100) / 100).toLocaleString("en-SG"));
         } else {
           var n = self.alive(tr) ? self.parts(tbody, tr).length : 0;
           tag.textContent = n ? tf("SET · {0} barang", n + 1) : "";
@@ -360,10 +360,10 @@ window.tf = function (s) {
     roundTo: editor.dataset.round, onChange: function () { recalc(); } });
 
   function rupiah(n) {
-    return "Rp " + Math.round(n).toLocaleString("id-ID");
+    return "S$ " + (n).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   function num(v) { var x = parseFloat(String(v || "").replace(",", ".")); return isNaN(x) ? 0 : x; }
-  function roundHalfUp(x) { return Math.sign(x) * Math.round(Math.abs(x) + 1e-9); }
+  function roundHalfUp(x) { return Math.sign(x) * Math.round(Math.abs(x) * 100 + 1e-7) / 100; }   // ke sen
 
   function noteHint(after, text) {              // catatan gudang (segel buka, bekas demo…) di bawah info stok
     var el = after.parentNode.querySelector(".js-stock-note");
@@ -386,7 +386,7 @@ window.tf = function (s) {
       var p = part ? 0 : num(tr.querySelector(".js-price").value);
       var d = num(tr.querySelector(".js-disc").value);
       var gross = roundHalfUp(q * p);
-      /* v1.10.99: diskon % atau Rp per baris — hanya satu isian yang tampil */
+      /* v1.10.99: diskon % atau S$ per baris — hanya satu isian yang tampil */
       var dType = tr.querySelector(".js-disc-type"), dAmt = tr.querySelector(".js-disc-amt"), dHint = tr.querySelector(".js-disc-hint");
       var fixed = !!dType && dType.value === "amt";
       if (dType) { tr.querySelector(".js-disc").hidden = fixed; dAmt.hidden = !fixed; }
@@ -394,7 +394,7 @@ window.tf = function (s) {
       if (dHint) {
         var over = fixed && roundHalfUp(num(dAmt.value)) > gross;
         dHint.textContent = over ? t("Melebihi nilai baris") : fixed && dv && gross
-          ? tf("= {0}% dari {1}", (dv * 100 / gross).toLocaleString("id-ID", { maximumFractionDigits: 2 }), rupiah(gross)) : "";
+          ? tf("= {0}% dari {1}", (dv * 100 / gross).toLocaleString("en-SG", { maximumFractionDigits: 2 }), rupiah(gross)) : "";
         dHint.style.color = over ? "var(--danger)" : "";
       }
       sub += gross; disc += dv;
@@ -406,9 +406,9 @@ window.tf = function (s) {
         var avail = num((products[pid].stock || {})[whSelect.value]);
         var waiting = num((products[pid].indent || {})[whSelect.value]);   // jatah pesanan indent lama
         hint.textContent = tf("Stok {0}: {1} {2}", (whSelect.options[whSelect.selectedIndex] || {}).text,
-          avail.toLocaleString("id-ID"), products[pid].unit) +
-          (booked ? " · " + tf("{0} dibooking penawaran", booked.toLocaleString("id-ID")) : "") +
-          (waiting ? " · " + tf("{0} untuk pesanan indent", waiting.toLocaleString("id-ID")) : "");
+          avail.toLocaleString("en-SG"), products[pid].unit) +
+          (booked ? " · " + tf("{0} dibooking penawaran", booked.toLocaleString("en-SG")) : "") +
+          (waiting ? " · " + tf("{0} untuk pesanan indent", waiting.toLocaleString("en-SG")) : "");
         hint.classList.toggle("short", needed[pid] > avail - waiting);
         tr.querySelector(".js-unit").textContent = products[pid].unit;
         if (pname) pname.textContent = products[pid].name + (products[pid].new ? " (" + t("baru dari price list — dibuat otomatis, stok 0") + ")" : "");
@@ -449,7 +449,7 @@ window.tf = function (s) {
     window.ERPSet.refresh(tbody);
     var indentBox = document.getElementById("indent-box");
     if (indentBox) indentBox.hidden = !anyIndent;
-    var ship = shipEl ? Math.round(num(shipEl.value)) : 0;
+    var ship = shipEl ? (Math.round((num(shipEl.value)) * 100) / 100) : 0;
     document.getElementById("t-ship").textContent = rupiah(ship);
     document.getElementById("t-ship-row").style.display = ship ? "" : "none";
     var dpp = sub - disc + ship;
@@ -488,7 +488,7 @@ window.tf = function (s) {
       list.innerHTML = items.map(function (it, i) {
         var st = num((it.stock || {})[whSelect.value]);
         return '<div class="ac-item' + (i === active ? " active" : "") + '" data-i="' + i + '" title="' + esc(it.name) + '"><span class="sku">' + esc(it.sku) +
-          '</span><div class="meta">' + (it.new ? t("Belum di katalog") + " · " : tf("Stok {0}: {1} {2}", esc(whName()), st.toLocaleString("id-ID"), esc(it.unit)) + " · ") +
+          '</span><div class="meta">' + (it.new ? t("Belum di katalog") + " · " : tf("Stok {0}: {1} {2}", esc(whName()), st.toLocaleString("en-SG"), esc(it.unit)) + " · ") +
           (it.pl ? esc(window.ERPPrice.label(it.pl.p1, it.pl.cur)) : t("tanpa P1")) +
           (it.note ? ' <span class="st-note" title="' + t("Catatan gudang") + '">⚠ ' + esc(it.note) + "</span>" : "") + '</div></div>';
       }).join("");

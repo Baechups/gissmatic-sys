@@ -18,7 +18,7 @@ class CashEntryForm(StyledForm):
     IN, OUT = "in", "out"
     direction = forms.ChoiceField(label="Jenis", choices=[(OUT, "Kas keluar"), (IN, "Kas masuk")])
     date = forms.DateField(label="Tanggal", widget=DateInput())
-    amount = forms.DecimalField(label="Nominal (Rp)", max_digits=18, decimal_places=0, min_value=Decimal("1"))
+    amount = forms.DecimalField(label="Nominal (S$)", max_digits=18, decimal_places=2, min_value=Decimal("0.01"))
     description = forms.CharField(label="Keterangan", max_length=255)
     category = forms.ChoiceField(label="Kategori", choices=[c for c in CashEntry.CATEGORY_CHOICES if c[0] != "transfer"])
     reference = forms.CharField(label="No. bukti", max_length=100, required=False)
@@ -26,7 +26,7 @@ class CashEntryForm(StyledForm):
 
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
-        self.fields["amount"].widget.attrs.update({"class": "input num", "step": "1"})
+        self.fields["amount"].widget.attrs.update({"class": "input num", "step": "0.01"})
 
     def clean_date(self):
         d = self.cleaned_data["date"]
@@ -37,7 +37,7 @@ class CashEntryForm(StyledForm):
 
 class TransferForm(StyledForm):
     date = forms.DateField(label="Tanggal", widget=DateInput())
-    amount = forms.DecimalField(label="Nominal (Rp)", max_digits=18, decimal_places=0, min_value=Decimal("1"))
+    amount = forms.DecimalField(label="Nominal (S$)", max_digits=18, decimal_places=2, min_value=Decimal("0.01"))
     description = forms.CharField(label="Keterangan", max_length=255, required=False)
 
 
@@ -61,9 +61,9 @@ class POHeaderForm(StyledForm):
     payment_term = forms.CharField(label="Term of Payment", max_length=200, required=False,
                                    widget=forms.TextInput(attrs={"placeholder": "Mis. 1 month"}))
     price_mode = forms.ChoiceField(label="Harga", widget=forms.RadioSelect, initial=EXCL, required=False,
-                                   choices=[(EXCL, "Belum termasuk PPN (+PPN)"), (INCL, "Sudah termasuk PPN"),
-                                            (NONE, "Tanpa PPN")])
-    tax_rate = forms.DecimalField(label="PPN (%)", max_digits=5, decimal_places=2, min_value=0, max_value=100, required=False)
+                                   choices=[(EXCL, "Belum termasuk GST (+GST)"), (INCL, "Sudah termasuk GST"),
+                                            (NONE, "Tanpa GST")])
+    tax_rate = forms.DecimalField(label="GST (%)", max_digits=5, decimal_places=2, min_value=0, max_value=100, required=False)
     delivery_to = forms.CharField(label="Delivery address", required=False, widget=forms.Textarea(attrs={"rows": 2}),
                                   help_text="Terisi alamat perusahaan (Pengaturan Perusahaan), masih bisa diedit.")
     note_box = forms.CharField(label="NOTE TERBARU (tercetak merah di PO)", required=False,
@@ -85,7 +85,7 @@ class POHeaderForm(StyledForm):
         d["tax_enabled"] = mode != self.NONE
         d["price_includes_tax"] = mode == self.INCL
         if d["tax_enabled"] and not d.get("tax_rate"):
-            self.add_error("tax_rate", "Isi tarif PPN, atau pilih Tanpa PPN.")
+            self.add_error("tax_rate", "Isi tarif GST, atau pilih Tanpa GST.")
         return d
 
 
@@ -94,13 +94,13 @@ class POLineForm(StyledForm):
     description = forms.CharField(label="Deskripsi", required=False, widget=forms.Textarea(attrs={"rows": 1}))
     qty = forms.DecimalField(label="Qty", max_digits=14, decimal_places=2, min_value=Decimal("0.01"))
     uom = forms.CharField(label="Satuan", max_length=20, initial="PC")
-    unit_price = forms.DecimalField(label="Harga (Rp)", max_digits=18, decimal_places=0, min_value=0)
+    unit_price = forms.DecimalField(label="Harga (S$)", max_digits=18, decimal_places=2, min_value=0)
 
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
         self.fields["type_code"].widget.attrs.update({"class": "input js-type", "autocomplete": "off", "spellcheck": "false"})
         self.fields["qty"].widget.attrs.update({"class": "input num js-qty", "step": "1"})
-        self.fields["unit_price"].widget.attrs.update({"class": "input num js-price", "step": "1"})
+        self.fields["unit_price"].widget.attrs.update({"class": "input num js-price", "step": "0.01"})
         self.fields["uom"].widget.attrs.update({"class": "input", "style": "width:5rem"})
 
 
@@ -125,7 +125,7 @@ class BillForm(StyledForm):
     number = forms.CharField(label="No. tagihan / periode", max_length=100, required=False)
     date = forms.DateField(label="Tanggal tagihan", widget=DateInput())
     due_date = forms.DateField(label="Jatuh tempo", widget=DateInput())
-    amount = forms.DecimalField(label="Nominal (Rp)", max_digits=18, decimal_places=0, min_value=Decimal("1"))
+    amount = forms.DecimalField(label="Nominal (S$)", max_digits=18, decimal_places=2, min_value=Decimal("0.01"))
     po = forms.ModelChoiceField(label="PO supplier", help_text="Tagihan dari PO dicatat di cabang PO tersebut.",
                                 queryset=SupplierPO.objects.filter(status=SupplierPO.OPEN, approval_status=SupplierPO.APPROVED),
                                 required=False, empty_label="— tanpa PO —")
@@ -134,7 +134,7 @@ class BillForm(StyledForm):
 
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
-        self.fields["amount"].widget.attrs.update({"class": "input num", "step": "1"})
+        self.fields["amount"].widget.attrs.update({"class": "input num", "step": "0.01"})
 
     def clean(self):
         d = super().clean()
@@ -147,13 +147,13 @@ class BillForm(StyledForm):
 
 class BillPayForm(StyledForm):
     date = forms.DateField(label="Tanggal bayar", widget=DateInput())
-    amount = forms.DecimalField(label="Nominal (Rp)", max_digits=18, decimal_places=0, min_value=Decimal("1"))
+    amount = forms.DecimalField(label="Nominal (S$)", max_digits=18, decimal_places=2, min_value=Decimal("0.01"))
     book = forms.ChoiceField(label="Dibayar dari", choices=CashEntry.BOOK_CHOICES)
     notes = forms.CharField(label="Catatan", max_length=255, required=False)
 
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
-        self.fields["amount"].widget.attrs.update({"class": "input num", "step": "1"})
+        self.fields["amount"].widget.attrs.update({"class": "input num", "step": "0.01"})
 
     def clean_date(self):
         d = self.cleaned_data["date"]

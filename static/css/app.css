@@ -1298,7 +1298,7 @@ input[type="date"].input::-webkit-date-and-time-value { text-align: left; min-he
   .lines-table .js-remove { width: 1.5rem; height: 1.5rem; }
 }
 
-/* v1.10.99: diskon baris — pilihan % / Rp di kiri, angkanya di kanan */
+/* v1.10.99: diskon baris — pilihan % / S$ di kiri, angkanya di kanan */
 .disc-in { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; justify-content: flex-end; }
 .disc-in .js-disc-type { flex: 0 0 4.3rem; width: 4.3rem; padding-left: .45rem; padding-right: 1.2rem; }
 .disc-in .js-disc, .disc-in .js-disc-amt { flex: 1 1 5.6rem; min-width: 0; }   /* sempit → turun ke bawah pilihan */

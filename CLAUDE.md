@@ -50,8 +50,19 @@ Tes PDF butuh pustaka sistem WeasyPrint (GTK/Pango); tanpa itu 16 tes PDF galat 
 Server belum ada. Skrip di `scripts/` (`install-vps.sh`, `gissmatic-deploy`, `backup.sh`) memakai placeholder `gissmatic@SERVER-IP`.
 
 ## Belum disesuaikan untuk Singapore
-- Dokumen cetak (penawaran, invoice, surat jalan, PO) dan cetakan Excel masih berbahasa Indonesia.
-- Mata uang Rupiah, PPN, NPWP/Coretax belum diganti SGD/GST.
 - Kop surat bawaan (`static/img/kop-header.jpg`, `kop-footer.jpg`) masih gambar sementara tanpa logo; ikon aplikasi masih huruf "G".
 - Zona waktu masih `Asia/Jakarta`.
 - Peran "Karyawan" masih ada tanpa akses.
+- Belum ada laporan GST F5 (hanya total pajak di laporan penjualan).
+
+## Pajak (GST) dan dokumen cetak
+- Pajak = **GST**: `CompanySetting.tax_name` "GST", `tax_rate` bawaan 9, dihitung dari nilai sebelum pajak dan dibulatkan ke sen. Aktif/tidaknya per penjualan (`tax_default_on`); penjualan tanpa GST (mis. ekspor) = pajak dimatikan.
+- Invoice ber-GST berjudul **TAX INVOICE** dan mencetak `UEN` + `GST Reg. No.` perusahaan (`CompanySetting.uen`, `gst_reg_no`); tanpa GST berjudul INVOICE.
+- Pelanggan: `uen` dan `billing_name` (nama di invoice). Tidak ada NPWP/NITKU/Coretax.
+- **Dokumen cetak selalu berbahasa Inggris** dan ditulis langsung dalam bahasa Inggris di templat `core.i18n.DOCUMENTS` (tidak lewat katalog). Di dalamnya: tanggal pakai filter `|tgl_doc`, teks dari kode Python (status, pilihan) pakai `|en`. Cetakan Excel (`core/xlsx/*.xlsx`, `invoicing/faktur_excel.py`, `delivery/sj_excel.py`) juga Inggris.
+- Teks baku yang tersimpan lalu dicetak (syarat penawaran, label dan syarat termin) ditulis Inggris di kode: `quotations/project.py`, `quotations/views.py`, `sales/terms.py`, `sales/project.py`.
+
+## Mata uang
+- Mata uang dasar **SGD**, dua desimal, tampil `S$ 1,234.56` (`core/money.py`: `round_money`, `format_money`, `terbilang` berbahasa Inggris). Jangan membulatkan ke bilangan bulat.
+- Kurs EUR → S$ empat desimal (`CompanySetting.eur_rate`, bawaan 1.45). Price list bermata uang `EUR` atau `SGD`.
+- JavaScript memakai `toLocaleString("en-SG")` dan membulatkan ke sen; tampilan Inggris memakai titik desimal (`config/formats/en/formats.py`).

@@ -12,7 +12,7 @@
   var sfEl = $("id_sf_percent"), roundEl = $("id_round_to");
   var panelForms = $("id_panels-TOTAL_FORMS"), blocksEl = $("panel-blocks"), formEl = $("q-form");
   var num = P.num.bind(P);
-  function fmt(n) { return Math.round(n).toLocaleString("id-ID"); }
+  function fmt(n) { return (n).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function esc(t) { var d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
 
   function rowFactor(tr) {
@@ -33,16 +33,16 @@
     x.hidden = lvl !== "0";
     var f = rowFactor(tr), base = tr.querySelector(".js-p1").value, price = tr.querySelector(".js-price");
     tr.querySelector(".js-fp-text").textContent = lvl === "0" ? "" :
-      (lvl ? "" : "default · ") + "× " + f.toLocaleString("id-ID", { maximumFractionDigits: 4 });
+      (lvl ? "" : "default · ") + "× " + f.toLocaleString("en-SG", { maximumFractionDigits: 4 });
     if (String(base).trim() !== "") {
       var cur = tr.querySelector(".js-cur").value || "EUR";
-      price.value = Math.round(num(base) * (cur === "EUR" ? num(rateEl.value) : 1) * f);
+      price.value = (Math.round((num(base) * (cur === "EUR" ? num(rateEl.value) : 1) * f) * 100) / 100);
       price.readOnly = true;
     } else price.readOnly = false;
     price.classList.toggle("calc", price.readOnly);
     tr.querySelector(".js-price-text").textContent = price.readOnly ? fmt(num(price.value)) : "";
     tr.querySelector(".js-price-text").title = window.t("Dihitung dari harga dasar × FP");
-    var t = Math.round(num(tr.querySelector(".js-qty").value) * num(price.value));
+    var t = (Math.round((num(tr.querySelector(".js-qty").value) * num(price.value)) * 100) / 100);
     tr.querySelector(".js-line-total").textContent = fmt(t);
     return t;
   }
@@ -187,7 +187,7 @@
     tr.querySelector(".js-qty").value = 1;
     if (sec === "material") { tr.querySelector(".js-uom").value = "PC"; tr.querySelector(".js-cur").value = "EUR"; }
     else {
-      tr.querySelector(".js-uom").value = "LOT"; tr.querySelector(".js-cur").value = "IDR";
+      tr.querySelector(".js-uom").value = "LOT"; tr.querySelector(".js-cur").value = "SGD";
       tr.querySelector(".js-lvl").value = "0"; tr.querySelector(".js-factor").value = "1";
     }
     bindRow(tr);
@@ -225,7 +225,7 @@
   liveBlocks().forEach(function (block, i) {
     var els = priceEls(block), s = firstSums[i];
     [[els[0], s.material], [els[1], s.service]].forEach(function (p) {
-      if (Math.round(num(p[0].value)) === suggest(p[1])) p[0].dataset.locked = "";
+      if ((Math.round((num(p[0].value)) * 100) / 100) === suggest(p[1])) p[0].dataset.locked = "";
     });
   });
   document.querySelector(".js-reprice").addEventListener("click", function () {

@@ -2,17 +2,17 @@
 melainkan dibagi ke harga barang secara proporsional terhadap nilai tiap baris.
 
 Data internal (Quotation.shipping_cost, harga baris) tidak diubah — ini hanya untuk tampilan dokumen.
-Total di dokumen = subtotal + ongkos kirim (tepat ke rupiah), kecuali kasus langka di mana tidak ada
-baris ber-qty 1 dan sisa pembagian tidak habis dibagi qty; selisihnya maksimal (qty − 1) rupiah.
+Total di dokumen = subtotal + ongkos kirim (tepat ke sen), kecuali kasus langka di mana tidak ada
+baris ber-qty 1 dan sisa pembagian tidak habis dibagi qty; selisihnya maksimal (qty − 1) sen.
 """
 from decimal import ROUND_FLOOR, Decimal
 from types import SimpleNamespace
 
-ONE = Decimal("1")
+CENT = Decimal("0.01")
 
 
 def _floor(x):
-    return x.to_integral_value(rounding=ROUND_FLOOR)
+    return x.quantize(CENT, rounding=ROUND_FLOOR)
 
 
 def document_lines(q):
@@ -26,18 +26,18 @@ def document_lines(q):
     if ship <= 0 or not out:
         return out, sum((l.line_total for l in out), Decimal(0))
 
-    # 1) Bagi ongkir per baris (largest remainder, kelipatan Rp 1)
+    # 1) Bagi ongkir per baris (largest remainder, kelipatan 1 sen)
     weights = [max(l.line_total, Decimal(0)) for l in out]
     tot_w = sum(weights)
     if tot_w <= 0:
         weights, tot_w = [Decimal(1)] * len(out), Decimal(len(out))
     raw = [ship * w / tot_w for w in weights]
     share = [_floor(r) for r in raw]
-    rest = int(ship - sum(share))
+    rest = int((ship - sum(share)) / CENT)
     for i in sorted(range(len(out)), key=lambda i: raw[i] - share[i], reverse=True)[:rest]:
-        share[i] += ONE
+        share[i] += CENT
 
-    # 2) Ubah jadi tambahan harga satuan (bilangan bulat); kumpulkan sisa yang tidak habis dibagi qty
+    # 2) Ubah jadi tambahan harga satuan (kelipatan 1 sen); kumpulkan sisa yang tidak habis dibagi qty
     add = []
     leftover = Decimal(0)
     for l, s in zip(out, share):

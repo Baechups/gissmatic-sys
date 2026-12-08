@@ -20,10 +20,10 @@
 {% if sale.is_cancelled %}<div class="callout err">Dibatalkan oleh {{ sale.cancelled_by }} pada {{ sale.cancelled_at|tgl }}. Alasan: {{ sale.cancel_reason }}.</div>{% endif %}
 
 <div class="grid grid-4" style="margin-bottom:1.1rem">
-  <div class="stat"><div class="k">Nilai kontrak</div><div class="v">{{ sale.total|rupiah_short }}</div><div class="s">Material {{ sm.material|rupiah_short }} · Jasa {{ sm.service|rupiah_short }}{% if sale.tax_enabled %} · + {{ sale.tax_name|default:"PPN" }} {{ sale.tax_rate|floatformat:-2 }}%{% endif %}</div></div>
+  <div class="stat"><div class="k">Nilai kontrak</div><div class="v">{{ sale.total|money_short }}</div><div class="s">Material {{ sm.material|money_short }} · Jasa {{ sm.service|money_short }}{% if sale.tax_enabled %} · + {{ sale.tax_name|default:"GST" }} {{ sale.tax_rate|floatformat:-2 }}%{% endif %}</div></div>
   <div class="stat"><div class="k">Material terkirim</div><div class="v">{{ sm.goods_sent }} / {{ sm.goods }}</div><div class="s">baris barang{% if deliveries %} · {{ deliveries|length }} SJ{% endif %}</div></div>
-  <div class="stat"><div class="k">Sudah ditagih</div><div class="v">{{ sm.invoiced|rupiah_short }}</div><div class="s">{{ sm.terms_invoiced }} dari {{ sm.terms }} termin ({{ sm.invoiced_pct }}%)</div></div>
-  <div class="stat{% if sm.outstanding > 0 %} warn{% endif %}"><div class="k">Sisa piutang</div><div class="v">{{ sm.outstanding|rupiah_short }}</div><div class="s">dibayar {{ sale.amount_paid|rupiah_short }} · belum ditagih {{ sm.not_invoiced|rupiah_short }}</div></div>
+  <div class="stat"><div class="k">Sudah ditagih</div><div class="v">{{ sm.invoiced|money_short }}</div><div class="s">{{ sm.terms_invoiced }} dari {{ sm.terms }} termin ({{ sm.invoiced_pct }}%)</div></div>
+  <div class="stat{% if sm.outstanding > 0 %} warn{% endif %}"><div class="k">Sisa piutang</div><div class="v">{{ sm.outstanding|money_short }}</div><div class="s">dibayar {{ sale.amount_paid|money_short }} · belum ditagih {{ sm.not_invoiced|money_short }}</div></div>
 </div>
 
 {% include "sales/_term_panel.html" %}
@@ -32,11 +32,11 @@
 <div class="panel"><h2>A. Material (BOQ)</h2><div class="table-wrap"><table class="table responsive"><thead><tr><th>Barang</th><th class="num">Qty</th>{% if not sale.is_draft %}<th class="num">Terkirim</th>{% endif %}<th>Brand</th><th class="num">Nilai</th></tr></thead><tbody>
 {% for l in mat_lines %}<tr><td data-label="Barang">{% if l.parent_id %}<span class="set-tag" title="Komponen barang 1 set — harga ikut baris set">↳ komponen set</span> {% endif %}<b>{{ l.product_sku }}</b><div class="muted" style="font-size:.8rem">{{ l.product_name }}</div></td><td data-label="Qty" class="num">{{ l.qty|qty }} {{ l.unit|lower }}</td>
 {% if not sale.is_draft %}<td data-label="Terkirim" class="num">{% if not l.product.track_stock %}<span class="muted" title="Barang non-stok">–</span>{% elif l.sent >= l.qty %}<span class="badge b-ok">{{ l.sent|qty }}</span>{% else %}{{ l.sent|qty }}{% endif %}</td>{% endif %}
-<td data-label="Brand">{{ l.brand|default:"–" }}</td><td data-label="Nilai" class="num">{{ l.line_total|rupiah }}</td></tr>
+<td data-label="Brand">{{ l.brand|default:"–" }}</td><td data-label="Nilai" class="num">{{ l.line_total|money }}</td></tr>
 {% empty %}<tr><td colspan="5" class="empty">Tanpa material.</td></tr>{% endfor %}</tbody></table></div></div>
 <div>
 <div class="panel"><h2>B. Jasa / Engineering</h2><div class="table-wrap"><table class="table responsive"><thead><tr><th>Pekerjaan</th><th class="num">Qty</th><th class="num">Nilai</th></tr></thead><tbody>
-{% for l in svc_lines %}<tr><td data-label="Pekerjaan">{{ l.product_name }}</td><td data-label="Qty" class="num">{{ l.qty|qty }} {{ l.unit|lower }}</td><td data-label="Nilai" class="num">{{ l.line_total|rupiah }}</td></tr>
+{% for l in svc_lines %}<tr><td data-label="Pekerjaan">{{ l.product_name }}</td><td data-label="Qty" class="num">{{ l.qty|qty }} {{ l.unit|lower }}</td><td data-label="Nilai" class="num">{{ l.line_total|money }}</td></tr>
 {% empty %}<tr><td colspan="3" class="empty">Tanpa jasa.</td></tr>{% endfor %}</tbody></table></div>
 {% if svc_lines and sale.is_confirmed %}<form method="post" action="{% url 'ptx_bast' sale.pk %}" class="inline-form" style="margin-top:.6rem;display:flex;gap:.4rem;flex-wrap:wrap;align-items:end">{% csrf_token %}
 <div><label style="font-size:.78rem;color:var(--muted);font-weight:600">No. BAST</label><input class="input" name="ba_number" value="{{ sale.ba_number }}" maxlength="40" placeholder="Isi setelah pekerjaan selesai"></div>
@@ -58,9 +58,9 @@
 {% if not sale.is_draft %}
 <div class="panel"><div class="panel-head"><h2>Pembayaran</h2></div><div class="table-wrap"><table class="table responsive"><thead><tr><th>Tanggal</th><th>Metode</th><th>Referensi</th><th class="num">Nominal</th><th>Dicatat</th><th></th></tr></thead><tbody>
 {% for p in payments %}<tr class="{% if p.is_void %}row-muted{% endif %}"><td data-label="Tanggal">{{ p.date|tgl }}</td><td data-label="Metode">{{ p.get_method_display }}</td><td data-label="Referensi">{{ p.reference|default:"–" }}{% if p.notes %}<br><small>{{ p.notes }}</small>{% endif %}</td>
-<td data-label="Nominal" class="num">{% if p.is_void %}<s>{{ p.amount|rupiah }}</s>{% else %}{{ p.amount|rupiah }}{% endif %}</td><td data-label="Dicatat">{{ p.created_by }} · {{ p.created_at|tgl }}</td>
+<td data-label="Nominal" class="num">{% if p.is_void %}<s>{{ p.amount|money }}</s>{% else %}{{ p.amount|money }}{% endif %}</td><td data-label="Dicatat">{{ p.created_by }} · {{ p.created_at|tgl }}</td>
 <td>{% if p.is_void %}<span class="badge b-grey">Void</span><br><small>{{ p.void_reason }} ({{ p.voided_by }})</small>{% elif can_void %}<button class="btn btn-sm btn-danger" type="button" data-open-dialog="dlg-void-{{ p.pk }}">Void</button>
-<dialog class="modal" id="dlg-void-{{ p.pk }}"><form method="post" action="{% url 'payment_void' p.pk %}">{% csrf_token %}<h2>Void pembayaran {{ p.amount|rupiah }}?</h2><p class="muted">Pembayaran tidak dihapus, hanya ditandai batal dan tidak dihitung lagi.</p>
+<dialog class="modal" id="dlg-void-{{ p.pk }}"><form method="post" action="{% url 'payment_void' p.pk %}">{% csrf_token %}<h2>Void pembayaran {{ p.amount|money }}?</h2><p class="muted">Pembayaran tidak dihapus, hanya ditandai batal dan tidak dihitung lagi.</p>
 <div class="field"><label>Alasan <span class="req">*</span></label><textarea class="input" name="reason" rows="2" required minlength="5"></textarea></div><div class="form-actions"><button class="btn btn-danger" type="submit">Void</button><button class="btn" data-close-dialog type="button">Batal</button></div></form></dialog>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="6" class="empty">Belum ada pembayaran.</td></tr>{% endfor %}</tbody></table></div></div>
 <div class="panel"><h2>Jejak stok</h2><div class="table-wrap"><table class="table responsive"><thead><tr><th>Waktu</th><th>Barang</th><th>Jenis</th><th class="num">Perubahan</th><th class="num">Saldo setelah</th><th>Oleh</th></tr></thead><tbody>

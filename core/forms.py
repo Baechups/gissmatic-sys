@@ -51,7 +51,7 @@ class TimeInput(forms.TimeInput):
 class CompanySettingForm(StyledModelForm):
     class Meta:
         model = CompanySetting
-        fields = ["name", "address", "phone", "email", "website", "npwp", "logo", "bank_info",
+        fields = ["name", "address", "phone", "email", "website", "uen", "gst_reg_no", "logo", "bank_info",
                   "payment_notes", "letterhead_header", "letterhead_footer", "quotation_next_number",
                   "quotation_city", "eur_rate", "price_level_step", "default_price_up", "default_price_level", "default_price_minus",
                   "price_factor", "price_round_to", "warranty_months",

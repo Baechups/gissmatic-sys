@@ -5,7 +5,7 @@ from django.db import IntegrityError, transaction
 from core import audit, sets
 from core.exceptions import BusinessError
 from core.models import CompanySetting
-from core.money import round_qty, round_rupiah
+from core.money import round_qty, round_money
 from sales import services as sales_services
 
 from pricing import levels
@@ -89,10 +89,10 @@ def _write_lines(q, lines):
     parent = None
     for pos, l in enumerate(lines):
         qty = round_qty(l["qty"])
-        price = round_rupiah(l["unit_price"])
+        price = round_money(l["unit_price"])
         if qty <= 0:
             raise BusinessError(f"Baris {pos + 1}: qty harus lebih dari 0.")
-        total = round_rupiah(qty * price)
+        total = round_money(qty * price)
         subtotal += total
         is_part = l.get("per_set") not in (None, "")
         line = QuotationLine.objects.create(
@@ -104,7 +104,7 @@ def _write_lines(q, lines):
             list_currency=((l.get("list_currency") or "EUR") if l.get("list_price") else "")[:3],
             price_factor=l.get("price_factor"), price_level=levels.clean_level(l.get("price_level")),
             price_minus=levels.clean_minus(l.get("price_minus")), price_up=levels.clean_up(l.get("price_up")),
-            ship_per_unit=round_rupiah(l.get("ship_per_unit") or 0),
+            ship_per_unit=round_money(l.get("ship_per_unit") or 0),
             section=l.get("section") or QuotationLine.MATERIAL, brand=(l.get("brand") or "")[:60],
             panel=l.get("panel"))
         if not is_part:
@@ -153,7 +153,7 @@ def save_quotation(user, header, lines, quotation=None, sales_code="", idempoten
     if q.branch_id is None:
         maker = q.created_by or user
         q.branch_id = maker.branch_id if maker else None
-    q.shipping_cost = round_rupiah(q.shipping_cost or 0)
+    q.shipping_cost = round_money(q.shipping_cost or 0)
     q.price_level = levels.clean_level(q.price_level)
     q.price_minus = levels.clean_minus(q.price_minus)
     q.price_up = levels.clean_up(q.price_up)

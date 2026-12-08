@@ -5,6 +5,15 @@ from django.utils import timezone
 
 
 PER_PAGE_CHOICES = (10, 25, 50, 100)
+# Dokumen cetak & ekspor selalu berbahasa Inggris (tidak lewat katalog terjemahan)
+MONTHS = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December"]
+WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def long_date(d):
+    """7 December 2026 — tanggal di dokumen cetak."""
+    return f"{d.day} {MONTHS[d.month]} {d.year}" if d else "-"
 
 
 def paginate(request, qs, per_page=25):

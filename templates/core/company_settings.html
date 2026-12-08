@@ -4,11 +4,11 @@
 <form method="post" enctype="multipart/form-data">{% csrf_token %}{% include "partials/form_errors.html" %}
 <div class="grid grid-2">
 <div class="panel"><h2>Identitas (tampil di invoice)</h2>
-{% field form.name %}{% field form.address %}<div class="form-grid">{% field form.phone %}{% field form.email %}{% field form.website %}{% field form.npwp %}</div>
+{% field form.name %}{% field form.address %}<div class="form-grid">{% field form.phone %}{% field form.email %}{% field form.website %}{% field form.uen %}{% field form.gst_reg_no %}</div>
 {% if obj.logo %}<p><img src="{{ obj.logo.url }}" alt="Logo" style="max-height:60px"></p>{% endif %}{% field form.logo help="PNG/JPG, maksimal 1 MB." %}</div>
 <div class="panel"><h2>Isian default invoice</h2>
 {% field form.bank_info %}{% field form.payment_notes %}
-<div class="callout">Rekening dan catatan ini otomatis terisi di form pembuatan invoice dan masih bisa diubah per invoice. <b>Jatuh tempo dan PPN diisi langsung saat membuat invoice.</b></div>
+<div class="callout">Rekening dan catatan ini otomatis terisi di form pembuatan invoice dan masih bisa diubah per invoice. <b>Jatuh tempo dan GST diisi langsung saat membuat invoice.</b></div>
 <h2 style="margin-top:1rem">Surat (penawaran &amp; invoice)</h2>
 <div class="form-grid">{% field form.quotation_next_number help="Nomor urut penawaran berikutnya." %}{% field form.quotation_city %}</div>
 {% field form.letterhead_header %}{% field form.letterhead_footer help="Kosongkan untuk memakai footer bawaan (Inovance, Schneider, Siemens)." %}

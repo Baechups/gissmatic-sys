@@ -33,7 +33,7 @@ class Command(BaseCommand):
         co.phone = "031-0000000"
         co.email = "info@contoh.co.id"
         co.bank_info = "Bank Contoh · 000-000-0000 · a.n. Gissmatic Automatisierung Pte Ltd"
-        co.payment_notes = "Pembayaran dianggap sah setelah dana diterima di rekening perusahaan."
+        co.payment_notes = "Payment is deemed received once the funds are credited to the company account."
         co.save()
 
         wh = Warehouse.objects.filter(is_active=True).order_by("code").first()

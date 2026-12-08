@@ -1,20 +1,20 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Nota kredit {{ ret.number }}</title>{% include "documents/_doc_css.html" %}</head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Credit Note {{ ret.number }}</title>{% include "documents/_doc_css.html" %}</head>
 <body>{% load erp %}<div class="doc">
-<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="Kop surat">{% endif %}</div>
+<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
 <div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>
-<div class="right" style="margin:1mm 0 2mm">{{ co.quotation_city }}, {{ ret.date|tgl_panjang }}</div>
-<div class="title">NOTA KREDIT / CREDIT NOTE</div>
+<div class="right" style="margin:1mm 0 2mm">{{ co.quotation_city }}, {{ ret.date|tgl_doc }}</div>
+<div class="title">CREDIT NOTE</div>
 <table class="head-grid"><tr><td style="width:50%"><table>
-<tr><td style="width:30mm">No. nota kredit</td><td class="colon">:</td><td class="b">{{ ret.number }}</td></tr>
-<tr><td>Tanggal</td><td>:</td><td>{{ ret.date|tgl_panjang }}</td></tr>
-<tr><td>No. penjualan</td><td>:</td><td>{{ ret.sale.number }}</td></tr>
-{% if ret.sale.invoice %}<tr><td>No. invoice</td><td>:</td><td>{{ ret.sale.invoice.number }}</td></tr>{% endif %}
-{% if ret.sale.customer_po %}<tr><td>No. PO</td><td>:</td><td>{{ ret.sale.customer_po }}</td></tr>{% endif %}
-</table></td><td>Kepada Yth.<br><b>{{ ret.sale.customer_name }}</b><br>{{ ret.sale.customer_address|linebreaksbr }}</td></tr></table>
-<p style="margin:0 0 2mm">Kami telah menerima pengembalian barang berikut. Alasan: {{ ret.reason }}</p>
-<table class="items"><thead><tr><th style="width:6%">No.</th><th style="width:22%">Kode</th><th>Nama barang</th><th style="width:8%">Qty</th><th style="width:16%">Nilai</th></tr></thead><tbody>
-{% for l in lines %}<tr><td>{{ forloop.counter }}</td><td>{{ l.sale_line.product_sku }}</td><td class="desc">{{ l.sale_line.product_name }}{% if l.serial_list %}<br><small>SN: {{ l.serial_list|join:", " }}</small>{% endif %}</td><td class="b">{{ l.qty|qty }} {{ l.sale_line.unit|upper }}</td><td class="num">{{ l.amount|rupiah }}</td></tr>{% endfor %}
-<tr><td colspan="4" class="right b">TOTAL NOTA KREDIT</td><td class="num b">{{ ret.amount|rupiah }}</td></tr></tbody></table>
-<p style="margin:2mm 0 0">Penyelesaian: <b>{{ ret.get_settlement_display }}</b>{% if ret.settlement == "deduct" %} — mengurangi tagihan {{ ret.sale.number }}{% elif ret.settlement == "credit" %} — menjadi saldo kredit untuk tagihan berikutnya{% else %} — dikembalikan kepada pelanggan{% endif %}.</p>
-<table class="sign" style="margin-top:8mm"><tr><td class="box">Yang menyerahkan,<br>{{ ret.sale.customer_name }}<div class="space"></div>( ............................ )</td><td class="box">Yang menerima,<br>{{ co.name }}<div class="space"></div>( ............................ )</td></tr></table>
+<tr><td style="width:30mm">Credit Note No.</td><td class="colon">:</td><td class="b">{{ ret.number }}</td></tr>
+<tr><td>Date</td><td>:</td><td>{{ ret.date|tgl_doc }}</td></tr>
+<tr><td>Sales Order No.</td><td>:</td><td>{{ ret.sale.number }}</td></tr>
+{% if ret.sale.invoice %}<tr><td>Invoice No.</td><td>:</td><td>{{ ret.sale.invoice.number }}</td></tr>{% endif %}
+{% if ret.sale.customer_po %}<tr><td>PO No.</td><td>:</td><td>{{ ret.sale.customer_po }}</td></tr>{% endif %}
+</table></td><td>To:<br><b>{{ ret.sale.customer_name }}</b><br>{{ ret.sale.customer_address|linebreaksbr }}</td></tr></table>
+<p style="margin:0 0 2mm">We have received the following returned goods. Reason: {{ ret.reason }}</p>
+<table class="items"><thead><tr><th style="width:6%">No.</th><th style="width:22%">Code</th><th>Description</th><th style="width:8%">Qty</th><th style="width:16%">Amount</th></tr></thead><tbody>
+{% for l in lines %}<tr><td>{{ forloop.counter }}</td><td>{{ l.sale_line.product_sku }}</td><td class="desc">{{ l.sale_line.product_name }}{% if l.serial_list %}<br><small>SN: {{ l.serial_list|join:", " }}</small>{% endif %}</td><td class="b">{{ l.qty|qty }} {{ l.sale_line.unit|upper }}</td><td class="num">{{ l.amount|money }}</td></tr>{% endfor %}
+<tr><td colspan="4" class="right b">TOTAL CREDIT NOTE</td><td class="num b">{{ ret.amount|money }}</td></tr></tbody></table>
+<p style="margin:2mm 0 0">Settlement: <b>{{ ret.get_settlement_display|en }}</b>{% if ret.settlement == "deduct" %} — deducted from the balance of {{ ret.sale.number }}{% elif ret.settlement == "credit" %} — held as a credit balance for future invoices{% else %} — refunded to the customer{% endif %}.</p>
+<table class="sign" style="margin-top:8mm"><tr><td class="box">Returned by,<br>{{ ret.sale.customer_name }}<div class="space"></div>( ............................ )</td><td class="box">Received by,<br>{{ co.name }}<div class="space"></div>( ............................ )</td></tr></table>
 </div></body></html>

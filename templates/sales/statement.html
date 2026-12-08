@@ -1,19 +1,19 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Statement {{ c.name }}</title>{% include "documents/_doc_css.html" %}</head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Statement {{ c.name }}</title>{% include "documents/_doc_css.html" %}</head>
 <body>{% load erp %}<div class="doc">
-<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="Kop surat">{% endif %}</div>
+<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
 <div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>
-<div class="right" style="margin:1mm 0 2mm">{{ co.quotation_city }}, {{ today|tgl_panjang }}</div>
-<div class="title">STATEMENT OF ACCOUNT / KARTU PIUTANG</div>
-<table class="head-grid"><tr><td style="width:55%">Kepada Yth.<br><b>{{ c.letter_name|default:c.name }}</b><br>{{ c.address|linebreaksbr }}</td>
-<td><table><tr><td style="width:30mm">Per tanggal</td><td class="colon">:</td><td class="b">{{ today|tgl_panjang }}</td></tr>
-<tr><td>Total tagihan</td><td>:</td><td class="b">{{ tot.total|rupiah }}</td></tr></table></td></tr></table>
-<p style="margin:0 0 2mm">Berikut tagihan yang masih terbuka per tanggal di atas:</p>
-<table class="items"><thead><tr><th style="width:5%">No.</th><th style="width:18%">No. invoice</th><th style="width:14%">No. PO</th><th style="width:11%">Tanggal</th><th style="width:11%">Jatuh tempo</th><th style="width:13%">Total</th><th style="width:13%">Dibayar</th><th>Sisa</th></tr></thead><tbody>
-{% for r in rows %}<tr><td>{{ forloop.counter }}</td><td>{% if r.invoice %}{{ r.invoice.number }}{% else %}{{ r.sale.number }}{% endif %}</td><td>{{ r.sale.customer_po|default:"-" }}</td><td>{% if r.invoice %}{{ r.invoice.invoice_date|tgl }}{% else %}{{ r.sale.date|tgl }}{% endif %}</td><td>{{ r.due|tgl|default:"-" }}{% if r.days and r.days > 0 %}<br><small>telat {{ r.days }} hr</small>{% endif %}</td><td class="num">{{ r.sale.total|rupiah }}</td><td class="num">{{ r.sale.amount_paid|rupiah }}</td><td class="num b">{{ r.balance|rupiah }}</td></tr>
-{% empty %}<tr><td colspan="8">Tidak ada tagihan terbuka.</td></tr>{% endfor %}
-<tr><td colspan="7" class="right b">TOTAL</td><td class="num b">{{ tot.total|rupiah }}</td></tr></tbody></table>
-<table class="items" style="margin-top:3mm"><thead><tr>{% for k, label in buckets %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody><tr>{% for k, label in buckets %}<td class="num">{{ tot|get_item:k|rupiah }}</td>{% endfor %}</tr></tbody></table>
-{% if co.bank_info %}<p style="margin:3mm 0 0">Pembayaran mohon ditransfer ke:<br>{{ co.bank_info|linebreaksbr }}</p>{% endif %}
-<p style="margin:2mm 0 0">Bila pembayaran sudah dilakukan, mohon abaikan statement ini dan kirimkan bukti transfer kepada kami. Terima kasih.</p>
-<table class="sign" style="margin-top:6mm"><tr><td class="box" style="border:0"></td><td class="box">Hormat kami,<br>{{ co.name }}<div class="space"></div>Finance</td></tr></table>
+<div class="right" style="margin:1mm 0 2mm">{{ co.quotation_city }}, {{ today|tgl_doc }}</div>
+<div class="title">STATEMENT OF ACCOUNT</div>
+<table class="head-grid"><tr><td style="width:55%">To:<br><b>{{ c.letter_name|default:c.name }}</b><br>{{ c.address|linebreaksbr }}</td>
+<td><table><tr><td style="width:30mm">As at</td><td class="colon">:</td><td class="b">{{ today|tgl_doc }}</td></tr>
+<tr><td>Total outstanding</td><td>:</td><td class="b">{{ tot.total|money }}</td></tr></table></td></tr></table>
+<p style="margin:0 0 2mm">The following invoices remain outstanding as at the date above:</p>
+<table class="items"><thead><tr><th style="width:5%">No.</th><th style="width:18%">Invoice No.</th><th style="width:14%">PO No.</th><th style="width:11%">Date</th><th style="width:11%">Due date</th><th style="width:13%">Total</th><th style="width:13%">Paid</th><th>Balance</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ forloop.counter }}</td><td>{% if r.invoice %}{{ r.invoice.number }}{% else %}{{ r.sale.number }}{% endif %}</td><td>{{ r.sale.customer_po|default:"-" }}</td><td>{% if r.invoice %}{{ r.invoice.invoice_date|tgl }}{% else %}{{ r.sale.date|tgl }}{% endif %}</td><td>{{ r.due|tgl|default:"-" }}{% if r.days and r.days > 0 %}<br><small>{{ r.days }} days overdue</small>{% endif %}</td><td class="num">{{ r.sale.total|money }}</td><td class="num">{{ r.sale.amount_paid|money }}</td><td class="num b">{{ r.balance|money }}</td></tr>
+{% empty %}<tr><td colspan="8">No outstanding invoices.</td></tr>{% endfor %}
+<tr><td colspan="7" class="right b">TOTAL</td><td class="num b">{{ tot.total|money }}</td></tr></tbody></table>
+<table class="items" style="margin-top:3mm"><thead><tr>{% for k, label in buckets %}<th>{{ label|en }}</th>{% endfor %}</tr></thead><tbody><tr>{% for k, label in buckets %}<td class="num">{{ tot|get_item:k|money }}</td>{% endfor %}</tr></tbody></table>
+{% if co.bank_info %}<p style="margin:3mm 0 0">Please remit payment to:<br>{{ co.bank_info|linebreaksbr }}</p>{% endif %}
+<p style="margin:2mm 0 0">If payment has already been made, please disregard this statement and send us the remittance advice. Thank you.</p>
+<table class="sign" style="margin-top:6mm"><tr><td class="box" style="border:0"></td><td class="box">Yours faithfully,<br>{{ co.name }}<div class="space"></div>Finance</td></tr></table>
 </div></body></html>

@@ -72,7 +72,7 @@ class InvoiceTaxTermsTests(SaleMixin, TestCase):
         self.assertEqual(s.tax_rate, Decimal("12"))
         page = self.client.get(reverse("invoice_detail", args=[inv.pk]))
         self.assertContains(page, "Bank X 123")
-        self.assertContains(page, "PPN 12%")
+        self.assertContains(page, "GST 12%")
 
     def test_settings_page_has_no_tax_or_terms(self):
         self.client.login(username="owner", password=PASSWORD)
@@ -105,13 +105,13 @@ class FakturExcelTests(SaleMixin, TestCase):
         inv, _ = create_invoice(s.pk, self.users["sales"], timezone.localdate(), tax_enabled=True, tax_rate=Decimal("11"))
         ws = self._wb(inv).active
         self.assertEqual((ws["E9"].value, ws["K9"].value, ws["N9"].value), ("PLC-1", 1000000, 2000000))
-        self.assertEqual((ws["A10"].value, ws["E10"].value, ws["K10"].value, ws["N10"].value), (None, "DISKON 2,5%", None, -50000))
+        self.assertEqual((ws["A10"].value, ws["E10"].value, ws["K10"].value, ws["N10"].value), (None, "DISCOUNT 2.5%", None, -50000))
         self.assertIsNone(ws["E11"].value)
         self.assertEqual((ws["N20"].value, ws["N23"].value), (1950000, float(inv.total)))
         line = s.lines.get()
         line.discount_fixed = True                      # diskon nominal: tanpa persen
         from delivery.sj_excel import discount_row
-        self.assertEqual(discount_row(line), ("DISKON", Decimal("-50000")))
+        self.assertEqual(discount_row(line), ("DISCOUNT", Decimal("-50000")))
 
     def test_faktur_numbers_and_totals(self):
         s = self.make_sale(qty="2", price="1000000")
@@ -127,8 +127,8 @@ class FakturExcelTests(SaleMixin, TestCase):
         self.assertEqual(ws["A9"].value, 2)
         self.assertEqual(ws["N9"].value, 2000000)
         self.assertEqual(ws["E6"].value, "30 DAYS")            # PAYMENT di kepala
-        self.assertEqual(ws["A3"].value, "Kepada")
-        self.assertEqual(ws["J22"].value, "PPN 12%")
+        self.assertEqual(ws["A3"].value, "To")
+        self.assertEqual(ws["J22"].value, "GST 11%")
         self.assertEqual(ws["N22"].value, float(s.tax_amount))
         self.assertEqual(ws["N23"].value, float(s.total))
         # alamat panjang tidak dipotong, huruf dikecilkan

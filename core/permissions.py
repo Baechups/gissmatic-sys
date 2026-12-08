@@ -49,7 +49,6 @@ CAPABILITIES = {
     "supplier_po.approve": {ADMIN, FINANCE},        # setujui PO supplier → PDF bisa diunduh (Owner juga); Sales/Gudang tidak
     "returns.manage": {ADMIN, FINANCE, SALES, GUDANG},  # retur barang & nota kredit (v1.9.94)
     "returns.cancel": {ADMIN, FINANCE},                 # batalkan nota kredit
-    "tax.export": {ADMIN, FINANCE},                     # export e-Faktur Coretax (v1.9.95)
     "reports.profit": set(),                            # laba kotor & komisi sales — hanya Owner (v1.9.96)
 }
 

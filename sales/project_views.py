@@ -18,7 +18,7 @@ from core.exceptions import BusinessError
 from core.forms import DateInput, StyledForm
 from core.idempotency import new_token, parse_token
 from core.models import CompanySetting, Warehouse
-from core.money import round_rupiah, to_decimal
+from core.money import round_money, to_decimal
 from core.permissions import can, capability_required
 from core.utils import paginate, parse_date
 from invoicing.services import earliest_invoice_date
@@ -90,8 +90,8 @@ class ProjectHeaderForm(StyledForm):
                                         min_value=Decimal("0"))
     service_value = forms.DecimalField(label="Nilai PO jasa", max_digits=18, decimal_places=2, required=False,
                                        min_value=Decimal("0"))
-    tax_enabled = forms.BooleanField(label="Kenakan PPN", required=False)
-    tax_rate = forms.DecimalField(label="Tarif PPN (%)", max_digits=5, decimal_places=2, required=False)
+    tax_enabled = forms.BooleanField(label="Kenakan GST", required=False)
+    tax_rate = forms.DecimalField(label="Tarif GST (%)", max_digits=5, decimal_places=2, required=False)
     notes = forms.CharField(label="Catatan", required=False, widget=forms.Textarea(attrs={"rows": 2}))
 
     def __init__(self, *args, allow_salesperson=False, **kwargs):
@@ -184,9 +184,9 @@ def _initial_from_quotation(q):
         for r in lines:
             key = (r.pop("panel"), r["section"])
             if key in scale:
-                r["calc_price"] = round_rupiah(r["calc_price"] * scale[key])
+                r["calc_price"] = round_money(r["calc_price"] * scale[key])
             elif key in flat and r.get("per_set") is None:
-                r["calc_price"] = round_rupiah(flat[key])
+                r["calc_price"] = round_money(flat[key])
     h = {"customer": q.customer_id, "attn": q.attn, "project_title": q.project_title, "quotation": q.pk,
          "material_value": _plain(q.material_price) if q.material_price else "",
          "service_value": _plain(q.service_price) if q.service_price else ""}
@@ -223,7 +223,7 @@ def ptx_form(request, pk=None):
                    "due_days": t.due_days} for t in sale.terms.all()]
     else:
         h_init = {"date": timezone.localdate(), "warehouse": _default_warehouse(request.user), "token": new_token(),
-                  "tax_enabled": True, "tax_rate": _plain(co.tax_rate or 11)}
+                  "tax_enabled": True, "tax_rate": _plain(co.tax_rate or 9)}
         l_init, t_init = [], []
         qtt = request.GET.get("qtt", "")
         if qtt.isdigit() and request.method != "POST":
@@ -441,7 +441,7 @@ def ptx_term_doc(request, pk):
 
 
 def term_faktur_rows(term):
-    """Satu baris faktur untuk invoice termin (dipakai Excel & e-Faktur)."""
+    """Satu baris faktur untuk invoice termin (cetakan Excel)."""
     s = term.sale
     return f"{term.label} - {s.project_title or ('PO ' + s.customer_po if s.customer_po else s.number)}"[:250]
 
@@ -453,20 +453,18 @@ def ptx_term_xlsx(request, pk):
     from django.conf import settings
 
     from delivery.sj_excel import city_of
-    from invoicing.faktur_excel import build
+    from invoicing.faktur_excel import build, tax_fields
     term = _term(pk)
     sale = term.sale
     check_sale_branch(request.user, sale)
     if not term.is_invoiced:
         return redirect(_detail(sale))
-    taxed = bool(term.tax_amount)
     data = {"number": term.number, "sj_no": "-", "date": term.invoice_date, "city": city_of(sale.warehouse),
             "to_name": sale.customer_name, "to_address": sale.customer_address, "po": sale.customer_po,
             "payment": term.condition or "-",
             "lines": [{"qty": Decimal("1"), "unit": "LOT", "sku": term_faktur_rows(term), "price": term.dpp, "amount": term.dpp}],
             "extra": [], "subtotal": term.dpp,
-            "dpp_other": (term.dpp * 11 / 12).quantize(Decimal("0.01")) if taxed else None,
-            "tax_label": "PPN 12%" if taxed else "PPN", "tax": term.tax_amount if taxed else None, "total": term.total}
+            "total": term.total, **tax_fields(sale, term.tax_amount)}
     if sale.kind == Sale.ITEM:                  # penjualan barang (v1.10.60): semua barang + baris termin, NO = no. faktur
         from . import terms
         data = terms.faktur_data(term)

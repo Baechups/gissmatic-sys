@@ -2,7 +2,7 @@
 <div class="panel-block">
 <div class="panel panel-name"><div class="panel-head"><label for="{{ pf.name.id_for_label }}"><b>Nama panel</b></label>{{ pf.name }}<span class="muted js-panel-hint" style="font-size:.85rem">Kosongkan bila penawaran hanya satu kelompok.</span><span style="flex:1"></span><span style="display:none">{{ pf.DELETE }}</span><button class="btn btn-sm btn-danger js-panel-remove" type="button" title="Hapus panel ini beserta isinya">Hapus panel</button></div>
 {% for e in pf.name.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
-<div class="panel"><div class="panel-head"><h2>A. Material</h2><span class="muted" style="font-size:.85rem">Ketik SKU → deskripsi, harga P1 & stok terisi. Barang non-katalog: isi harga dasar (Rp) + FP × manual.</span></div>
+<div class="panel"><div class="panel-head"><h2>A. Material</h2><span class="muted" style="font-size:.85rem">Ketik SKU → deskripsi, harga P1 & stok terisi. Barang non-katalog: isi harga dasar (S$) + FP × manual.</span></div>
 <div class="table-wrap lines-wrap"><table class="table lines-table proj-lines mat-lines"><thead><tr><th class="int c-type">Type</th><th class="c-desc">Description</th><th class="c-qty">Qty</th><th class="c-uom">UOM</th><th class="c-brand">Brand</th><th class="int c-base">Harga dasar</th><th class="int c-fp">FP</th><th class="int num c-price">@Price</th><th class="int num c-total">Total</th><th class="c-stock">Stock</th><th class="c-x"></th></tr></thead>
 <tbody>{% for f in mat_forms %}{% include "quotations/_project_line.html" with sec="material" %}{% endfor %}</tbody>
 <tfoot><tr><td colspan="8" class="num">Jumlah material</td><td class="num mat-sum">0</td><td colspan="2"></td></tr></tfoot></table></div>

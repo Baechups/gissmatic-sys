@@ -42,21 +42,21 @@ class QuotationHeaderForm(StyledForm):
     sales_code = forms.CharField(label="Kode sales (akhiran nomor otomatis)", max_length=5, required=False)
     use_signature = forms.BooleanField(label="Bubuhkan tanda tangan", required=False)
     use_stamp = forms.BooleanField(label="Bubuhkan stempel perusahaan", required=False)
-    eur_rate = forms.DecimalField(label="Kurs EUR (Rp)", max_digits=12, decimal_places=2, min_value=Decimal("1"), required=False)
+    eur_rate = forms.DecimalField(label="Kurs EUR (S$)", max_digits=12, decimal_places=4, min_value=Decimal("0.0001"), required=False)
     price_factor = forms.DecimalField(label="Faktor pengali", max_digits=14, decimal_places=8, min_value=Decimal("0"),
                                       required=False, help_text="Dipakai bila level harga = Manual.")
-    shipping_cost = forms.DecimalField(label="Ongkos kirim (Rp)", max_digits=18, decimal_places=2, min_value=Decimal("0"),
+    shipping_cost = forms.DecimalField(label="Ongkos kirim (S$)", max_digits=18, decimal_places=2, min_value=Decimal("0"),
                                        required=False)
 
     def __init__(self, *args, editing=False, allow_stamp=True, **kwargs):
         super().__init__(*args, **kwargs)
         if not allow_stamp:
             del self.fields["use_stamp"]
-        self.fields["eur_rate"].widget.attrs.update({"class": "input num", "step": "1", "id": "id_eur_rate"})
+        self.fields["eur_rate"].widget.attrs.update({"class": "input num", "step": "0.0001", "id": "id_eur_rate"})
         self.fields["price_factor"].widget.attrs.update({"class": "input num", "step": "any", "id": "id_price_factor"})
         from pricing import levels
         levels.header_fields(self)
-        self.fields["shipping_cost"].widget.attrs.update({"class": "input num", "step": "1", "id": "id_shipping_cost"})
+        self.fields["shipping_cost"].widget.attrs.update({"class": "input num", "step": "0.01", "id": "id_shipping_cost"})
         if editing:
             del self.fields["sales_code"]
 
@@ -76,7 +76,7 @@ class QuotationLineForm(StyledForm):
     set_of = forms.IntegerField(required=False, min_value=0, widget=forms.HiddenInput(attrs={"class": "js-set-of"}))
     stock_note = forms.CharField(label="Stock", max_length=40, required=False)
     list_price = forms.DecimalField(label="P1", max_digits=18, decimal_places=4, min_value=Decimal("0"), required=False)
-    list_currency = forms.ChoiceField(choices=[("EUR", "€"), ("IDR", "Rp")], required=False)
+    list_currency = forms.ChoiceField(choices=[("EUR", "€"), ("SGD", "S$")], required=False)
     price_factor = forms.DecimalField(label="Faktor", max_digits=14, decimal_places=8, min_value=Decimal("0"), required=False)
     ship_per_unit = forms.DecimalField(label="Ongkir / pc", max_digits=18, decimal_places=2, min_value=Decimal("0"),
                                        required=False, error_messages={"min_value": "Ongkir tidak boleh minus."})
@@ -90,12 +90,12 @@ class QuotationLineForm(StyledForm):
         f["description"].widget.attrs.update({"class": "input js-desc"})
         f["qty"].widget.attrs.update({"class": "input num js-qty", "step": "0.01"})
         f["uom"].widget.attrs.update({"class": "input js-uom"})
-        f["unit_price"].widget.attrs.update({"class": "input num js-price", "step": "1", "placeholder": "Isi harga"})
+        f["unit_price"].widget.attrs.update({"class": "input num js-price", "step": "0.01", "placeholder": "Isi harga"})
         f["stock_note"].widget.attrs.update({"class": "input js-stock"})
         f["list_price"].widget.attrs.update({"class": "input num js-p1", "step": "any", "placeholder": "P1"})
         f["list_currency"].widget.attrs.update({"class": "input js-cur"})
         f["price_factor"].widget.attrs.update({"class": "input js-factor num", "step": "any", "placeholder": "faktor"})
-        f["ship_per_unit"].widget.attrs.update({"class": "input num js-ship", "step": "1", "placeholder": "Ongkir / pc (Rp)"})
+        f["ship_per_unit"].widget.attrs.update({"class": "input num js-ship", "step": "0.01", "placeholder": "Ongkir / pc (S$)"})
         from pricing import levels
         levels.line_fields(self)
 

@@ -127,7 +127,7 @@ def project_form(request, pk=None):
         if request.GET.get("customer"):
             h_init["customer"] = request.GET["customer"]
         l_init = [{"section": "material", "uom": "PC", "list_currency": "EUR"},
-                  {"section": "service", "uom": "LOT", "list_currency": "IDR", "price_level": "0", "price_factor": "1"}]
+                  {"section": "service", "uom": "LOT", "list_currency": "SGD", "price_level": "0", "price_factor": "1"}]
         p_init = [{"name": ""}]
         restored = _restore_autosave(request, Quotation.PROJECT, ProjectHeaderForm, h_init)
         if restored is not None:

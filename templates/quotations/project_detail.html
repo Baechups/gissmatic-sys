@@ -42,7 +42,7 @@ body { background: #e9edf2; }
     {% if panels %}<table class="table" style="margin-top:.6rem"><thead><tr><th>Panel</th><th class="num">Hitungan</th><th class="num">Material dicetak</th><th class="num">Jasa dicetak</th><th class="num">Total</th></tr></thead><tbody>
       {% for p in panels %}<tr><td>{{ p.name }}</td><td class="num">{{ p.material_cost|add:p.service_cost|angka }}</td><td class="num">{{ p.material_price|angka }}</td><td class="num">{{ p.service_price|angka }}</td><td class="num"><b>{{ p.total|angka }}</b></td></tr>{% endfor %}
     </tbody></table>{% endif %}
-    <p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Kurs EUR {{ q.eur_rate|angka }} · Rincian harga dasar & FP per baris ada di Excel kalkulasi.</p>
+    <p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Kurs EUR {{ q.eur_rate|kurs }} · Rincian harga dasar & FP per baris ada di Excel kalkulasi.</p>
   </div>
   <div class="panel"><h2>Lampiran <span class="muted" style="font-size:.8rem;font-weight:400">(disimpan di database, tidak publik)</span></h2>
     {% if attachments %}<ul class="att-list">{% for a in attachments %}<li><a class="name" href="{% url 'project_attach_download' q.pk a.pk %}" target="_blank" rel="noopener">{{ a.name }}</a><span class="muted" style="font-size:.78rem">{{ a.size|filesizeformat }} · {{ a.uploaded_by.display_name|default:"–" }}</span>

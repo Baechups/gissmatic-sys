@@ -1,24 +1,24 @@
 {% load erp %}<div class="doc">
-<div class="kop{% if screen %} kop-screen{% endif %}">{% if kop_header %}<img src="{{ kop_header }}" alt="Kop surat">{% endif %}</div>
+<div class="kop{% if screen %} kop-screen{% endif %}">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
 {% if not screen %}<div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
 
 <table class="qhead">
-  <tr><td></td><td class="r">{{ q.city }}, {{ q.date|tgl_panjang }}</td></tr>
+  <tr><td></td><td class="r">{{ q.city }}, {{ q.date|tgl_doc }}</td></tr>
   <tr><td class="l"><table class="kv">
       <tr><td class="k">No</td><td class="c">:</td><td class="b">{{ q.number }}</td></tr>
-      <tr><td class="k">Hal</td><td class="c">:</td><td class="b">{{ q.subject }}</td></tr>
+      <tr><td class="k">Re</td><td class="c">:</td><td class="b">{{ q.subject }}</td></tr>
       <tr><td class="k">Phone</td><td class="c">:</td><td>{{ q.phone|default:"-" }}</td></tr>
       <tr><td class="k">Email</td><td class="c">:</td><td class="blue">{{ q.email|default:"-" }}</td></tr>
     </table></td>
     <td class="r b">{{ q.customer_name }}{% if q.attn %}<br>Attn : {{ q.attn }}{% endif %}{% if q.cc %}<br>CC : {{ q.cc }}{% endif %}{% if q.location %}<br><span class="u">{{ q.location }}</span>{% endif %}</td></tr>
 </table>
 
-<p style="margin:0 0 1mm 3mm">Dengan hormat,</p>
+<p style="margin:0 0 1mm 3mm">Dear Sir/Madam,</p>
 <p style="margin:0 0 3mm; text-indent:12mm; text-align:justify">{{ intro_text }}</p>
 
 {% if q.project_title %}<div class="b" style="margin-top:2mm">{{ q.project_title }}</div>{% endif %}
 {% if panels %}{% include "quotations/_project_panels.html" %}{% else %}<table class="items proj-items">
-  <thead><tr><th style="width:6%">No</th><th>Description</th><th style="width:6%">Qty</th><th style="width:7%">UOM</th><th style="width:12%">Brand</th>{% if q.print_line_prices %}<th style="width:13%">@Price/Rp</th><th style="width:14%">Total/Rp</th>{% endif %}<th style="width:{% if q.print_line_prices %}14{% else %}22{% endif %}%">STOCK</th></tr></thead>
+  <thead><tr><th style="width:6%">No</th><th>Description</th><th style="width:6%">Qty</th><th style="width:7%">UOM</th><th style="width:12%">Brand</th>{% if q.print_line_prices %}<th style="width:13%">@Price/S$</th><th style="width:14%">Total/S$</th>{% endif %}<th style="width:{% if q.print_line_prices %}14{% else %}22{% endif %}%">STOCK</th></tr></thead>
   <tbody>
   {% for l in mat_lines %}<tr><td>{{ forloop.counter }}</td><td class="desc l">{{ l.description|linebreaksbr }}</td><td>{{ l.qty|qty }}</td><td>{{ l.uom }}</td><td>{{ l.brand }}</td>{% if q.print_line_prices %}<td class="num">{{ l.unit_price|angka_koma }}</td><td class="num">{{ l.line_total|angka_koma }}</td>{% endif %}<td class="l">{{ l.stock_note }}</td></tr>{% endfor %}
   {% if svc_lines %}<tr><td></td><td class="desc l b">Engineering</td><td>{% if not q.print_line_prices %}1{% endif %}</td><td>{% if not q.print_line_prices %}LOT{% endif %}</td><td></td>{% if q.print_line_prices %}<td></td><td></td>{% endif %}<td></td></tr>
@@ -27,26 +27,26 @@
 </table>
 
 <table class="proj-total b">
-  {% if q.material_price %}<tr><td>Material</td><td>: Rp {{ q.material_price|angka }},-</td></tr>{% endif %}
-  {% if q.service_price %}<tr><td>Jasa</td><td>: Rp {{ q.service_price|angka }},-</td></tr>{% endif %}
-  <tr><td>Grand Total</td><td>: Rp {{ q.project_total|angka }},-</td></tr>
+  {% if q.material_price %}<tr><td>Material</td><td>: S$ {{ q.material_price|angka }}</td></tr>{% endif %}
+  {% if q.service_price %}<tr><td>Service</td><td>: S$ {{ q.service_price|angka }}</td></tr>{% endif %}
+  <tr><td>Grand Total</td><td>: S$ {{ q.project_total|angka }}</td></tr>
 </table>
 {% endif %}
 
 {% if q.scope_list or q.notes_list %}<div class="proj-notes">
   <div class="b">Note :</div>
   <ol>
-    {% if q.scope_list %}<li>Scope pekerjaan dalam penawaran ini adalah :<ul class="dash">{% for s in q.scope_list %}<li>{{ s }}</li>{% endfor %}</ul></li>{% endif %}
+    {% if q.scope_list %}<li>The scope of work in this quotation is:<ul class="dash">{% for s in q.scope_list %}<li>{{ s }}</li>{% endfor %}</ul></li>{% endif %}
     {% for text, subs in q.notes_list %}<li>{% if subs %}<b>{{ text }}</b>{% else %}{{ text }}{% endif %}{% if subs %}<ul class="dash">{% for s in subs %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}</li>{% endfor %}
   </ol>
 </div>{% endif %}
 
 <div class="terms proj-terms">
-  <div class="b">Syarat penawaran :</div>
+  <div class="b">Terms and conditions:</div>
   <ol class="b">
     {% if q.price_term %}<li>{{ q.price_term }}</li>{% endif %}
-    {% if q.delivery_term %}<li><span class="k">Pengiriman</span>: {{ q.delivery_term }}</li>{% endif %}
-    {% if q.payment_term %}<li><span class="k">Pembayaran</span>: {{ q.payment_term }}{% if q.payment_note %}<br><span class="k"></span>&nbsp; {{ q.payment_note }}{% endif %}</li>{% endif %}
+    {% if q.delivery_term %}<li><span class="k">Delivery</span>: {{ q.delivery_term }}</li>{% endif %}
+    {% if q.payment_term %}<li><span class="k">Payment</span>: {{ q.payment_term }}{% if q.payment_note %}<br><span class="k"></span>&nbsp; {{ q.payment_note }}{% endif %}</li>{% endif %}
     {% for t in q.extra_terms_list %}<li>{{ t }}</li>{% endfor %}
     {% if q.validity %}<li><span class="k">Validity</span>: {{ q.validity }}</li>{% endif %}
   </ol>
@@ -54,6 +54,6 @@
 
 {% if q.closing %}<p style="text-align:justify;margin:0 0 2mm;text-indent:12mm">{{ q.closing }}</p>{% endif %}
 
-<table class="sign"><tr><td></td><td class="box">Hormat Kami,{% if q.signer_title %}<br>{{ q.signer_title }}{% endif %}<div class="space{% if q.stamp_data %} has-stamp{% endif %}">{% if q.stamp_data %}<img class="co-stamp" src="{{ q.stamp_data }}" alt="">{% endif %}{% if q.signature_data %}<img class="sig" src="{{ q.signature_data }}" alt="">{% endif %}</div>({{ q.signer_name }})</td></tr></table>
+<table class="sign"><tr><td></td><td class="box">Yours faithfully,{% if q.signer_title %}<br>{{ q.signer_title }}{% endif %}<div class="space{% if q.stamp_data %} has-stamp{% endif %}">{% if q.stamp_data %}<img class="co-stamp" src="{{ q.stamp_data }}" alt="">{% endif %}{% if q.signature_data %}<img class="sig" src="{{ q.signature_data }}" alt="">{% endif %}</div>({{ q.signer_name }})</td></tr></table>
 {% if screen %}<div class="foot" style="margin-top:10mm">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
 </div>

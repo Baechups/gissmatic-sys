@@ -15,21 +15,8 @@ class CustomerForm(StyledModelForm):
     class Meta:
         model = Customer
         fields = ["name", "letter_name", "city", "phone", "email", "address", "payment_terms_days", "is_active",
-                  "npwp", "nitku", "npwp_name", "npwp_address"]
-        widgets = {"address": forms.Textarea(attrs={"rows": 3}), "npwp_address": forms.Textarea(attrs={"rows": 2})}
-
-    def clean_npwp(self):
-        v = self.cleaned_data["npwp"].strip()
-        d = "".join(c for c in v if c.isdigit())
-        if v and len(d) not in (15, 16):
-            raise forms.ValidationError("NPWP harus 15 atau 16 digit.")
-        return v
-
-    def clean_nitku(self):
-        v = self.cleaned_data["nitku"].strip()
-        if v and len("".join(c for c in v if c.isdigit())) != 22:
-            raise forms.ValidationError("NITKU harus 22 digit.")
-        return v
+                  "uen", "billing_name"]
+        widgets = {"address": forms.Textarea(attrs={"rows": 3})}
 
     def clean_phone(self):
         phone = self.cleaned_data["phone"].strip()
@@ -68,10 +55,10 @@ class SaleHeaderForm(StyledForm):
     service_only = forms.BooleanField(label="Jasa — pakai Berita Acara, tanpa surat jalan", required=False,
                                       help_text="Otomatis aktif bila semua baris barang non-stok (jasa).")
     notes = forms.CharField(label="Catatan", required=False, widget=forms.Textarea(attrs={"rows": 2}))
-    eur_rate = forms.DecimalField(label="Kurs EUR (Rp)", max_digits=12, decimal_places=2, min_value=Decimal("1"), required=False)
+    eur_rate = forms.DecimalField(label="Kurs EUR (S$)", max_digits=12, decimal_places=4, min_value=Decimal("0.0001"), required=False)
     price_factor = forms.DecimalField(label="Faktor pengali", max_digits=14, decimal_places=8, min_value=Decimal("0"), required=False,
                                       help_text="Dipakai bila level harga = Manual.")
-    shipping_cost = forms.DecimalField(label="Ongkos kirim (Rp)", max_digits=18, decimal_places=2, min_value=Decimal("0"),
+    shipping_cost = forms.DecimalField(label="Ongkos kirim (S$)", max_digits=18, decimal_places=2, min_value=Decimal("0"),
                                        required=False, initial=Decimal("0"))
     # PO Indent (v1.10.34): pesanan berisi barang indent
     delivery_method = forms.ChoiceField(label="Pengiriman", required=False, widget=forms.RadioSelect, initial="partial",
@@ -86,8 +73,8 @@ class SaleHeaderForm(StyledForm):
             # Penjualan baru dari penawaran (QTT): memilih → form terisi otomatis; saat disimpan QTT ditautkan
             f = forms.ModelChoiceField(label="Dari penawaran (QTT)", required=False, queryset=quotation_qs,
                                        help_text="Opsional. Pilih QTT → pelanggan & barang terisi otomatis dari penawaran.")
-            f.label_from_instance = lambda q: (f"{q.number} · {q.customer_name} · Rp "
-                                               f"{q.grand_total:,.0f}".replace(",", "."))
+            f.label_from_instance = lambda q: (f"{q.number} · {q.customer_name} · S$ "
+                                               f"{q.grand_total:,.2f}")
             f.widget.attrs.update({"data-search": "Ketik no. QTT / nama pelanggan…", "data-nav-param": "qtt"})
             self.fields["quotation"] = f
         if allow_salesperson:
@@ -97,11 +84,11 @@ class SaleHeaderForm(StyledForm):
                 help_text="Kosongkan = Anda sendiri.")
             self.fields["salesperson"].label_from_instance = lambda u: u.display_name
             self.fields["salesperson"].widget.attrs.update({"class": "input select"})
-        self.fields["eur_rate"].widget.attrs.update({"class": "input num", "step": "1", "id": "id_eur_rate"})
+        self.fields["eur_rate"].widget.attrs.update({"class": "input num", "step": "0.0001", "id": "id_eur_rate"})
         self.fields["price_factor"].widget.attrs.update({"class": "input num", "step": "any", "id": "id_price_factor"})
         from pricing import levels
         levels.header_fields(self)
-        self.fields["shipping_cost"].widget.attrs.update({"class": "input num", "step": "1", "id": "id_shipping_cost"})
+        self.fields["shipping_cost"].widget.attrs.update({"class": "input num", "step": "0.01", "id": "id_shipping_cost"})
         if current_customer is not None and not current_customer.is_active:
             self.fields["customer"].queryset = Customer.objects.filter(pk=current_customer.pk) | Customer.objects.filter(is_active=True)
 
@@ -124,11 +111,11 @@ class SaleLineForm(StyledForm):
     discount_percent = forms.DecimalField(label="Diskon %", max_digits=5, decimal_places=2, min_value=Decimal("0"),
                                           max_value=Decimal("100"), required=False, initial=Decimal("0"))
     # v1.10.99: diskon bisa persen (bawaan) atau rupiah per baris
-    discount_type = forms.ChoiceField(label="Jenis diskon", choices=[("pct", "%"), ("amt", "Rp")], required=False, initial="pct")
-    discount_nominal = forms.DecimalField(label="Diskon Rp", max_digits=18, decimal_places=2, min_value=Decimal("0"),
+    discount_type = forms.ChoiceField(label="Jenis diskon", choices=[("pct", "%"), ("amt", "S$")], required=False, initial="pct")
+    discount_nominal = forms.DecimalField(label="Diskon S$", max_digits=18, decimal_places=2, min_value=Decimal("0"),
                                           required=False, error_messages={"min_value": "Diskon tidak boleh minus."})
     list_price = forms.DecimalField(label="P1", max_digits=18, decimal_places=4, min_value=Decimal("0"), required=False)
-    list_currency = forms.ChoiceField(choices=[("EUR", "€"), ("IDR", "Rp")], required=False)
+    list_currency = forms.ChoiceField(choices=[("EUR", "€"), ("SGD", "S$")], required=False)
     price_factor = forms.DecimalField(label="Faktor", max_digits=14, decimal_places=8, min_value=Decimal("0"), required=False)
     ship_per_unit = forms.DecimalField(label="Ongkir / pc", max_digits=18, decimal_places=2, min_value=Decimal("0"),
                                        required=False, error_messages={"min_value": "Ongkir tidak boleh minus."})
@@ -148,15 +135,15 @@ class SaleLineForm(StyledForm):
             "class": "input js-product", "autocomplete": "off", "placeholder": "Ketik SKU / nama barang",
             "spellcheck": "false"})
         self.fields["qty"].widget.attrs.update({"class": "input js-qty num", "step": "0.01"})
-        self.fields["unit_price"].widget.attrs.update({"class": "input js-price num", "step": "1", "placeholder": "Isi harga"})
+        self.fields["unit_price"].widget.attrs.update({"class": "input js-price num", "step": "0.01", "placeholder": "Isi harga"})
         self.fields["discount_percent"].widget.attrs.update({"class": "input js-disc num", "step": "0.01"})
         self.fields["discount_type"].widget.attrs.update({"class": "input js-disc-type", "aria-label": "Jenis diskon"})
-        self.fields["discount_nominal"].widget.attrs.update({"class": "input js-disc-amt num", "step": "1", "placeholder": "Rp",
+        self.fields["discount_nominal"].widget.attrs.update({"class": "input js-disc-amt num", "step": "0.01", "placeholder": "S$",
                                                              "aria-label": "Diskon rupiah"})
         self.fields["list_price"].widget.attrs.update({"class": "input num js-p1", "step": "any", "placeholder": "P1"})
         self.fields["list_currency"].widget.attrs.update({"class": "input js-cur"})
         self.fields["price_factor"].widget.attrs.update({"class": "input js-factor num", "step": "any", "placeholder": "faktor"})
-        self.fields["ship_per_unit"].widget.attrs.update({"class": "input num js-ship", "step": "1", "placeholder": "Ongkir / pc (Rp)"})
+        self.fields["ship_per_unit"].widget.attrs.update({"class": "input num js-ship", "step": "0.01", "placeholder": "Ongkir / pc (S$)"})
         from pricing import levels
         levels.line_fields(self)
         self.fields["serial_numbers"].widget.attrs.update({"class": "input js-sn", "placeholder": "SN (opsional, satu per baris)"})
@@ -246,7 +233,7 @@ class PaymentForm(StyledModelForm):
     def __init__(self, *args, balance=None, credit=None, **kwargs):
         self.balance = balance
         super().__init__(*args, **kwargs)
-        self.fields["amount"].widget.attrs.update({"step": "1", "min": "1", "class": "input num"})
+        self.fields["amount"].widget.attrs.update({"step": "0.01", "min": "1", "class": "input num"})
         # nota kredit hanya lewat menu Retur; saldo kredit hanya bila pelanggan punya saldo
         self.fields["method"].choices = [c for c in Payment.METHOD_CHOICES
                                          if c[0] != Payment.RETUR and (c[0] != Payment.CREDIT or (credit or 0) > 0)]

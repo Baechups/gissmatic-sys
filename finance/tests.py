@@ -212,7 +212,7 @@ class POFormatTests(Fixtures, TestCase):
         self.assertEqual((po.subtotal, po.tax_amount, po.total), (Decimal("2400000"), Decimal("264000"), Decimal("2664000")))
         r = self.client.get(reverse("supplier_po_detail", args=[po.pk]))
         for text in ("To", "PT. Supplier Contoh", "021-5550101", "Franco Gudang Utama", "Barang Ready", "Term of Payment",
-                     "Mangga Dua Selatan", "NOTE TERBARU", "01.234.567.8-901.000", "Grand Total", "2.664.000", "Dewi"):
+                     "Mangga Dua Selatan", "NOTE TERBARU", "01.234.567.8-901.000", "Grand Total", "2,664,000.00", "Dewi"):
             self.assertContains(r, text)
         # v1.10.37: urutan per supplier + tanggal + cabang
         base = f"GIS{self.today:%d%m%Y}-SBY"
@@ -331,7 +331,7 @@ class POApprovalTests(Fixtures, TestCase):
         r = self.client.get(reverse("supplier_po_pdf", args=[po.pk]))
         self.assertRedirects(r, reverse("supplier_po_detail", args=[po.pk]))
         r = self.client.get(reverse("supplier_po_detail", args=[po.pk]))
-        self.assertContains(r, "BELUM DISETUJUI")
+        self.assertContains(r, "NOT YET APPROVED")
         self.assertNotContains(r, reverse("supplier_po_pdf", args=[po.pk]))
         # Sales tidak bisa menyetujui
         self.assertEqual(self.client.post(reverse("supplier_po_approve", args=[po.pk])).status_code, 403)

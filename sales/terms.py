@@ -4,22 +4,23 @@ Project (`project._plan_terms`, `project.invoice_term`, `project.term_rows`) —
 
 Penjualan tanpa termin tetap seperti biasa: 1 invoice (invoicing.Invoice). Penjualan bertermin tidak memakai
 invoice biasa; tiap termin ditagih dengan invoice sendiri. Faktur Excel termin = cetakan FAKTUR biasa: semua barang
-tetap tercantum + 1 baris nama termin (mis. "PEMBAYARAN UANG MUKA 50%") dengan SUB TOTAL = nilai termin.
+tetap tercantum + 1 baris nama termin (mis. "DOWN PAYMENT 50%") dengan SUB TOTAL = nilai termin.
 """
 from decimal import Decimal
 
 from .models import SaleTerm
 
-AFTER_PO, CBD, AFTER_SHIP = "Setelah PO diterima", "Sebelum kirim (CBD)", "Setelah kirim"
+# Label & syarat termin tersimpan dan dicetak di invoice → bahasa Inggris
+AFTER_PO, CBD, AFTER_SHIP = "After PO received", "Before delivery (CBD)", "After delivery"
 CONDITIONS = [AFTER_PO, CBD, AFTER_SHIP]
 
 # Pilihan cepat: (label, %, syarat, tempo hari) — tempo None = TOP pelanggan
 PRESETS = {
-    "dp50cbd": ("50% DP + 50% CBD", [("PEMBAYARAN UANG MUKA 50%", 50, AFTER_PO, 0), ("PELUNASAN 50%", 50, CBD, 0)]),
-    "dp50top": ("50% DP + 50% setelah kirim (TOP)", [("PEMBAYARAN UANG MUKA 50%", 50, AFTER_PO, 0),
-                                                     ("PELUNASAN 50%", 50, AFTER_SHIP, None)]),
-    "dp30top": ("30% DP + 70% setelah kirim (TOP)", [("PEMBAYARAN UANG MUKA 30%", 30, AFTER_PO, 0),
-                                                     ("PELUNASAN 70%", 70, AFTER_SHIP, None)]),
+    "dp50cbd": ("50% DP + 50% CBD", [("DOWN PAYMENT 50%", 50, AFTER_PO, 0), ("BALANCE PAYMENT 50%", 50, CBD, 0)]),
+    "dp50top": ("50% DP + 50% setelah kirim (TOP)", [("DOWN PAYMENT 50%", 50, AFTER_PO, 0),
+                                                     ("BALANCE PAYMENT 50%", 50, AFTER_SHIP, None)]),
+    "dp30top": ("30% DP + 70% setelah kirim (TOP)", [("DOWN PAYMENT 30%", 30, AFTER_PO, 0),
+                                                     ("BALANCE PAYMENT 70%", 70, AFTER_SHIP, None)]),
 }
 
 
@@ -45,7 +46,7 @@ def save(sale, terms):
 
 
 def retax(sale):
-    """PPN penjualan diubah saat invoice termin pertama (seperti invoice biasa) → DPP tetap, PPN tiap termin dihitung
+    """GST penjualan diubah saat invoice termin pertama (seperti invoice biasa) → DPP tetap, GST tiap termin dihitung
     ulang. Hanya selama belum ada termin yang ditagih."""
     from .project import _plan_terms
     terms = list(sale.terms.all())
@@ -59,9 +60,9 @@ def retax(sale):
 def payment_text(term):
     """PAYMENT di faktur: CASH (setelah PO) / CBD / '30 DAYS' (setelah kirim)."""
     cond = (term.condition or "").lower()
-    if "cbd" in cond or "sebelum kirim" in cond:
+    if "cbd" in cond or "before delivery" in cond:
         return "CBD"
-    if "setelah kirim" in cond and term.due_days:
+    if "after delivery" in cond and term.due_days:
         return f"{term.due_days} DAYS"
     return "CASH" if not term.due_days else f"{term.due_days} DAYS"
 
@@ -87,19 +88,16 @@ def faktur_data(term):
     """Isi cetakan FAKTUR (invoicing.faktur_excel.build) untuk invoice termin penjualan barang."""
     from core.sets import merged
     from delivery.sj_excel import city_of
-    from invoicing.faktur_excel import line_data
+    from invoicing.faktur_excel import line_data, tax_fields
     sale = term.sale
     sjs = list(sale.deliveries.filter(is_void=False).order_by("date", "id").values_list("number", flat=True))
     lines = []
     for l in merged(sale.lines.all(), "product_sku", "product_name"):
         lines.append(line_data(l))
-    extra = [("ONGKOS KIRIM", sale.shipping_cost)] if sale.shipping_cost else []
+    extra = [("FREIGHT", sale.shipping_cost)] if sale.shipping_cost else []
     extra.append((term.label.upper(), term.dpp))
-    taxed = bool(term.tax_amount)
     return {"number": term.faktur_number or (sjs[0] if sjs else term.number), "sj_no": ", ".join(sjs)[:40] or "-",
             "date": term.invoice_date, "city": city_of(sale.warehouse), "to_name": sale.customer_name,
             "to_address": sale.customer_address, "po": sale.customer_po, "payment": payment_text(term),
             "lines": lines, "extra": extra, "subtotal": term.dpp,
-            "dpp_other": (term.dpp * 11 / 12).quantize(Decimal("0.01")) if taxed else None,
-            "tax_label": "PPN 12%" if taxed else "PPN", "tax": term.tax_amount if taxed else None,
-            "total": term.total}
+            "total": term.total, **tax_fields(sale, term.tax_amount)}

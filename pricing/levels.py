@@ -5,7 +5,7 @@ Cara hitung (sesuai sheet CAL & file penawaran JKT):
   Pn       = P1 × (1 − selisih)^(n−1)            selisih default 5% → P2 = P1×0,95, P3 = P1×0,95², ...
   Pn − m   = Pn × (1 − m/100)                    mis. P1−0,5 = P1 × 0,995
   FP (faktor) = (1 + up%) × 0,95^(n−1) × (1 − minus%)   mis. Up 3% P9 = 1,03 × 0,95^8 = 0,683
-  Harga Rp = P1 × FP × kurs, dibulatkan ke atas ke kelipatan yang diatur.
+  Harga S$ = P1 × FP × kurs, dibulatkan ke atas ke kelipatan yang diatur.
 """
 from decimal import Decimal
 
@@ -18,8 +18,7 @@ MINUS_VALUES = ([Decimal(i) / 2 for i in range(0, 21)]          # 0 – 10 % per
 
 
 def _fmt(d):
-    s = format(d.normalize(), "f")
-    return s.replace(".", ",")
+    return format(d.normalize(), "f")
 
 
 UP_VALUES = [Decimal(i) / 2 for i in range(0, 61)]  # 0 – 30 % per 0,5

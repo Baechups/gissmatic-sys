@@ -49,8 +49,8 @@ class InvoicePerDeliveryTests(Fixtures, TestCase):
         i1 = self.inv(s, d1)
         self.assertEqual((i1.subtotal, i1.shipping_cost, i1.taxable_amount), (Decimal("201001"), Decimal("10000"),
                                                                                Decimal("211001")))
-        self.assertEqual(i1.tax_amount, Decimal("23210"))
-        with self.assertRaises(BusinessError):                  # PPN harus sama dengan invoice pertama
+        self.assertEqual(i1.tax_amount, Decimal("23210.11"))
+        with self.assertRaises(BusinessError):                  # GST harus sama dengan invoice pertama
             self.inv(s, d2, tax_enabled=False)
         i2 = self.inv(s, d2)
         s.refresh_from_db()

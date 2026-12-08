@@ -1,21 +1,21 @@
 {% extends "base.html" %}{% load erp %}{% block title %}{% if edit %}Ubah {{ term.number }}{% else %}Invoice termin{% endif %} · {{ sale.number }}{% endblock %}
 {% block content %}
 <div class="page-head"><h1>{% if edit %}Ubah invoice {{ term.number }}{% else %}Buat invoice termin{% endif %}</h1><div class="actions"><a class="btn" href="{{ detail_url }}">Batal</a></div></div>
-{% if edit %}<div class="callout">Nilai DPP/PPN termin tidak berubah (ikut nilai transaksi).</div>{% endif %}{% if bast_missing %}<div class="callout warn">Syarat termin ini <b>{{ term.condition }}</b>, tetapi No. BAST belum diisi di transaksi. Isi BAST dulu bila pekerjaan sudah diserahterimakan.</div>{% endif %}
+{% if edit %}<div class="callout">Nilai DPP/GST termin tidak berubah (ikut nilai transaksi).</div>{% endif %}{% if bast_missing %}<div class="callout warn">Syarat termin ini <b>{{ term.condition }}</b>, tetapi No. BAST belum diisi di transaksi. Isi BAST dulu bila pekerjaan sudah diserahterimakan.</div>{% endif %}
 <div class="grid grid-2">
 <div class="panel"><h2>{{ term.label }}</h2><table class="table"><tbody>
 <tr><td>Transaksi</td><td><b>{{ sale.number }}</b>{% if sale.project_title %} · {{ sale.project_title }}{% endif %}</td></tr>
 <tr><td>Pelanggan</td><td>{{ sale.customer_name|default:sale.customer.name }}</td></tr>
 <tr><td>Termin</td><td>{{ term.percent|floatformat:-2 }}% dari {{ term.get_basis_display|lower }} · {{ term.condition|default:"–" }}</td></tr>
-<tr><td>DPP</td><td class="num">{{ term.dpp|rupiah }}</td></tr>
-{% if sale.tax_enabled %}<tr><td>{{ sale.tax_name|default:"PPN" }} {{ sale.tax_rate|floatformat:-2 }}%</td><td class="num">{{ term.tax_amount|rupiah }}</td></tr>{% endif %}
-<tr><td><b>Total ditagih</b></td><td class="num"><b>{{ term.total|rupiah }}</b></td></tr></tbody></table></div>
+<tr><td>DPP</td><td class="num">{{ term.dpp|money }}</td></tr>
+{% if sale.tax_enabled %}<tr><td>{{ sale.tax_name|default:"GST" }} {{ sale.tax_rate|floatformat:-2 }}%</td><td class="num">{{ term.tax_amount|money }}</td></tr>{% endif %}
+<tr><td><b>Total ditagih</b></td><td class="num"><b>{{ term.total|money }}</b></td></tr></tbody></table></div>
 <div class="panel"><h2>Invoice</h2><form method="post">{% csrf_token %}
 <div class="form-grid">
 <div class="field"><label>Tanggal invoice</label><input class="input" type="date" name="invoice_date" value="{{ today|date:'Y-m-d' }}" min="{{ first_date|date:'Y-m-d' }}" required><div class="help">Paling awal {{ first_date|tgl }}{% if first_date < sale.date %} (Tgl PO){% endif %}. Perlu lebih awal? Isi/ubah <b>Tgl PO</b> di halaman transaksi.</div></div>
 <div class="field"><label>Tempo (hari)</label><input class="input num" type="number" name="due_days" min="0" value="{{ term.due_days }}"></div></div>
 {% if not is_project %}<div class="field"><label>No. faktur</label><input class="input" name="faktur_number" maxlength="40" value="{{ faktur_default }}" placeholder="mis. GIS26.08SG-000065"><div class="help">NO di faktur Excel. Diisi sendiri; terisi nomor surat jalan bila sudah ada SJ.</div></div>
-{% if can_retax and not edit %}<div class="field"><label style="display:flex;gap:.4rem;align-items:center;font-weight:400"><input type="checkbox" name="tax_enabled" value="1"{% if sale.tax_enabled %} checked{% endif %}> PPN <input class="input num" name="tax_rate" value="{{ tax_rate|floatformat:-2 }}" style="width:5rem"> %</label><div class="help">Berlaku untuk semua termin; tidak bisa diubah setelah termin pertama ditagih.</div></div>{% endif %}{% endif %}
+{% if can_retax and not edit %}<div class="field"><label style="display:flex;gap:.4rem;align-items:center;font-weight:400"><input type="checkbox" name="tax_enabled" value="1"{% if sale.tax_enabled %} checked{% endif %}> GST <input class="input num" name="tax_rate" value="{{ tax_rate|floatformat:-2 }}" style="width:5rem"> %</label><div class="help">Berlaku untuk semua termin; tidak bisa diubah setelah termin pertama ditagih.</div></div>{% endif %}{% endif %}
 <div class="field"><label>Nomor invoice</label><input class="input" name="number" maxlength="30"{% if edit %} value="{{ term.number }}" required{% endif %} placeholder="Kosongkan = otomatis (urutan INV yang sama dengan invoice biasa)"></div>
 <div class="field"><label>Catatan di invoice</label><textarea class="input" name="notes" rows="2">{% if edit %}{{ term.invoice_notes }}{% endif %}</textarea></div>
 <label style="display:flex;gap:.4rem;align-items:center;font-weight:400"><input type="checkbox" name="use_signature" value="1"{% if not has_signature %} disabled{% elif not edit or signed %} checked{% endif %}> Bubuhkan tanda tangan saya{% if not has_signature %} <small class="muted">(belum mengunggah tanda tangan)</small>{% endif %}</label>

@@ -1,34 +1,35 @@
 {% load erp %}<div class="doc">
-{% if inv.status_code == "cancelled" %}<div class="watermark">DIBATALKAN</div>{% endif %}
-<div class="kop{% if screen %} kop-screen{% endif %}">{% if kop_header %}<img src="{{ kop_header }}" alt="Kop surat">{% endif %}</div>
+{% if inv.status_code == "cancelled" %}<div class="watermark">CANCELLED</div>{% endif %}
+<div class="kop{% if screen %} kop-screen{% endif %}">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
 {% if not screen %}<div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
 
-<div class="right" style="margin:1mm 0 2mm">{{ city }}, {{ inv.invoice_date|tgl_panjang }}</div>
-<div class="title">INVOICE</div>
-<div style="text-align:center;margin:-2mm 0 4mm"><span class="stamp st-{{ inv.status_code }}">{{ inv.status_label }}</span></div>
+<div class="right" style="margin:1mm 0 2mm">{{ city }}, {{ inv.invoice_date|tgl_doc }}</div>
+<div class="title">{% if sale.tax_enabled %}TAX INVOICE{% else %}INVOICE{% endif %}</div>
+{% if co.uen or co.gst_reg_no %}<div class="small" style="text-align:center;margin:-2mm 0 3mm">{% if co.uen %}UEN: {{ co.uen }}{% endif %}{% if co.uen and co.gst_reg_no %} &middot; {% endif %}{% if co.gst_reg_no %}GST Reg. No.: {{ co.gst_reg_no }}{% endif %}</div>{% endif %}
+<div style="text-align:center;margin:-2mm 0 4mm"><span class="stamp st-{{ inv.status_code }}">{{ inv.status_label|en }}</span></div>
 
 <table class="head-grid">
   <tr>
     <td style="width:52%">
       <table>
-        <tr><td style="width:30mm">No. Invoice</td><td class="colon">:</td><td class="b">{{ inv.number }}</td></tr>
-        <tr><td>Tanggal</td><td>:</td><td>{{ inv.invoice_date|tgl_panjang }}</td></tr>
-        <tr><td>Jatuh tempo</td><td>:</td><td class="b">{{ inv.due_date|tgl_panjang }}</td></tr>
-        <tr><td>No. Penjualan</td><td>:</td><td>{{ sale.number }}</td></tr>
-        {% if inv.delivery %}<tr><td>No. Surat Jalan</td><td>:</td><td>{{ inv.delivery.number }}</td></tr>{% endif %}
-        {% if sale.customer_po %}<tr><td>No. PO</td><td>:</td><td>{{ sale.customer_po }}</td></tr>{% endif %}
-        {% if quotation %}<tr><td>Ref. Penawaran</td><td>:</td><td>{{ quotation.number }}</td></tr>{% endif %}
+        <tr><td style="width:30mm">Invoice No.</td><td class="colon">:</td><td class="b">{{ inv.number }}</td></tr>
+        <tr><td>Date</td><td>:</td><td>{{ inv.invoice_date|tgl_doc }}</td></tr>
+        <tr><td>Due date</td><td>:</td><td class="b">{{ inv.due_date|tgl_doc }}</td></tr>
+        <tr><td>Sales Order No.</td><td>:</td><td>{{ sale.number }}</td></tr>
+        {% if inv.delivery %}<tr><td>DO No.</td><td>:</td><td>{{ inv.delivery.number }}</td></tr>{% endif %}
+        {% if sale.customer_po %}<tr><td>PO No.</td><td>:</td><td>{{ sale.customer_po }}</td></tr>{% endif %}
+        {% if quotation %}<tr><td>Quotation Ref.</td><td>:</td><td>{{ quotation.number }}</td></tr>{% endif %}
       </table>
     </td>
     <td>
-      Kepada Yth.<br><b>{{ sale.customer_name }}</b><br>{{ sale.customer_address|linebreaksbr }}
-      {% if sale.customer_phone %}<br>Telp: {{ sale.customer_phone }}{% endif %}{% if sale.customer_email %}<br><span class="blue">{{ sale.customer_email }}</span>{% endif %}
+      To:<br><b>{{ sale.customer_name }}</b><br>{{ sale.customer_address|linebreaksbr }}
+      {% if sale.customer_phone %}<br>Tel: {{ sale.customer_phone }}{% endif %}{% if sale.customer_email %}<br><span class="blue">{{ sale.customer_email }}</span>{% endif %}
     </td>
   </tr>
 </table>
 
 <table class="items">
-  <thead><tr><th style="width:6%">No.</th><th style="width:17%">Type</th><th>Desc</th><th style="width:6%">Qty</th><th style="width:7%">Uom</th><th style="width:13%">@Price/Rp</th>{% if inv.discount_total %}<th style="width:7%">Disc</th>{% endif %}<th style="width:14%">Total/Rp</th></tr></thead>
+  <thead><tr><th style="width:6%">No.</th><th style="width:17%">Type</th><th>Desc</th><th style="width:6%">Qty</th><th style="width:7%">Uom</th><th style="width:13%">@Price/S$</th>{% if inv.discount_total %}<th style="width:7%">Disc</th>{% endif %}<th style="width:14%">Total/S$</th></tr></thead>
   <tbody>
   {% for l in lines %}<tr><td>{{ forloop.counter }}</td><td>{{ l.product_sku|linebreaksbr }}</td><td class="desc">{{ l.product_name|linebreaksbr }}</td><td>{{ l.qty|qty }}</td><td>{{ l.unit|upper }}</td><td class="num">{{ l.unit_price|angka_koma }}</td>{% if sale.discount_total %}<td>{% if l.discount_percent %}{{ l.discount_percent|floatformat:-2 }}%{% else %}-{% endif %}</td>{% endif %}<td class="num">{{ l.line_total|angka_koma }}</td></tr>{% endfor %}
   </tbody>
@@ -36,25 +37,25 @@
 
 <table class="totals">
   <tr><td>Subtotal</td><td class="v">{{ inv.subtotal|angka_koma }}</td></tr>
-  {% if inv.discount_total %}<tr><td>Diskon</td><td class="v">- {{ inv.discount_total|angka_koma }}</td></tr>{% endif %}
-  {% if inv.shipping_cost %}<tr><td>Ongkos kirim</td><td class="v">{{ inv.shipping_cost|angka_koma }}</td></tr>{% endif %}
-  {% if sale.tax_enabled or inv.discount_total or inv.shipping_cost %}<tr><td>DPP</td><td class="v">{{ inv.taxable_amount|angka_koma }}</td></tr>{% endif %}
-  {% if sale.tax_enabled %}<tr><td>{{ sale.tax_name|default:"PPN" }} {{ sale.tax_rate|floatformat:-2 }}%</td><td class="v">{{ inv.tax_amount|angka_koma }}</td></tr>{% endif %}
-  <tr class="grand"><td>TOTAL (Rp)</td><td class="v">{{ inv.total|angka_koma }}</td></tr>
-  {% if paid and inv.status_code != "cancelled" %}<tr><td>Sudah dibayar</td><td class="v">- {{ paid|angka_koma }}</td></tr>
-  <tr><td class="b">Sisa tagihan</td><td class="v b">{{ inv.balance_due|angka_koma }}</td></tr>{% endif %}
+  {% if inv.discount_total %}<tr><td>Discount</td><td class="v">- {{ inv.discount_total|angka_koma }}</td></tr>{% endif %}
+  {% if inv.shipping_cost %}<tr><td>Freight</td><td class="v">{{ inv.shipping_cost|angka_koma }}</td></tr>{% endif %}
+  {% if sale.tax_enabled or inv.discount_total or inv.shipping_cost %}<tr><td>{% if sale.tax_enabled %}Total excl. {{ sale.tax_name|default:"GST" }}{% else %}Net total{% endif %}</td><td class="v">{{ inv.taxable_amount|angka_koma }}</td></tr>{% endif %}
+  {% if sale.tax_enabled %}<tr><td>{{ sale.tax_name|default:"GST" }} {{ sale.tax_rate|floatformat:-2 }}%</td><td class="v">{{ inv.tax_amount|angka_koma }}</td></tr>{% endif %}
+  <tr class="grand"><td>TOTAL (S$)</td><td class="v">{{ inv.total|angka_koma }}</td></tr>
+  {% if paid and inv.status_code != "cancelled" %}<tr><td>Paid</td><td class="v">- {{ paid|angka_koma }}</td></tr>
+  <tr><td class="b">Balance due</td><td class="v b">{{ inv.balance_due|angka_koma }}</td></tr>{% endif %}
 </table>
-<p style="margin:2mm 0 4mm"><i>Terbilang: {{ inv.total|terbilang }}</i></p>
+<p style="margin:2mm 0 4mm"><i>Amount in words: {{ inv.total|terbilang }}</i></p>
 
 <div class="terms">
-  {% if co.bank_info %}<h4>Pembayaran ditransfer ke:</h4><div class="box2" style="margin-bottom:3mm">{{ co.bank_info|linebreaksbr }}</div>{% endif %}
+  {% if co.bank_info %}<h4>Please remit payment to:</h4><div class="box2" style="margin-bottom:3mm">{{ co.bank_info|linebreaksbr }}</div>{% endif %}
   {% if co.payment_notes or inv.notes %}<ul>
     {% if co.payment_notes %}<li>{{ co.payment_notes|linebreaksbr }}</li>{% endif %}
     {% if inv.notes %}<li>{{ inv.notes|linebreaksbr }}</li>{% endif %}
   </ul>{% endif %}
-  {% if payments %}<p class="small" style="margin:2mm 0 0"><b>Pembayaran diterima:</b> {% for p in payments %}{{ p.date|tgl }} {{ p.get_method_display }}{% if p.reference %} ({{ p.reference }}){% endif %} Rp {{ p.amount|angka_koma }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+  {% if payments %}<p class="small" style="margin:2mm 0 0"><b>Payments received:</b> {% for p in payments %}{{ p.date|tgl }} {{ p.get_method_display|en }}{% if p.reference %} ({{ p.reference }}){% endif %} S$ {{ p.amount|angka_koma }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
 </div>
 
-<table class="sign"><tr><td></td><td class="box">Hormat Kami,{% if signer_title %}<br>{{ signer_title }}{% endif %}<div class="space{% if stamp %} has-stamp{% endif %}">{% if stamp %}<img class="co-stamp" src="{{ stamp }}" alt="">{% endif %}{% if signature %}<img class="sig" src="{{ signature }}" alt="">{% endif %}</div>{{ signer_name|default:co.name }}</td></tr></table>
+<table class="sign"><tr><td></td><td class="box">Yours faithfully,{% if signer_title %}<br>{{ signer_title }}{% endif %}<div class="space{% if stamp %} has-stamp{% endif %}">{% if stamp %}<img class="co-stamp" src="{{ stamp }}" alt="">{% endif %}{% if signature %}<img class="sig" src="{{ signature }}" alt="">{% endif %}</div>{{ signer_name|default:co.name }}</td></tr></table>
 {% if screen %}<div class="foot" style="margin-top:10mm">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
 </div>

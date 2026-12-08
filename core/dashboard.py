@@ -15,15 +15,15 @@ BULAN_PANJANG = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Ju
 
 
 def short(v):
-    """Angka rupiah ringkas → (angka, satuan): 1.250.000.000 → ("1,25", "M")."""
+    """Nominal ringkas → (angka, satuan): 1,250,000 → ("1.25", "M")."""
     v = float(v or 0)
-    for div, suf in ((1e9, "M"), (1e6, "jt"), (1e3, "rb")):
+    for div, suf in ((1e9, "B"), (1e6, "M"), (1e3, "K")):
         if abs(v) >= div:
             x = v / div
             s = f"{x:,.2f}" if abs(x) < 10 else f"{x:,.1f}" if abs(x) < 100 else f"{x:,.0f}"
-            s = s.rstrip("0").rstrip(".") if "." in s else s
-            return s.replace(",", "#").replace(".", ",").replace("#", "."), suf
-    return f"{v:,.0f}".replace(",", "."), ""
+            return (s.rstrip("0").rstrip(".") if "." in s else s), suf
+    s = f"{v:,.2f}"
+    return (s[:-3] if s.endswith(".00") else s), ""
 
 
 def _months(today, n):
@@ -71,11 +71,11 @@ HARI_PANJANG = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 
 
 def _juta(v):
-    """Label batang dalam juta: 86.400.000 → "86", 2.460.000 → "2,5", 0 → ""."""
-    x = float(v or 0) / 1e6
+    """Label batang dalam ribu: 86,400 → "86", 2,460 → "2.5", 0 → ""."""
+    x = float(v or 0) / 1e3
     if not x:
         return ""
-    return f"{x:.0f}" if x >= 10 else f"{x:.1f}".replace(".", ",")
+    return f"{x:.0f}" if x >= 10 else f"{x:.1f}"
 
 
 def daily(confirmed, today, n=14):

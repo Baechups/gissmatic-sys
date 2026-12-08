@@ -40,10 +40,10 @@ class ProjectQuotationTests(Fixtures, TestCase):
              "list_price": Decimal("700"), "list_currency": "EUR", "price_level": "0", "price_factor": Decimal("1.05")},
             {"product": None, "type_code": "6ES7321-1BL00-0AA0", "description": "DI", "qty": Decimal("1"),
              "uom": "PC", "brand": "SIEMENS", "section": "material", "stock_note": "READY",
-             "list_price": Decimal("12425000"), "list_currency": "IDR", "price_level": "0", "price_factor": Decimal("0.77")},
+             "list_price": Decimal("12425000"), "list_currency": "SGD", "price_level": "0", "price_factor": Decimal("0.77")},
             {"product": None, "type_code": "", "description": "Programming PCS7 for Filling Drum", "qty": Decimal("3"),
              "uom": "day", "brand": "", "section": "service", "stock_note": "",
-             "list_price": Decimal("4000000"), "list_currency": "IDR", "price_level": "0", "price_factor": Decimal("1.02")},
+             "list_price": Decimal("4000000"), "list_currency": "SGD", "price_level": "0", "price_factor": Decimal("1.02")},
         ]
 
     def make(self, user=None, **kw):
@@ -58,7 +58,7 @@ class ProjectQuotationTests(Fixtures, TestCase):
         self.assertEqual(prices, [Decimal("16170000"), Decimal("9567250"), Decimal("4080000")])
         self.assertEqual(q.material_cost, Decimal("25737250"))
         self.assertEqual(q.service_cost, Decimal("12240000"))
-        # + SF 2,5% lalu dibulatkan ke atas Rp 100.000
+        # + SF 2,5% lalu dibulatkan ke atas S$ 100.000
         self.assertEqual(q.material_price, Decimal("26400000"))
         self.assertEqual(q.service_price, Decimal("12600000"))
         self.assertEqual(q.subtotal, Decimal("39000000"))
@@ -69,7 +69,7 @@ class ProjectQuotationTests(Fixtures, TestCase):
         lines[0].update(price_level="", price_factor=None)
         h, l = project.prepare(self.header(), lines)
         # P7 default = 0,95^6 → 700 × 22.000 × 0,73509189 = 11.320.415
-        self.assertEqual(l[0]["unit_price"], Decimal("11320415"))
+        self.assertEqual(l[0]["unit_price"], Decimal("11320415.11"))
         self.assertIsNone(l[0]["price_factor"])
 
     def test_printed_price_override_kept(self):
@@ -114,8 +114,8 @@ class ProjectQuotationTests(Fixtures, TestCase):
         self.client.login(username="sales", password=PASSWORD)
         r = self.client.get(reverse("project_detail", args=[q.pk]))
         self.assertContains(r, "1 Lot Project Drumming VK5")
-        self.assertContains(r, "Rp 26.400.000,-")
-        self.assertContains(r, "Scope pekerjaan dalam penawaran ini adalah")
+        self.assertContains(r, "S$ 26,400,000.00")
+        self.assertContains(r, "The scope of work in this quotation is")
         self.assertNotContains(r, "16,170,000")   # harga per baris tidak dicetak
         q.print_line_prices = True; q.save()
         self.assertContains(self.client.get(reverse("project_detail", args=[q.pk])), "16,170,000")
@@ -134,11 +134,11 @@ class ProjectQuotationTests(Fixtures, TestCase):
                 "sales_code": "P", "token": "",
                 "lines-TOTAL_FORMS": "2", "lines-INITIAL_FORMS": "0", "lines-MIN_NUM_FORMS": "0", "lines-MAX_NUM_FORMS": "1000",
                 "lines-0-section": "material", "lines-0-type_code": "PLC-1", "lines-0-product": "", "lines-0-description": "PLC",
-                "lines-0-qty": "2", "lines-0-uom": "PC", "lines-0-brand": "SIEMENS", "lines-0-list_currency": "IDR",
+                "lines-0-qty": "2", "lines-0-uom": "PC", "lines-0-brand": "SIEMENS", "lines-0-list_currency": "SGD",
                 "lines-0-list_price": "1000000", "lines-0-price_level": "0", "lines-0-price_factor": "1.2",
                 "lines-0-unit_price": "999", "lines-0-stock_note": "READY",
                 "lines-1-section": "service", "lines-1-type_code": "", "lines-1-product": "", "lines-1-description": "Commissioning",
-                "lines-1-qty": "1", "lines-1-uom": "days", "lines-1-brand": "", "lines-1-list_currency": "IDR",
+                "lines-1-qty": "1", "lines-1-uom": "days", "lines-1-brand": "", "lines-1-list_currency": "SGD",
                 "lines-1-list_price": "", "lines-1-price_level": "", "lines-1-price_factor": "",
                 "lines-1-unit_price": "5100000", "lines-1-stock_note": ""}
         r = self.client.post(reverse("project_create"), data)

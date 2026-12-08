@@ -19,11 +19,11 @@
   }
   function short(v) {
     var a = Math.abs(v), s, u = "";
-    if (a >= 1e9) { s = v / 1e9; u = " M"; } else if (a >= 1e6) { s = v / 1e6; u = " jt"; }
-    else if (a >= 1e3) { s = v / 1e3; u = " rb"; } else s = v;
-    return (Math.round(s * 10) / 10).toLocaleString("id-ID") + u;
+    if (a >= 1e9) { s = v / 1e9; u = " B"; } else if (a >= 1e6) { s = v / 1e6; u = " M"; }
+    else if (a >= 1e3) { s = v / 1e3; u = " K"; } else s = v;
+    return (Math.round(s * 10) / 10).toLocaleString("en-SG") + u;
   }
-  function rp(v) { return "Rp " + Math.round(v).toLocaleString("id-ID"); }
+  function rp(v) { return "S$ " + (v).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function niceMax(v) {
     if (v <= 0) return 1;
     var e = Math.pow(10, Math.floor(Math.log10(v)));

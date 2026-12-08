@@ -4,11 +4,11 @@
 <div class="callout">Semua marketing bisa membuat PO ke supplier. PO dicek &amp; disetujui <b>Finance (Ce Dewi)</b> dulu — PDF baru bisa diunduh setelah disetujui.</div>
 {% if is_finance %}<div class="grid grid-2">
 <div class="panel"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem">
-<div class="stat"><div class="k">PO bulan ini</div><div class="v" style="font-size:1.3rem">{{ month_total|rupiah }}</div></div>
-<a class="stat" href="{% url 'bill_list' %}?kind=supplier"><div class="k">Total hutang supplier</div><div class="v" style="font-size:1.3rem">{{ debt_total|rupiah }}</div>{% if overdue %}<div class="s"><span class="badge b-err">{{ overdue }} lewat jatuh tempo</span></div>{% endif %}</a>
+<div class="stat"><div class="k">PO bulan ini</div><div class="v" style="font-size:1.3rem">{{ month_total|money }}</div></div>
+<a class="stat" href="{% url 'bill_list' %}?kind=supplier"><div class="k">Total hutang supplier</div><div class="v" style="font-size:1.3rem">{{ debt_total|money }}</div>{% if overdue %}<div class="s"><span class="badge b-err">{{ overdue }} lewat jatuh tempo</span></div>{% endif %}</a>
 </div></div>
 <div class="panel"><h2>Hutang per supplier</h2>
-{% if debts %}<table class="table"><tbody>{% for name, amt, n in debts %}<tr><td><a href="{% url 'bill_list' %}?kind=supplier&q={{ name|urlencode }}">{{ name }}</a> <small class="muted">{{ n }} tagihan</small></td><td class="num">{{ amt|rupiah }}</td></tr>{% endfor %}</tbody></table>
+{% if debts %}<table class="table"><tbody>{% for name, amt, n in debts %}<tr><td><a href="{% url 'bill_list' %}?kind=supplier&q={{ name|urlencode }}">{{ name }}</a> <small class="muted">{{ n }} tagihan</small></td><td class="num">{{ amt|money }}</td></tr>{% endfor %}</tbody></table>
 {% else %}<p class="muted">Tidak ada hutang supplier yang belum lunas.</p>{% endif %}</div>
 </div>{% endif %}
 
@@ -18,7 +18,7 @@
 <div class="f"><label>Status</label><select class="input" name="status"><option value="">Semua</option>{% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
 <button class="btn">Terapkan</button></form>
 <div class="table-wrap"><table class="table responsive"><thead><tr><th>No. PO</th><th>Tanggal</th><th>Supplier</th><th>Cabang</th><th>Dibuat oleh</th><th class="num">Total</th><th>Approval</th></tr></thead><tbody>
-{% for p in page %}<tr class="{% if p.is_cancelled %}row-muted{% endif %}"><td data-label="No. PO"><a href="{% url 'supplier_po_detail' p.pk %}"><b>{{ p.number }}</b></a></td><td data-label="Tanggal">{{ p.date|tgl }}</td><td data-label="Supplier">{{ p.supplier }}</td><td data-label="Cabang"><span class="badge b-info">{{ p.branch.code }}</span></td><td data-label="Dibuat oleh">{{ p.created_by.display_name|default:"–" }}</td><td data-label="Total" class="num">{{ p.total|rupiah }}</td><td data-label="Approval">{% include "finance/_po_status.html" %}</td></tr>
+{% for p in page %}<tr class="{% if p.is_cancelled %}row-muted{% endif %}"><td data-label="No. PO"><a href="{% url 'supplier_po_detail' p.pk %}"><b>{{ p.number }}</b></a></td><td data-label="Tanggal">{{ p.date|tgl }}</td><td data-label="Supplier">{{ p.supplier }}</td><td data-label="Cabang"><span class="badge b-info">{{ p.branch.code }}</span></td><td data-label="Dibuat oleh">{{ p.created_by.display_name|default:"–" }}</td><td data-label="Total" class="num">{{ p.total|money }}</td><td data-label="Approval">{% include "finance/_po_status.html" %}</td></tr>
 {% empty %}<tr><td colspan="7" class="empty">Belum ada PO supplier.{% if can_manage %} <a href="{% url 'supplier_po_create' %}">Buat PO pertama</a>.{% endif %}</td></tr>{% endfor %}</tbody></table></div>
 {% include "partials/pagination.html" %}
 {% if is_finance %}<p class="muted" style="font-size:.8rem">Order List (tanpa harga) tetap ada di menu Stock → Order List.</p>{% endif %}</div>

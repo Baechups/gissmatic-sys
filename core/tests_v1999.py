@@ -51,9 +51,9 @@ class DashboardMatrixTests(Fixtures, TestCase):
         return self.client.get(reverse("dashboard"))
 
     def test_short_number(self):
-        self.assertEqual(short(Decimal("1250000000")), ("1,25", "M"))
-        self.assertEqual(short(430_000_000), ("430", "jt"))
-        self.assertEqual(short(2_460_000), ("2,46", "jt"))
+        self.assertEqual(short(Decimal("1250000000")), ("1.25", "B"))
+        self.assertEqual(short(430_000_000), ("430", "M"))
+        self.assertEqual(short(2_460_000), ("2.46", "M"))
         self.assertEqual(short(0), ("0", ""))
 
     def test_daily_sales_widget(self):
@@ -61,10 +61,10 @@ class DashboardMatrixTests(Fixtures, TestCase):
         owner = self.users["owner"]
         r = self.dash(owner)
         d = r.context["mx_daily"]
-        self.assertEqual((d["num"], d["count"]), (("12", "jt"), 2))            # SBY 3 jt + JKT 9 jt
+        self.assertEqual((d["num"], d["count"]), (("12", "M"), 2))            # SBY 3 jt + JKT 9 jt
         self.assertEqual(len(d["days"]), 14)
         self.assertTrue(d["days"][-1]["now"])
-        self.assertEqual((d["days"][-1]["h"], d["days"][-1]["mil"]), (100, "12"))
+        self.assertEqual((d["days"][-1]["h"], d["days"][-1]["mil"]), (100, "12000"))
         self.assertNotIn("harian", [w["key"] for w in r.context["dash_cards"]])   # bukan bawaan
         self.assertIn("harian", [w["key"] for w in r.context["dash_choices"]])
         owner.dashboard_layout = {"v": 2, "show": ["harian"], "size": {}}
@@ -79,11 +79,11 @@ class DashboardMatrixTests(Fixtures, TestCase):
         k = {x["label"]: x for x in r.context["mx_kpis"]}                    # widget "Angka lain" (v1.10.65)
         self.assertEqual(list(k), ["Lewat jatuh tempo", "Jatuh tempo 7 hari", "Margin laba kotor"])
         c = r.context["mx_cards"]                                              # 3 kartu bawaan dashboard ringkas
-        self.assertEqual(c["sales"]["num"], ("12", "jt"))
+        self.assertEqual(c["sales"]["num"], ("12", "M"))
         self.assertEqual((c["sales"]["delta"], c["sales"]["count"]), (500.0, 2))  # 12 jt vs 2 jt bulan lalu
-        self.assertEqual(c["paid"]["num"], ("1", "jt"))                        # retur (nota kredit) bukan uang masuk
+        self.assertEqual(c["paid"]["num"], ("1", "M"))                        # retur (nota kredit) bukan uang masuk
         self.assertEqual(c["paid"]["count"], 1)
-        self.assertEqual(c["recv"]["num"], ("12,5", "jt"))
+        self.assertEqual(c["recv"]["num"], ("12.5", "M"))
         self.assertEqual(len(c["sales"]["spark"]), 12)
         self.assertContains(r, "+500%")
         ser = r.context["mx_series"]

@@ -1,8 +1,8 @@
-{% load erp %}<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan Penjualan {{ f.label }}{% if f.branch_label %} {{ f.branch_label }}{% endif %}</title>
+{% load erp %}<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sales Report {{ f.label }}{% if f.branch_label %} {{ f.branch_label }}{% endif %}</title>
 <style>
 @page { size: 330mm 215mm; margin: 12mm 12mm 14mm 12mm;
-  @bottom-left { content: "Dicetak {{ printed_at|date:'d-m-Y H:i' }} oleh {{ printed_by }} · hanya penjualan terkonfirmasi"; font: 7.5pt "Liberation Sans", sans-serif; color: #777; }
-  @bottom-right { content: "Halaman " counter(page) " / " counter(pages); font: 7.5pt "Liberation Sans", sans-serif; color: #777; } }
+  @bottom-left { content: "Printed {{ printed_at|date:'d-m-Y H:i' }} by {{ printed_by }} · confirmed sales only"; font: 7.5pt "Liberation Sans", sans-serif; color: #777; }
+  @bottom-right { content: "Page " counter(page) " / " counter(pages); font: 7.5pt "Liberation Sans", sans-serif; color: #777; } }
 body { font-family: Carlito, Calibri, "Liberation Sans", sans-serif; font-size: 9.5pt; color: #000; }
 .kop img { width: 100%; max-width: 230mm; display: block; margin: 0 auto 3mm; }
 h1 { font-size: 15pt; margin: 0 0 1mm; }
@@ -22,31 +22,31 @@ tr { page-break-inside: avoid; }
 .late { color: #b42318; font-weight: bold; }
 </style></head><body>
 <div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="">{% endif %}</div>
-<h1>Laporan Penjualan — {{ f.label }}{% if f.branch_label %} · Cabang {{ f.branch_label }}{% endif %}</h1>
-<p class="sub">Sales: <b>{{ f.who_label }}</b> · periode {{ f.start|date:"d-m-Y" }}{% if f.end != f.start %} s.d. {{ f.end|date:"d-m-Y" }}{% endif %}</p>
+<h1>Sales Report — {{ f.label }}{% if f.branch_label %} · Branch {{ f.branch_label }}{% endif %}</h1>
+<p class="sub">Sales: <b>{{ f.who_label|en }}</b> · period {{ f.start|date:"d-m-Y" }}{% if f.end != f.start %} to {{ f.end|date:"d-m-Y" }}{% endif %}</p>
 
 <div class="cards">
-  <div class="card">Jumlah transaksi<b>{{ d.grand.n }}</b></div>
-  <div class="card">Total penjualan<b>Rp {{ d.grand.total|angka_koma }}</b></div>
-  <div class="card">Sudah dibayar<b>Rp {{ d.grand.paid|angka_koma }}</b></div>
-  <div class="card">Sisa tagihan<b>Rp {{ d.grand.due|angka_koma }}</b></div>
+  <div class="card">Transactions<b>{{ d.grand.n }}</b></div>
+  <div class="card">Total sales<b>S$ {{ d.grand.total|angka_koma }}</b></div>
+  <div class="card">Paid<b>S$ {{ d.grand.paid|angka_koma }}</b></div>
+  <div class="card">Balance due<b>S$ {{ d.grand.due|angka_koma }}</b></div>
 </div>
 
-{% if d.by_time or d.show_people %}<h2>Ringkasan</h2>
+{% if d.by_time or d.show_people %}<h2>Summary</h2>
 <div class="grid">
-{% if d.by_time %}<div><table><thead><tr><th>{% if f.period == "month" %}Tanggal{% else %}Bulan{% endif %}</th><th>Trx</th><th>Total</th><th>Sisa</th></tr></thead><tbody>
+{% if d.by_time %}<div><table><thead><tr><th>{% if f.period == "month" %}Date{% else %}Month{% endif %}</th><th>Trx</th><th>Total</th><th>Balance</th></tr></thead><tbody>
 {% for k, b in d.by_time.items %}{% if b.n or f.period == "year" %}<tr><td>{{ k }}</td><td class="n">{{ b.n }}</td><td class="n">{{ b.total|angka_koma }}</td><td class="n">{{ b.due|angka_koma }}</td></tr>{% endif %}{% endfor %}
 <tr class="tot"><td>TOTAL</td><td class="n">{{ d.grand.n }}</td><td class="n">{{ d.grand.total|angka_koma }}</td><td class="n">{{ d.grand.due|angka_koma }}</td></tr></tbody></table></div>{% endif %}
-{% if d.show_people %}<div><table><thead><tr><th>Sales</th><th>Trx</th><th>Total</th><th>Sisa</th></tr></thead><tbody>
+{% if d.show_people %}<div><table><thead><tr><th>Sales</th><th>Trx</th><th>Total</th><th>Balance</th></tr></thead><tbody>
 {% for k, b in d.by_sales.items %}<tr><td>{{ k }}</td><td class="n">{{ b.n }}</td><td class="n">{{ b.total|angka_koma }}</td><td class="n">{{ b.due|angka_koma }}</td></tr>{% empty %}<tr><td colspan="4">–</td></tr>{% endfor %}</tbody></table>
-<table style="margin-top:3mm"><thead><tr><th>Cabang</th><th>Trx</th><th>Total</th><th>Sisa</th></tr></thead><tbody>
+<table style="margin-top:3mm"><thead><tr><th>Branch</th><th>Trx</th><th>Total</th><th>Balance</th></tr></thead><tbody>
 {% for k, b in d.by_branch.items %}<tr><td>{{ k }}</td><td class="n">{{ b.n }}</td><td class="n">{{ b.total|angka_koma }}</td><td class="n">{{ b.due|angka_koma }}</td></tr>{% empty %}<tr><td colspan="4">–</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 </div>{% endif %}
 
-<h2>Transaksi</h2>
-<table><thead><tr><th>Tanggal</th><th>No. penjualan</th><th>Invoice</th><th>Pelanggan</th><th>Cabang</th><th>Sales</th><th>Status bayar</th><th>Total</th><th>Sisa</th><th>Telat</th></tr></thead><tbody>
-{% for s in d.sales %}<tr><td>{{ s.date|date:"d-m-Y" }}</td><td>{{ s.number }}</td><td>{{ s.x_invoice|default:"–" }}</td><td>{{ s.customer_name }}</td><td>{{ s.x_branch }}</td><td>{{ s.x_sales }}</td><td>{{ s.get_payment_status_display }}</td><td class="n">{{ s.total|angka_koma }}</td><td class="n">{{ s.balance_due|angka_koma }}</td><td class="n">{% if s.x_late %}<span class="late">{{ s.x_late }} hari</span>{% else %}–{% endif %}</td></tr>
-{% empty %}<tr><td colspan="10" style="text-align:center">Tidak ada penjualan terkonfirmasi pada periode ini.</td></tr>{% endfor %}
-<tr class="tot"><td colspan="7">TOTAL ({{ d.grand.n }} transaksi)</td><td class="n">{{ d.grand.total|angka_koma }}</td><td class="n">{{ d.grand.due|angka_koma }}</td><td></td></tr>
+<h2>Transactions</h2>
+<table><thead><tr><th>Date</th><th>Sales No.</th><th>Invoice</th><th>Customer</th><th>Branch</th><th>Sales</th><th>Payment status</th><th>Total</th><th>Balance</th><th>Overdue</th></tr></thead><tbody>
+{% for s in d.sales %}<tr><td>{{ s.date|date:"d-m-Y" }}</td><td>{{ s.number }}</td><td>{{ s.x_invoice|default:"–" }}</td><td>{{ s.customer_name }}</td><td>{{ s.x_branch }}</td><td>{{ s.x_sales }}</td><td>{{ s.get_payment_status_display|en }}</td><td class="n">{{ s.total|angka_koma }}</td><td class="n">{{ s.balance_due|angka_koma }}</td><td class="n">{% if s.x_late %}<span class="late">{{ s.x_late }} days</span>{% else %}–{% endif %}</td></tr>
+{% empty %}<tr><td colspan="10" style="text-align:center">No confirmed sales in this period.</td></tr>{% endfor %}
+<tr class="tot"><td colspan="7">TOTAL ({{ d.grand.n }} transactions)</td><td class="n">{{ d.grand.total|angka_koma }}</td><td class="n">{{ d.grand.due|angka_koma }}</td><td></td></tr>
 </tbody></table>
 </body></html>

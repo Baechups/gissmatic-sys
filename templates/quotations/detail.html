@@ -31,8 +31,8 @@ body { background: #e9edf2; }
 </div>
 {% if messages %}<div class="msgs messages">{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
 {% if ship_lines or q.shipping_cost %}<div class="msgs"><div class="msg info"><b>Internal (tidak dicetak):</b>
-{% if ship_lines %}@Price sudah termasuk ongkir per pc —{% for l in ship_lines %} {{ l.type_code }}: Rp {{ l.ship_per_unit|angka_koma }}/pc{% if l.qty != 1 %} × {{ l.qty|qty }}{% endif %}{% if not forloop.last %};{% endif %}{% endfor %}.{% endif %}
-{% if q.shipping_cost %}Ongkir lama per penawaran Rp {{ q.shipping_cost|angka_koma }} dibagi ke harga barang di dokumen.{% endif %}</div></div>{% endif %}
+{% if ship_lines %}@Price sudah termasuk ongkir per pc —{% for l in ship_lines %} {{ l.type_code }}: S$ {{ l.ship_per_unit|angka_koma }}/pc{% if l.qty != 1 %} × {{ l.qty|qty }}{% endif %}{% if not forloop.last %};{% endif %}{% endfor %}.{% endif %}
+{% if q.shipping_cost %}Ongkir lama per penawaran S$ {{ q.shipping_cost|angka_koma }} dibagi ke harga barang di dokumen.{% endif %}</div></div>{% endif %}
 <div class="sheet">{% include "quotations/_body.html" %}</div>
 <script src="{% static 'js/app.js' %}"></script>
 </body></html>

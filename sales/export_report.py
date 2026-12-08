@@ -17,12 +17,11 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from core.exceptions import BusinessError
+from core.utils import MONTHS
 from core.permissions import ADMIN, FINANCE, OWNER, user_roles
 
 from .models import Sale, SaleLine
 
-BULAN = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September",
-         "Oktober", "November", "Desember"]
 ZERO = Decimal("0")
 
 
@@ -44,16 +43,16 @@ def resolve(request):
         if period == "day":
             d = dt.date.fromisoformat(g.get("date") or today.isoformat())
             start = end = d
-            label, slug = f"{d.day} {BULAN[d.month]} {d.year}", d.isoformat()
+            label, slug = f"{d.day} {MONTHS[d.month]} {d.year}", d.isoformat()
         elif period == "year":
             y = int(g.get("year") or today.year)
             start, end = dt.date(y, 1, 1), dt.date(y, 12, 31)
-            label, slug = f"Tahun {y}", str(y)
+            label, slug = f"Year {y}", str(y)
         else:
             period = "month"
             y, m = (int(x) for x in (g.get("month") or f"{today:%Y-%m}").split("-")[:2])
             start, end = dt.date(y, m, 1), dt.date(y, m, calendar.monthrange(y, m)[1])
-            label, slug = f"{BULAN[m]} {y}", f"{y}-{m:02d}"
+            label, slug = f"{MONTHS[m]} {y}", f"{y}-{m:02d}"
     except (ValueError, IndexError):
         raise BusinessError("Periode export tidak valid.")
 
@@ -117,13 +116,13 @@ def collect(f):
             by_time[f"{day:02d}-{f['start'].month:02d}-{f['start'].year}"] = bucket()
     elif f["period"] == "year":
         for m in range(1, 13):
-            by_time[BULAN[m]] = bucket()
+            by_time[MONTHS[m]] = bucket()
     by_sales, by_branch, grand = OrderedDict(), OrderedDict(), bucket()
     for s in sales:
         if f["period"] == "month":
             add(by_time[f"{s.date:%d-%m-%Y}"], s)
         elif f["period"] == "year":
-            add(by_time[BULAN[s.date.month]], s)
+            add(by_time[MONTHS[s.date.month]], s)
         add(by_sales.setdefault(_sales_name(s.salesperson or s.created_by), bucket()), s)
         add(by_branch.setdefault(s.branch.name if s.branch else "Tanpa cabang", bucket()), s)
         add(grand, s)
@@ -137,31 +136,30 @@ def collect(f):
             "by_branch": by_branch, "grand": grand, "show_people": f["person"] is None}
 
 
-# ------------------------------------------------------------------ Label pricing (mis. P12-3,5x20900)
+# ------------------------------------------------------------------ Label pricing (mis. P12-3.5x1.45)
 
 def _n(v):
-    s = format(Decimal(v).normalize(), "f")
-    return s.replace(".", ",")
+    return format(Decimal(v).normalize(), "f")
 
 
 def pricing_label(line, sale, qline=None):
-    """Ringkasan cara harga dihitung, seperti catatan marketing: P12-3,5x20900, PNET-30%, Up3% P9x21000, +2RB/PC."""
+    """Ringkasan cara harga dihitung, seperti catatan marketing: P12-3.5x1.45, PNET-30%, Up3% P9x1.46, +2/PC."""
     if not line.list_price:
         label = "MANUAL"
     else:
         lvl = line.price_level or sale.price_level or 1
         minus = line.price_minus if line.price_minus is not None else (sale.price_minus or 0)
         up = line.price_up if line.price_up is not None else (sale.price_up or 0)
-        if (line.list_currency or "EUR") == "IDR":
+        if (line.list_currency or "EUR") == "SGD":
             label = "PNET" + (f"+{_n(up)}%" if up else "") + (f" P{lvl}" if lvl and lvl != 1 else "") + \
                 (f"-{_n(minus)}%" if minus else "")
         else:
             label = (f"Up{_n(up)}% " if up else "") + f"P{lvl}" + (f"-{_n(minus)}" if minus else "")
             if sale.eur_rate:
-                label += f"x{_n(sale.eur_rate.quantize(Decimal('1')))}"
+                label += f"x{_n(sale.eur_rate)}"
     ship = getattr(qline, "ship_per_unit", 0) or 0
     if ship:
-        label += f"+{_n(ship / 1000)}RB/PC" if ship % 1000 == 0 else f"+{_n(ship)}/PC"
+        label += f"+{_n(ship)}/PC"
     return label
 
 
@@ -185,7 +183,7 @@ def to_xlsx(f, data):
     wb = Workbook()
     head_fill = PatternFill("solid", fgColor="33CCCC")
     bold = Font(bold=True)
-    money = "#,##0"
+    money = "#,##0.00"
 
     def sheet(ws, title_rows, headers, rows, money_cols=(), total=None, widths=None):
         r = 1
@@ -250,7 +248,7 @@ def to_xlsx(f, data):
              s.get_payment_status_display(), s.subtotal, s.tax_amount, s.total, s.amount_paid, s.balance_due, s.x_late]
             for s in data["sales"]]
     sheet(ws, titles, ["Tanggal", "No. penjualan", "Invoice", "Pelanggan", "No. PO", "Tgl PO", "Cabang", "Sales",
-                       "Status bayar", "Subtotal", "PPN", "Total", "Dibayar", "Sisa", "Telat (hari)"], rows,
+                       "Status bayar", "Subtotal", "GST", "Total", "Dibayar", "Sisa", "Telat (hari)"], rows,
           money_cols=(10, 11, 12, 13, 14),
           total=["TOTAL", f"{g['n']} transaksi", "", "", "", "", "", "", "",
                  sum((s.subtotal for s in data["sales"]), ZERO), sum((s.tax_amount for s in data["sales"]), ZERO),

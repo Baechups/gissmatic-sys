@@ -1,24 +1,25 @@
 {% load erp %}<div class="doc">
-<div class="kop{% if screen %} kop-screen{% endif %}">{% if kop_header %}<img src="{{ kop_header }}" alt="Kop surat">{% endif %}</div>
+<div class="kop{% if screen %} kop-screen{% endif %}">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
 {% if not screen %}<div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
 
-<div class="right" style="margin:1mm 0 2mm">{{ city }}, {{ term.invoice_date|tgl_panjang }}</div>
-<div class="title">INVOICE</div>
-<div style="text-align:center;margin:-2mm 0 4mm">Termin {{ term.position|add:1 }} dari {{ terms|length }}</div>
+<div class="right" style="margin:1mm 0 2mm">{{ city }}, {{ term.invoice_date|tgl_doc }}</div>
+<div class="title">{% if rate %}TAX INVOICE{% else %}INVOICE{% endif %}</div>
+{% if co.uen or co.gst_reg_no %}<div class="small" style="text-align:center;margin:-2mm 0 3mm">{% if co.uen %}UEN: {{ co.uen }}{% endif %}{% if co.uen and co.gst_reg_no %} &middot; {% endif %}{% if co.gst_reg_no %}GST Reg. No.: {{ co.gst_reg_no }}{% endif %}</div>{% endif %}
+<div style="text-align:center;margin:-2mm 0 4mm">Term {{ term.position|add:1 }} of {{ terms|length }}</div>
 
 <table class="head-grid">
   <tr>
     <td style="width:52%">
       <table>
-        <tr><td style="width:30mm">No. Invoice</td><td class="colon">:</td><td class="b">{{ term.number }}</td></tr>
-        <tr><td>Tanggal</td><td>:</td><td>{{ term.invoice_date|tgl_panjang }}</td></tr>
-        <tr><td>Jatuh tempo</td><td>:</td><td class="b">{{ term.due_date|tgl_panjang }}</td></tr>
-        <tr><td>No. Transaksi</td><td>:</td><td>{{ sale.number }}</td></tr>
-        {% if sale.customer_po %}<tr><td>No. PO</td><td>:</td><td class="b">{{ sale.customer_po }}</td></tr>{% endif %}
+        <tr><td style="width:30mm">Invoice No.</td><td class="colon">:</td><td class="b">{{ term.number }}</td></tr>
+        <tr><td>Date</td><td>:</td><td>{{ term.invoice_date|tgl_doc }}</td></tr>
+        <tr><td>Due date</td><td>:</td><td class="b">{{ term.due_date|tgl_doc }}</td></tr>
+        <tr><td>Transaction No.</td><td>:</td><td>{{ sale.number }}</td></tr>
+        {% if sale.customer_po %}<tr><td>PO No.</td><td>:</td><td class="b">{{ sale.customer_po }}</td></tr>{% endif %}
       </table>
     </td>
     <td>
-      Kepada Yth.<br><b>{{ sale.customer_name }}</b><br>{{ sale.customer_address|linebreaksbr }}
+      To:<br><b>{{ sale.customer_name }}</b><br>{{ sale.customer_address|linebreaksbr }}
       {% if sale.attn %}<br>Attn: {{ sale.attn }}{% endif %}
     </td>
   </tr>
@@ -26,30 +27,30 @@
 {% if sale.project_title %}<p style="margin:0 0 2mm">Project: <b>{{ sale.project_title }}</b></p>{% endif %}
 
 <table class="items">
-  <thead><tr><th style="width:8%">No.</th><th>Uraian</th><th style="width:26%">Nilai (Rp)</th></tr></thead>
-  <tbody><tr><td>1</td><td class="desc" style="text-align:left">Termin {{ term.position|add:1 }} — <b>{{ term.label }}</b>{% if term.condition %} ({{ term.condition|lower }}){% endif %}<br>Nilai {{ term.get_basis_display|lower }} Rp {{ base_value|angka_koma }} × {{ term.percent|floatformat:-2 }}%</td><td class="num">{{ term.dpp|angka_koma }}</td></tr></tbody>
+  <thead><tr><th style="width:8%">No.</th><th>Description</th><th style="width:26%">Amount (S$)</th></tr></thead>
+  <tbody><tr><td>1</td><td class="desc" style="text-align:left">Term {{ term.position|add:1 }} — <b>{{ term.label }}</b>{% if term.condition %} ({{ term.condition|lower }}){% endif %}<br>{{ term.get_basis_display|en }} value S$ {{ base_value|angka_koma }} × {{ term.percent|floatformat:-2 }}%</td><td class="num">{{ term.dpp|angka_koma }}</td></tr></tbody>
 </table>
 
 <table class="totals">
-  <tr><td>DPP</td><td class="v">{{ term.dpp|angka_koma }}</td></tr>
-  {% if rate %}<tr><td>{{ sale.tax_name|default:"PPN" }} {{ rate|floatformat:-2 }}%</td><td class="v">{{ term.tax_amount|angka_koma }}</td></tr>{% endif %}
-  <tr class="grand"><td>TOTAL (Rp)</td><td class="v">{{ term.total|angka_koma }}</td></tr>
+  <tr><td>{% if rate %}Total excl. {{ sale.tax_name|default:"GST" }}{% else %}Subtotal{% endif %}</td><td class="v">{{ term.dpp|angka_koma }}</td></tr>
+  {% if rate %}<tr><td>{{ sale.tax_name|default:"GST" }} {{ rate|floatformat:-2 }}%</td><td class="v">{{ term.tax_amount|angka_koma }}</td></tr>{% endif %}
+  <tr class="grand"><td>TOTAL (S$)</td><td class="v">{{ term.total|angka_koma }}</td></tr>
 </table>
-<p style="margin:2mm 0 4mm"><i>Terbilang: {{ term.total|terbilang }}</i></p>
+<p style="margin:2mm 0 4mm"><i>Amount in words: {{ term.total|terbilang }}</i></p>
 
-<p class="small" style="margin:0 0 1mm"><b>Rincian termin kontrak</b> (nilai {% if sale.project_title %}kontrak{% else %}PO{% endif %} Rp {{ sale.taxable_amount|angka_koma }}{% if rate %} + PPN{% endif %}):</p>
-<table class="items" style="font-size:8.5pt"><thead><tr><th style="width:9%">Termin</th><th>Uraian</th><th>Syarat</th><th style="width:20%">DPP</th><th style="width:16%">Keterangan</th></tr></thead><tbody>
-{% for t in terms %}<tr><td>{{ forloop.counter }}</td><td class="desc" style="text-align:left">{% if t.pk == term.pk %}<b>{{ t.label }}</b>{% else %}{{ t.label }}{% endif %}</td><td>{{ t.condition|default:"-" }}</td><td class="num">{{ t.dpp|angka_koma }}</td><td>{% if t.pk == term.pk %}<b>Invoice ini</b>{% elif t.is_invoiced %}{{ t.number }}{% else %}-{% endif %}</td></tr>{% endfor %}
+<p class="small" style="margin:0 0 1mm"><b>Payment schedule</b> ({% if sale.project_title %}contract{% else %}PO{% endif %} value S$ {{ sale.taxable_amount|angka_koma }}{% if rate %} + {{ sale.tax_name|default:"GST" }}{% endif %}):</p>
+<table class="items" style="font-size:8.5pt"><thead><tr><th style="width:9%">Term</th><th>Description</th><th>Condition</th><th style="width:20%">Amount (S$)</th><th style="width:16%">Invoice</th></tr></thead><tbody>
+{% for t in terms %}<tr><td>{{ forloop.counter }}</td><td class="desc" style="text-align:left">{% if t.pk == term.pk %}<b>{{ t.label }}</b>{% else %}{{ t.label }}{% endif %}</td><td>{{ t.condition|default:"-" }}</td><td class="num">{{ t.dpp|angka_koma }}</td><td>{% if t.pk == term.pk %}<b>This invoice</b>{% elif t.is_invoiced %}{{ t.number }}{% else %}-{% endif %}</td></tr>{% endfor %}
 </tbody></table>
 
 <div class="terms">
-  {% if co.bank_info %}<h4>Pembayaran ditransfer ke:</h4><div class="box2" style="margin-bottom:3mm">{{ co.bank_info|linebreaksbr }}</div>{% endif %}
+  {% if co.bank_info %}<h4>Please remit payment to:</h4><div class="box2" style="margin-bottom:3mm">{{ co.bank_info|linebreaksbr }}</div>{% endif %}
   {% if co.payment_notes or term.invoice_notes %}<ul>
     {% if co.payment_notes %}<li>{{ co.payment_notes|linebreaksbr }}</li>{% endif %}
     {% if term.invoice_notes %}<li>{{ term.invoice_notes|linebreaksbr }}</li>{% endif %}
   </ul>{% endif %}
 </div>
 
-<table class="sign"><tr><td></td><td class="box">Hormat Kami,{% if signer_title %}<br>{{ signer_title }}{% endif %}<div class="space">{% if signature %}<img class="sig" src="{{ signature }}" alt="">{% endif %}</div><b>{{ signer_name }}</b></td></tr></table>
+<table class="sign"><tr><td></td><td class="box">Yours faithfully,{% if signer_title %}<br>{{ signer_title }}{% endif %}<div class="space">{% if signature %}<img class="sig" src="{{ signature }}" alt="">{% endif %}</div><b>{{ signer_name }}</b></td></tr></table>
 {% if screen %}<div class="foot" style="margin-top:10mm">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
 </div>

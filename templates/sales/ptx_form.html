@@ -37,7 +37,7 @@
 <tr><td>Material</td><td class="num" id="calc-mat">0</td><td class="num">{{ header.material_value }}{% for e in header.material_value.errors %}<div class="err">{{ e }}</div>{% endfor %}</td></tr>
 <tr><td>Jasa</td><td class="num" id="calc-svc">0</td><td class="num">{{ header.service_value }}{% for e in header.service_value.errors %}<div class="err">{{ e }}</div>{% endfor %}</td></tr>
 <tr><td><b>DPP</b></td><td></td><td class="num"><b id="v-dpp">0</b></td></tr>
-<tr><td><label style="display:flex;gap:.4rem;align-items:center;margin:0">{{ header.tax_enabled }} PPN</label></td><td class="num">{{ header.tax_rate }}</td><td class="num" id="v-tax">0</td></tr>
+<tr><td><label style="display:flex;gap:.4rem;align-items:center;margin:0">{{ header.tax_enabled }} GST</label></td><td class="num">{{ header.tax_rate }}</td><td class="num" id="v-tax">0</td></tr>
 <tr><td><b>Total kontrak</b></td><td></td><td class="num"><b id="v-total">0</b></td></tr></tbody></table></div>
 <p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Nilai PO kosong = memakai hitungan. Harga per baris disesuaikan otomatis supaya totalnya sama dengan nilai PO.</p></div>
 

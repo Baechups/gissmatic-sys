@@ -1,18 +1,18 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Tanda terima {{ c.number }}</title>{% include "documents/_doc_css.html" %}</head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Warranty Receipt {{ c.number }}</title>{% include "documents/_doc_css.html" %}</head>
 <body>{% load erp %}<div class="doc">
-<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="Kop surat">{% endif %}</div>
+<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
 <div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>
-<div class="right" style="margin:1mm 0 2mm">{{ co.quotation_city }}, {{ c.date|tgl_panjang }}</div>
-<div class="title">TANDA TERIMA BARANG GARANSI</div>
+<div class="right" style="margin:1mm 0 2mm">{{ co.quotation_city }}, {{ c.date|tgl_doc }}</div>
+<div class="title">WARRANTY GOODS RECEIPT</div>
 <table class="head-grid"><tr><td style="width:50%"><table>
-<tr><td style="width:30mm">No. klaim</td><td class="colon">:</td><td class="b">{{ c.number }}</td></tr>
-<tr><td>Tanggal terima</td><td>:</td><td>{{ c.date|tgl_panjang }}</td></tr>
-{% if c.sale %}<tr><td>No. penjualan</td><td>:</td><td>{{ c.sale.number }}</td></tr>{% endif %}
-{% if c.warranty_until %}<tr><td>Garansi s/d</td><td>:</td><td>{{ c.warranty_until|tgl }}{% if not c.in_warranty %} (habis){% endif %}</td></tr>{% endif %}
-</table></td><td>Dari:<br><b>{{ c.customer.name }}</b><br>{{ c.customer.address|linebreaksbr }}</td></tr></table>
-<table class="items"><thead><tr><th style="width:22%">Kode</th><th>Nama barang</th><th style="width:20%">Serial number</th><th style="width:8%">Qty</th></tr></thead><tbody>
+<tr><td style="width:30mm">Claim No.</td><td class="colon">:</td><td class="b">{{ c.number }}</td></tr>
+<tr><td>Date received</td><td>:</td><td>{{ c.date|tgl_doc }}</td></tr>
+{% if c.sale %}<tr><td>Sales Order No.</td><td>:</td><td>{{ c.sale.number }}</td></tr>{% endif %}
+{% if c.warranty_until %}<tr><td>Warranty until</td><td>:</td><td>{{ c.warranty_until|tgl }}{% if not c.in_warranty %} (expired){% endif %}</td></tr>{% endif %}
+</table></td><td>From:<br><b>{{ c.customer.name }}</b><br>{{ c.customer.address|linebreaksbr }}</td></tr></table>
+<table class="items"><thead><tr><th style="width:22%">Code</th><th>Description</th><th style="width:20%">Serial number</th><th style="width:8%">Qty</th></tr></thead><tbody>
 <tr><td>{{ c.product.sku }}</td><td class="desc">{{ c.product.name }}</td><td>{{ c.serial|default:"-" }}</td><td class="b">{{ c.qty|qty }}</td></tr></tbody></table>
-<p style="margin:0 0 2mm"><b>Keluhan:</b> {{ c.complaint|linebreaksbr }}</p>
-<p style="margin:0 0 2mm">Barang akan diperiksa dan, bila termasuk garansi, diajukan ke principal. Waktu proses mengikuti kebijakan principal. Kami akan menghubungi Bapak/Ibu setelah ada hasil.</p>
-<table class="sign" style="margin-top:8mm"><tr><td class="box">Yang menyerahkan,<br>{{ c.customer.name }}<div class="space"></div>( ............................ )</td><td class="box">Yang menerima,<br>{{ co.name }}<div class="space"></div>( ............................ )</td></tr></table>
+<p style="margin:0 0 2mm"><b>Complaint:</b> {{ c.complaint|linebreaksbr }}</p>
+<p style="margin:0 0 2mm">The goods will be inspected and, if covered by warranty, submitted to the principal. Processing time follows the principal's policy. We will contact you once a result is available.</p>
+<table class="sign" style="margin-top:8mm"><tr><td class="box">Handed over by,<br>{{ c.customer.name }}<div class="space"></div>( ............................ )</td><td class="box">Received by,<br>{{ co.name }}<div class="space"></div>( ............................ )</td></tr></table>
 </div></body></html>

@@ -267,7 +267,7 @@ class DocumentShippingTests(TestCase):
         self.assertEqual(sum(l.line_total for l in lines), total)
         for l in lines:
             self.assertEqual(l.line_total, l.qty * l.unit_price)
-            self.assertEqual(l.unit_price, l.unit_price.to_integral_value())
+            self.assertEqual(l.unit_price, l.unit_price.quantize(Decimal("0.01")))
 
     def test_no_qty_one_line_overage_is_tiny(self):
         from .docprice import document_lines

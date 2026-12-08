@@ -195,7 +195,6 @@ urlpatterns = [
 
     # Invoice
     path("invoice/", invc.invoice_list, name="invoice_list"),
-    path("invoice/coretax/", invc.invoice_coretax, name="invoice_coretax"),
     path("invoice/hapus/", invc.invoice_bulk_delete, name="invoice_bulk_delete"),
     path("invoice/buat/<int:sale_pk>/", invc.invoice_create, name="invoice_create"),
     path("invoice/<int:pk>/", invc.invoice_detail, name="invoice_detail"),

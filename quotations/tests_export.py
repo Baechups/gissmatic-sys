@@ -40,12 +40,12 @@ class QuotationExportTests(Fixtures, TestCase):
         ws = openpyxl.load_workbook(io.BytesIO(r.content)).active
         vals = [[c for c in row] for row in ws.iter_rows(values_only=True)]
         flat = " | ".join(str(c) for row in vals for c in row if c is not None)
-        self.assertIn("27 Oktober 2026 – 28 Oktober 2026", vals[0][0])
-        self.assertIn("Rabu, 28 Oktober 2026", flat)
-        self.assertIn("Selasa, 27 Oktober 2026", flat)
+        self.assertIn("27 October 2026 – 28 October 2026", vals[0][0])
+        self.assertIn("Wednesday, 28 October 2026", flat)
+        self.assertIn("Tuesday, 27 October 2026", flat)
         self.assertNotIn("PT Lama", flat)
         self.assertIn("3 penawaran", vals[2][0])
-        day28 = next(row for row in vals if row[0] == "Rabu, 28 Oktober 2026")
+        day28 = next(row for row in vals if row[0] == "Wednesday, 28 October 2026")
         self.assertEqual(day28[7], 5000)
         total = next(row for row in vals if row[0] == "TOTAL")
         self.assertEqual(total[7], 6000)
@@ -68,4 +68,4 @@ class QuotationExportTests(Fixtures, TestCase):
         self.assertEqual(r["Content-Type"], "application/pdf")
         self.assertIn("PT Dua", seen["html"])
         self.assertIn("Status: <b>Draft</b>", seen["html"])
-        self.assertIn("Rabu, 28 Oktober 2026", seen["html"])
+        self.assertIn("Wednesday, 28 October 2026", seen["html"])

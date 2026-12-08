@@ -74,7 +74,7 @@ class V1989Tests(SaleMixin, TestCase):
         html = render_to_string("sales/berita_acara.html", {"sale": s, "lines": s.lines.all(), "co": None,
                                                            "ba_number": s.ba_number, "ba_date": timezone.localdate(),
                                                            "signer": self.users["sales"]})
-        self.assertIn("BERITA ACARA SERAH TERIMA PEKERJAAN", html)
+        self.assertIn("WORK COMPLETION CERTIFICATE", html)
         self.assertIn("BA/001/X/26", html)
         self.assertIn("Jasa program PLC", html)
         # invoice tetap bisa tanpa SJ

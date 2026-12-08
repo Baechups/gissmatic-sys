@@ -21,7 +21,7 @@ def get(sku):
     return PriceListItem.objects.filter(sku_key=norm_sku(sku)).first() if sku else None
 
 
-def sell_price(p1, currency, eur_rate, factor, round_to=1000):
+def sell_price(p1, currency, eur_rate, factor, round_to=1):
     """Harga jual = P1 × kurs (bila EUR) × faktor, dibulatkan KE ATAS ke kelipatan round_to."""
     if p1 is None:
         return None

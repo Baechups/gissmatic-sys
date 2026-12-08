@@ -200,7 +200,7 @@ class IndentAndReceiptTests(E2EMixin, TestCase):
         self.ship(sale, [(servo, "1")])
         self.assertEqual(level(servo, self.gsby), D("0"))
         sale.refresh_from_db()
-        self.assertEqual(sale.total, D("24000000"))                        # 3 × 8 jt (tanpa PPN)
+        self.assertEqual(sale.total, D("24000000"))                        # 3 × 8 jt (tanpa GST)
         self.assert_ledger()
         self.pages_ok("gudang", reverse("delivery_list"), reverse("receipt_list"), reverse("product_detail", args=[servo.pk]))
 
@@ -258,7 +258,7 @@ class ProjectTransactionTests(E2EMixin, TestCase):
         ss.confirm_sale(sale.pk, self.users["sales"])
         sale.refresh_from_db()
         self.assertEqual(level(self.product, self.gsby), D("8"))           # material memotong stok
-        self.assertEqual(sale.total, D("33300000"))                        # (20 jt + 10 jt) + PPN 11%
+        self.assertEqual(sale.total, D("33300000"))                        # (20 jt + 10 jt) + GST 11%
 
         # nilai baris material dibagi agar jumlahnya = nilai PO material
         mat = sum(l.line_total for l in sale.lines.all() if l.section == "material")

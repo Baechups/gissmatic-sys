@@ -4,7 +4,7 @@ alur yang sama, tetapi terpisah dari daftar/piutang/laporan penjualan biasa (Sal
 
   Harga jual per baris = nilai PO bagian itu dibagi menurut harga hitungan (qty × harga hitungan; tanpa harga → menurut
   qty), dibulatkan ke rupiah; sisa pembulatan ke baris terakhir ber-qty 1.
-  Termin: DPP = nilai bagian (material / jasa / total) × %; termin terakhir tiap bagian & PPN termin terakhir menampung
+  Termin: DPP = nilai bagian (material / jasa / total) × %; termin terakhir tiap bagian & GST termin terakhir menampung
   sisa pembulatan supaya jumlah termin = nilai kontrak.
 """
 import datetime as dt
@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from core import audit
 from core.exceptions import BusinessError
-from core.money import round_qty, round_rupiah
+from core.money import format_money, round_money, round_qty
 
 from . import services
 from .models import Sale, SaleLine, SaleTerm
@@ -24,14 +24,14 @@ ZERO = Decimal("0")
 
 # Pilihan cepat termin (dari surat penawaran project): (label, dari, %, syarat tagih, tempo hari)
 PRESETS = {
-    "full": ("100% setelah selesai", [("100%", SaleTerm.TOTAL, 100, "Setelah pekerjaan selesai", 30)]),
-    "dp30": ("30% DP + 70% setelah selesai", [("DP 30%", SaleTerm.TOTAL, 30, "Setelah PO diterima", 14),
-                                              ("70%", SaleTerm.TOTAL, 70, "Setelah pekerjaan selesai", 45)]),
+    "full": ("100% setelah selesai", [("100%", SaleTerm.TOTAL, 100, "After completion of work", 30)]),
+    "dp30": ("30% DP + 70% setelah selesai", [("Down payment 30%", SaleTerm.TOTAL, 30, "After PO received", 14),
+                                              ("70%", SaleTerm.TOTAL, 70, "After completion of work", 45)]),
     "m90": ("Material 90/5/5 + Jasa 100% BAST", [
-        ("Material 90%", SaleTerm.MATERIAL, 90, "Material diterima", 30),
-        ("Material 5%", SaleTerm.MATERIAL, 5, "Setelah commissioning", 30),
-        ("Material 5% (retensi)", SaleTerm.MATERIAL, 5, "Retensi 3 bulan", 30),
-        ("Jasa 100%", SaleTerm.SERVICE, 100, "Setelah BAST", 30)]),
+        ("Material 90%", SaleTerm.MATERIAL, 90, "Material received", 30),
+        ("Material 5%", SaleTerm.MATERIAL, 5, "After commissioning", 30),
+        ("Material 5% (retention)", SaleTerm.MATERIAL, 5, "3-month retention", 30),
+        ("Service 100%", SaleTerm.SERVICE, 100, "After handover certificate", 30)]),
 }
 
 
@@ -43,14 +43,14 @@ def line_code(section, code, name):
 
 def allocate(rows, value):
     """Harga satuan tiap baris supaya Σ qty × harga = value (nilai PO bagian ini)."""
-    value = round_rupiah(value or 0)
+    value = round_money(value or 0)
     qtys = [round_qty(r["qty"]) for r in rows]
     weights = [q * Decimal(r.get("calc_price") or 0) for q, r in zip(qtys, rows)]
     if not sum(weights):
         weights = qtys
     total_w = sum(weights)
-    prices = [round_rupiah(value * w / total_w / q) if total_w and q else ZERO for q, w in zip(qtys, weights)]
-    diff = value - sum((round_rupiah(q * p) for q, p in zip(qtys, prices)), ZERO)
+    prices = [round_money(value * w / total_w / q) if total_w and q else ZERO for q, w in zip(qtys, weights)]
+    diff = value - sum((round_money(q * p) for q, p in zip(qtys, prices)), ZERO)
     ones = [i for i, q in enumerate(qtys) if q == 1 and prices[i] + diff >= 0]
     if diff and ones:
         prices[ones[-1]] += diff
@@ -64,7 +64,7 @@ def section_values(sale):
 
 
 def _plan_terms(sale, terms):
-    """Validasi rencana termin & hitung DPP/PPN → [dict]. terms: [{label, basis, percent, condition, due_days}]."""
+    """Validasi rencana termin & hitung DPP/GST → [dict]. terms: [{label, basis, percent, condition, due_days}]."""
     terms = [t for t in terms if t.get("label") or t.get("percent")]
     if not terms:
         raise BusinessError("Isi minimal satu termin pembayaran.")
@@ -93,11 +93,11 @@ def _plan_terms(sale, terms):
             raise BusinessError(f"Jumlah persen termin {names[b]} harus 100% (sekarang {s:g}%).")
         group = [p for p in plan if p["basis"] == b]
         for p in group:
-            p["dpp"] = round_rupiah(values[b] * p["percent"] / 100)
+            p["dpp"] = round_money(values[b] * p["percent"] / 100)
         group[-1]["dpp"] += values[b] - sum((p["dpp"] for p in group), ZERO)
     rate = Decimal(sale.tax_rate or 0) if sale.tax_enabled else ZERO
     for p in plan:
-        p["tax_amount"] = round_rupiah(p["dpp"] * rate / 100)
+        p["tax_amount"] = round_money(p["dpp"] * rate / 100)
     plan[-1]["tax_amount"] += sale.tax_amount - sum((p["tax_amount"] for p in plan), ZERO)
     return plan
 
@@ -138,7 +138,7 @@ def save_project(user, header, lines, terms, sale=None, idempotency_key=None):
                      "name": (" ".join((l.get("name") or "").split()) or code)[:500], "unit": unit,
                      "qty": l["qty"], "brand": (l.get("brand") or "").strip()[:60],
                      "supply": l.get("supply") if l["section"] == SaleLine.MATERIAL else "",
-                     "calc_price": round_rupiah(l["calc_price"]) if l.get("calc_price") not in (None, "") else None})
+                     "calc_price": round_money(l["calc_price"]) if l.get("calc_price") not in (None, "") else None})
         if l.get("per_set") not in (None, "") and l["section"] == SaleLine.MATERIAL:   # komponen set (v1.10.56)
             rows[-1].update(per_set=l["per_set"], calc_price=None, unit_price=ZERO)
     if not rows:
@@ -148,21 +148,21 @@ def save_project(user, header, lines, terms, sale=None, idempotency_key=None):
         part = [r for r in rows if r["section"] == sec and r.get("per_set") is None]    # komponen set: harga 0
         calc = sum((round_qty(r["qty"]) * (r["calc_price"] or ZERO) for r in part), ZERO)
         value = header.get(key)
-        value = round_rupiah(value) if value not in (None, "") else calc
+        value = round_money(value) if value not in (None, "") else calc
         if part and value <= 0:
             raise BusinessError(f"Isi nilai PO {'material' if sec == SaleLine.MATERIAL else 'jasa'}.")
         if not part and value:
             raise BusinessError(f"Nilai PO {'material' if sec == SaleLine.MATERIAL else 'jasa'} diisi tetapi belum ada barisnya.")
         for r, price in zip(part, allocate(part, value)):
             r["unit_price"] = price
-        got = sum((round_rupiah(round_qty(r["qty"]) * r["unit_price"]) for r in part), ZERO)
+        got = sum((round_money(round_qty(r["qty"]) * r["unit_price"]) for r in part), ZERO)
         if part and got != value:
-            warnings.append(f"Nilai {'material' if sec == SaleLine.MATERIAL else 'jasa'} jadi Rp {got:,.0f} (selisih "
-                            f"pembulatan Rp {value - got:,.0f} — tambahkan baris qty 1 supaya pas)".replace(",", "."))
+            warnings.append(f"Nilai {'material' if sec == SaleLine.MATERIAL else 'jasa'} jadi {format_money(got)} (selisih "
+                            f"pembulatan {format_money(value - got)} — tambahkan baris qty 1 supaya pas)")
     order = sorted(range(len(rows)), key=lambda i: rows[i]["section"] == SaleLine.SERVICE)   # material dulu, lalu jasa
     h = {k: header[k] for k in ("customer", "date", "warehouse", "number", "customer_po", "customer_po_date",
                                 "salesperson", "notes") if header.get(k) is not None}
-    h["tax_enabled"] = False                       # PPN project diatur di bawah (tarif dari form, bukan default invoice)
+    h["tax_enabled"] = False                       # GST project diatur di bawah (tarif dari form, bukan default invoice)
     sale, created = services.save_draft(user, h, [{**rows[i], "discount_percent": 0} for i in order], sale=sale,
                                         idempotency_key=idempotency_key)
     sale.kind = Sale.PROJECT
@@ -188,7 +188,7 @@ def save_project(user, header, lines, terms, sale=None, idempotency_key=None):
 @transaction.atomic
 def copy_project(sale_id, user):
     """Salin transaksi project (mis. yang dibatalkan) ke draft baru (v1.10.57): material + komponen set, jasa, nilai PO,
-    PPN & termin ikut; tanggal hari ini, nomor baru, Ready/Indent kembali Otomatis (dihitung dari stok sekarang)."""
+    GST & termin ikut; tanggal hari ini, nomor baru, Ready/Indent kembali Otomatis (dihitung dari stok sekarang)."""
     from core import sets
     src = Sale.objects.get(pk=sale_id, kind=Sale.PROJECT)
     lines = sets.copy(src.lines.all(), lambda l: {
@@ -219,7 +219,7 @@ def _invoice_number_taken(number, exclude_term=None, exclude_invoice=None):
 def invoice_term(term_id, user, invoice_date, number=None, notes="", use_signature=True, faktur_number="",
                  tax_enabled=None, tax_rate=None):
     """Buat invoice untuk satu termin (nomor dari urutan INV yang sama dengan invoice biasa). Penjualan barang
-    (v1.10.60): PPN boleh diubah di invoice termin pertama (seperti invoice biasa) — PPN semua termin dihitung ulang."""
+    (v1.10.60): GST boleh diubah di invoice termin pertama (seperti invoice biasa) — GST semua termin dihitung ulang."""
     from core.models import DocumentSequence
     from invoicing.services import check_invoice_date, company_snapshot
     term = SaleTerm.objects.select_for_update().get(pk=term_id)
@@ -240,7 +240,7 @@ def invoice_term(term_id, user, invoice_date, number=None, notes="", use_signatu
     if tax_enabled is not None and (bool(tax_enabled), Decimal(tax_rate or 0) if tax_enabled else ZERO) != (
             sale.tax_enabled, Decimal(sale.tax_rate or 0) if sale.tax_enabled else ZERO):
         if sale.kind != Sale.ITEM or sale.terms.exclude(number="").exists():
-            raise BusinessError("PPN tidak bisa diubah setelah ada termin yang ditagih.")
+            raise BusinessError("GST tidak bisa diubah setelah ada termin yang ditagih.")
         from invoicing.services import apply_tax
 
         from . import terms as item_terms
@@ -266,7 +266,7 @@ def invoice_term(term_id, user, invoice_date, number=None, notes="", use_signatu
 
 @transaction.atomic
 def update_term_invoice(term_id, user, number, invoice_date, due_days, notes="", faktur_number="", use_signature=True):
-    """Ubah invoice termin (v1.10.62): nomor, tanggal, tempo, no. faktur, catatan, tanda tangan. Nilai DPP/PPN tetap
+    """Ubah invoice termin (v1.10.62): nomor, tanggal, tempo, no. faktur, catatan, tanda tangan. Nilai DPP/GST tetap
     (ikut transaksi). Tanda tangan: dicentang & belum ada → tanda tangan pengubah; tidak dicentang → dihapus."""
     from invoicing.services import check_invoice_date
     term = SaleTerm.objects.select_for_update().get(pk=term_id)

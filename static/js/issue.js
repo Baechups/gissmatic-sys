@@ -4,7 +4,7 @@
   if (!form) return;
   var body = document.getElementById("issue-lines"), whSel = document.getElementById("i-wh");
   var lookup = form.dataset.lookup, tmpl = body.querySelector("tr.line").cloneNode(true);
-  function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString("id-ID"); }
+  function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString("en-SG"); }
   function url(q) { return lookup + (lookup.indexOf("?") < 0 ? "?" : "&") + "q=" + encodeURIComponent(q) + "&wh=" + encodeURIComponent(whSel.value); }
 
   function bind(tr) {

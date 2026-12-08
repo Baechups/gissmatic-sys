@@ -10,34 +10,32 @@ from decimal import ROUND_CEILING, Decimal
 
 from core.exceptions import BusinessError
 from core.models import CompanySetting
-from core.money import round_qty, round_rupiah
+from core.money import round_qty, round_money
 from pricing import levels
 
 from .models import Quotation, QuotationLine
 
-DEFAULT_INTRO = ("Bersama ini kami berikan penawaran sesuai dengan kebutuhan di perusahaan Bapak. "
-                 "Adapun penawaran kami selengkapnya adalah sebagai berikut:")
-DEFAULT_CLOSING = ("Demikian penawaran kami, dengan bantuan teknis dari para Engineer kami serta pelayanan after sales "
-                   "yang terjamin. "
-                   "Kami harap Bapak akan senang memesannya.")
-DEFAULT_NOTES = ("Penawaran ini tidak termasuk :\n"
-                 "- Pengadaan material di luar penawaran\n"
-                 "- Pekerjaan lain di luar list penawaran harga\n"
-                 "Pekerjaan dikerjakan pada hari dan jam kerja normal (Senin – Jumat, Pk. 09.00-17.00), tidak termasuk "
-                 "pekerjaan di hari Sabtu, Minggu, hari libur nasional.")
+DEFAULT_INTRO = "We are pleased to submit our quotation for your requirements as follows:"
+DEFAULT_CLOSING = ("We trust the above meets your requirements. Our engineers' technical support and after-sales "
+                   "service are at your disposal, and we look forward to receiving your order.")
+DEFAULT_NOTES = ("This quotation excludes:\n"
+                 "- Supply of materials not listed in this quotation\n"
+                 "- Any work outside the quoted price list\n"
+                 "Work is carried out on normal working days and hours (Monday – Friday, 09:00–17:00), excluding "
+                 "Saturdays, Sundays and public holidays.")
 DEFAULT_TERMS = {
-    "price_term": "Harga diatas adalah harga netto dan belum termasuk PPN 11%",
-    "delivery_term": "READY (selama persediaan masih ada), INDENT (setelah PO diterima)",
-    "payment_term": "30% DP 70% Maksimal 45 hari setelah pekerjaan selesai",
-    "payment_note": "Pembayaran TT full amount (receiving side)",
+    "price_term": "The above prices are net and exclude 9% GST",
+    "delivery_term": "READY (subject to prior sale), INDENT (after receipt of PO)",
+    "payment_term": "30% down payment, 70% within 45 days after completion of work",
+    "payment_note": "Payment by TT, full amount (receiving side)",
     "extra_terms": "",
-    "validity": "3 ( tiga ) hari.",
+    "validity": "3 (three) days.",
 }
 # Isian yang "diingat" dari penawaran project terakhir user
 REMEMBER = ["intro", "closing", "notes", "price_term", "delivery_term", "payment_term", "payment_note", "extra_terms",
             "validity", "city", "signer_title", "sf_percent", "round_to"]
-ROUND_CHOICES = [(1000, "Rp 1.000"), (10000, "Rp 10.000"), (100000, "Rp 100.000"), (500000, "Rp 500.000"),
-                 (1000000, "Rp 1.000.000")]
+ROUND_CHOICES = [(1, "S$ 1"), (10, "S$ 10"), (100, "S$ 100"), (500, "S$ 500"), (1000, "S$ 1,000"), (10000, "S$ 10,000"),
+                 (100000, "S$ 100,000")]
 
 
 def line_factor(line, header, step):
@@ -60,7 +58,7 @@ def price_lines(header, lines):
         if base not in (None, ""):
             cur = l.get("list_currency") or "EUR"
             f = line_factor(l, header, step)
-            l["unit_price"] = round_rupiah(Decimal(base) * (rate if cur == "EUR" else 1) * f)
+            l["unit_price"] = round_money(Decimal(base) * (rate if cur == "EUR" else 1) * f)
             l["list_currency"] = cur
             if levels.clean_level(l.get("price_level")) != 0:
                 l["price_factor"] = None
@@ -80,7 +78,7 @@ def suggest(cost, sf_percent, round_to):
 def section_costs(lines):
     mat = svc = Decimal(0)
     for l in lines:
-        total = round_rupiah(round_qty(l["qty"]) * round_rupiah(l["unit_price"]))
+        total = round_money(round_qty(l["qty"]) * round_money(l["unit_price"]))
         if l.get("section") == QuotationLine.SERVICE:
             svc += total
         else:
@@ -141,8 +139,8 @@ def prepare(header, lines, panels=None):
 
     def printed(given, mat, svc):
         m, s = given.get("material_price"), given.get("service_price")
-        return (round_rupiah(suggest(mat, sf, rnd) if m in (None, "") else m),
-                round_rupiah(suggest(svc, sf, rnd) if s in (None, "") else s))
+        return (round_money(suggest(mat, sf, rnd) if m in (None, "") else m),
+                round_money(suggest(svc, sf, rnd) if s in (None, "") else s))
 
     if panels:
         saved = []
@@ -215,10 +213,10 @@ def calc_workbook(q):
     box = Border(left=thin, right=thin, top=thin, bottom=thin)
     bold = Font(bold=True)
     head_fill = PatternFill("solid", fgColor="A8DBE6")
-    rp = "#,##0"
+    rp = "#,##0.00"
     ws.append([f"{q.number} — {q.customer_name}"])
     ws.append([q.project_title])
-    ws.append([f"Kurs EUR: {q.eur_rate or 0:,.0f}".replace(",", ".") + f" · default {levels.label(q.price_level or 1, q.price_minus, q.price_up)}"])
+    ws.append([f"Kurs EUR: {q.eur_rate or 0:,.4f}" + f" · default {levels.label(q.price_level or 1, q.price_minus, q.price_up)}"])
     ws["A1"].font = Font(bold=True, size=13)
     ws.append([])
     cols = ["No", "Description", "Type", "Qty", "UOM", "Brand", "Harga dasar", "Mata uang", "Level", "FP", "@Price", "Total",

@@ -1,24 +1,24 @@
 // Termin pembayaran penjualan barang (v1.10.60): DP / pelunasan. Kosong = normal (1 invoice, TOP pelanggan).
-// Nilai di sini hanya pratinjau (dari total di form) — server menghitung DPP & PPN tiap termin.
+// Nilai di sini hanya pratinjau (dari total di form) — server menghitung DPP & GST tiap termin.
 (function () {
   var body = document.getElementById("term-lines");
   if (!body) return;
   function data(id) { var e = document.getElementById(id); return e ? JSON.parse(e.textContent) : null; }
   var TERMS = data("terms-data") || [], PRESETS = data("term-presets") || {}, CONDS = data("term-conditions") || [];
-  function rupiah(t) { return parseFloat(String(t || "").replace(/[^\d,-]/g, "").replace(",", ".")) || 0; }   // "Rp 58.100.000"
+  function rupiah(t) { return parseFloat(String(t || "").replace(/[^\d.-]/g, "")) || 0; }   // "S$ 58,100.00"
   function pct(v) { return parseFloat(v) || 0; }
-  function rp(v) { return "Rp " + Math.round(v).toLocaleString("id-ID"); }
+  function rp(v) { return "S$ " + (v).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
   function row(v) {
     v = v || {};
     var opts = CONDS.map(function (c) { return '<option' + (c === v.condition ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("");
     var tr = document.createElement("tr");
     tr.className = "line";
-    tr.innerHTML = '<td><input class="input" name="t_label" value="' + esc(v.label) + '" placeholder="' + t("Mis.") + ' PEMBAYARAN UANG MUKA 50%"></td>' +
+    tr.innerHTML = '<td><input class="input" name="t_label" value="' + esc(v.label) + '" placeholder="' + t("Mis.") + ' DOWN PAYMENT 50%"></td>' +
       '<td><input class="input num" name="t_pct" type="number" step="any" min="0" max="100" value="' + esc(v.percent == null || v.percent === "" ? "" : pct(v.percent)) + '"></td>' +
       '<td><select class="input" name="t_cond">' + opts + "</select></td>" +
       '<td><input class="input num" name="t_days" type="number" min="0" value="' + esc(v.due_days == null ? 0 : v.due_days) + '"></td>' +
-      '<td class="num js-tval">Rp 0</td><td><button class="btn btn-sm btn-danger js-tdel" type="button" title="' + t("Hapus termin") + '">✕</button></td>';
+      '<td class="num js-tval">S$ 0.00</td><td><button class="btn btn-sm btn-danger js-tdel" type="button" title="' + t("Hapus termin") + '">✕</button></td>';
     return tr;
   }
   function chips(active) {

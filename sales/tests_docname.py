@@ -1,4 +1,4 @@
-"""v1.10.64: nama di surat jalan & invoice = nama sesuai NPWP → nama di surat → nama pelanggan."""
+"""v1.10.64: nama di surat jalan & invoice = nama di invoice → nama di surat → nama pelanggan."""
 import datetime as dt
 
 from django.test import TestCase
@@ -22,11 +22,11 @@ class DocNameTests(SaleMixin, TestCase):
         self.assertEqual(c.doc_name, "KLI Probolinggo")
         c.letter_name = "PT. KAYU LESTARI INDONESIA"
         self.assertEqual(c.doc_name, "PT. KAYU LESTARI INDONESIA")
-        c.npwp_name = "KAYU LESTARI INDONESIA, PT"
+        c.billing_name = "KAYU LESTARI INDONESIA, PT"
         self.assertEqual(c.doc_name, "KAYU LESTARI INDONESIA, PT")
 
     def test_sale_snapshot_and_sj_default(self):
-        Customer.objects.filter(pk=self.customer.pk).update(npwp_name="PELANGGAN SEJAHTERA, PT")
+        Customer.objects.filter(pk=self.customer.pk).update(billing_name="PELANGGAN SEJAHTERA, PT")
         self.customer.refresh_from_db()
         s = self.make_sale(date=dt.date(2026, 10, 1))
         self.assertEqual(s.customer_name, "PELANGGAN SEJAHTERA, PT")
@@ -40,14 +40,14 @@ class DocNameTests(SaleMixin, TestCase):
         services.confirm_sale(old.pk, self.users["sales"])
         create_invoice(old.pk, self.users["sales"], dt.date(2026, 10, 5), tax_enabled=False)
         new = self.make_sale(date=dt.date(2026, 10, 2))
-        self.customer.npwp_name = "NAMA NPWP, PT"
+        self.customer.billing_name = "NAMA INVOICE PTE LTD"
         self.customer.save()
         self.assertEqual(services.sync_doc_name(self.customer), 1)
         old.refresh_from_db()
         new.refresh_from_db()
         self.assertEqual(old.customer_name, "PT Pelanggan")      # sudah ditagih → riwayat tetap
-        self.assertEqual(new.customer_name, "NAMA NPWP, PT")
-        self.assertEqual(Sale.objects.filter(customer_name="NAMA NPWP, PT").count(), 1)
+        self.assertEqual(new.customer_name, "NAMA INVOICE PTE LTD")
+        self.assertEqual(Sale.objects.filter(customer_name="NAMA INVOICE PTE LTD").count(), 1)
 
 
 class CustomerDeleteTests(SaleMixin, TestCase):

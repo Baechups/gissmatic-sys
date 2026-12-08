@@ -6,8 +6,8 @@ from django.db import models
 
 class PriceListItem(models.Model):
     """Harga P1 dari principal. Satu SKU = satu harga terbaru (impor berikutnya menimpa)."""
-    EUR, IDR = "EUR", "IDR"
-    CURRENCY_CHOICES = [(EUR, "EUR"), (IDR, "Rupiah")]
+    EUR, SGD = "EUR", "SGD"
+    CURRENCY_CHOICES = [(EUR, "EUR"), (SGD, "SGD")]
 
     sku = models.CharField("Type / Material ID", max_length=60)
     sku_key = models.CharField(max_length=60, unique=True)  # tanpa spasi/tanda hubung, huruf besar

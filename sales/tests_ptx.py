@@ -62,7 +62,7 @@ class ProjectTxTests(Fixtures, TestCase):
         self.assertEqual((s.taxable_amount, s.tax_amount, s.total), (D("206000000"), D("22660000"), D("228660000")))
         lines = list(s.lines.select_related("product"))
         self.assertEqual([l.section for l in lines], ["material", "material", "service", "service"])
-        self.assertEqual([l.unit_price for l in lines][:2], [D("61633282"), D("18366718")])
+        self.assertEqual([l.unit_price for l in lines][:2], [D("61633281.97"), D("18366718.03")])
         self.assertEqual(lines[2].unit_price + 5 * lines[3].unit_price, D("46000000"))   # sisa pembulatan ke baris qty 1
         self.assertEqual((lines[1].product.track_stock, lines[2].product.track_stock), (True, False))
         self.assertEqual((lines[2].product_sku, lines[3].unit), ("Programming PLC & HMI", "day"))
@@ -209,8 +209,8 @@ class ProjectTxTests(Fixtures, TestCase):
         self.assertIn("Surabaya, ....", html)                                             # tanggal dikosongkan
         self.assertNotIn("2026", html.split('class="ba-city"')[1][:60])
         self.assertIn("No. : 051/BA/X/26", html)
-        self.assertIn('Telah diselesaikan Pekerjaan <b>"1 Lot Upgrade PLC &amp; HMI"</b>', html)
-        self.assertIn("No PO : PO-IPI/118.", html)
+        self.assertIn('The work <b>"1 Lot Upgrade PLC &amp; HMI"</b>', html)
+        self.assertIn("PO No.: PO-IPI/118", html)
         self.assertIn("(Winarko Sungono)", html)
         self.assertIn(s.customer_name.upper(), html)
         self.assertNotIn('class="items"', html)                                          # tanpa tabel rincian
@@ -229,10 +229,10 @@ class ProjectTxTests(Fixtures, TestCase):
         doc = Document(BytesIO(r.content))
         text = "\n".join(p.text for p in doc.paragraphs)
         cells = "\n".join(c.text for row in doc.tables[0].rows for c in row.cells)
-        self.assertIn("B E R I T A   A C A R A", text)
+        self.assertIn("COMPLETION CERTIFICATE", text)
         self.assertIn(f"No. : {s.number}", text)                                          # No. BAST kosong → no. transaksi
-        self.assertIn('Pekerjaan "1 Lot Upgrade PLC & HMI"', text)
-        self.assertIn("No PO : PO-IPI/118.", text)
+        self.assertIn('The work "1 Lot Upgrade PLC & HMI"', text)
+        self.assertIn("PO No.: PO-IPI/118", text)
         self.assertIn(f"{CompanySetting.get().quotation_city}, ....", text)
         self.assertIn("(Sales)", cells)
         self.assertIn(s.customer_name.upper(), cells)
@@ -309,7 +309,7 @@ class ProjectTxTests(Fixtures, TestCase):
         self.assertRedirects(r, reverse("ptx_term_doc", args=[t.pk]))
         r = self.client.get(reverse("ptx_term_doc", args=[t.pk]))
         self.assertContains(r, t.number)
-        self.assertContains(r, "Termin 1 dari 2")
+        self.assertContains(r, "Term 1 of 2")
         self.assertEqual(self.client.get(reverse("ptx_term_xlsx", args=[t.pk])).status_code, 200)
         r = self.client.get(reverse("payment_add", args=[s.pk]))
         self.assertContains(r, 'value="' + str(int(t.total)))      # nominal usul = invoice termin belum dibayar
@@ -325,10 +325,10 @@ class ProjectTxTests(Fixtures, TestCase):
              "eur_rate": D("18000"), "price_level": "1", "price_minus": "0", "price_up": "0", "material_price": None,
              "service_price": None, "print_line_prices": False, **qproject.DEFAULT_TERMS}
         ql = [{"product": None, "type_code": "PLC-1", "description": "PLC Uji", "qty": D("1"), "uom": "PC", "brand": "",
-               "section": "material", "stock_note": "", "list_price": D("1000000"), "list_currency": "IDR",
+               "section": "material", "stock_note": "", "list_price": D("1000000"), "list_currency": "SGD",
                "price_level": "0", "price_factor": D("1")},
               {"product": None, "type_code": "", "description": "Commissioning", "qty": D("2"), "uom": "DAY", "brand": "",
-               "section": "service", "stock_note": "", "list_price": D("500000"), "list_currency": "IDR",
+               "section": "service", "stock_note": "", "list_price": D("500000"), "list_currency": "SGD",
                "price_level": "0", "price_factor": D("1")}]
         hq, lq = qproject.prepare(h, ql)
         q, _ = qsv.save_quotation(self.users["sales"], hq, lq, sales_code="P")
@@ -351,17 +351,3 @@ class ProjectTxTests(Fixtures, TestCase):
         self.assertEqual((q.sale_id, q.status), (s.pk, Quotation.ACCEPTED))
         self.assertEqual(s.subtotal, q.project_total)
         self.assertRedirects(self.client.get(reverse("project_form", args=[q.pk])), reverse("project_detail", args=[q.pk]))
-
-    def test_coretax_includes_term_invoices(self):
-        self.customer.npwp = "0123456789012345"
-        self.customer.save()
-        s = self.make(confirm=True)
-        t1 = s.terms.first()
-        project.invoice_term(t1.pk, self.users["admin"], timezone.localdate())
-        t1.refresh_from_db()
-        self.client.login(username="admin", password=PASSWORD)
-        month = timezone.localdate().strftime("%Y-%m")
-        self.assertContains(self.client.get(reverse("invoice_coretax") + f"?month={month}"), t1.number)
-        xml = self.client.get(reverse("invoice_coretax") + f"?month={month}&download=1").content.decode()
-        self.assertIn(t1.number, xml)
-        self.assertIn("<TaxBase>144000000</TaxBase>", xml)

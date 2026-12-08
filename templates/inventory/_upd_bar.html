@@ -12,7 +12,7 @@
       var d = (now === null || old === null) ? 0 : Math.round((now - old) * 100) / 100;
       cell.querySelector(".upd-old").hidden = !d;
       var diff = cell.querySelector(".upd-diff");
-      diff.textContent = d ? (d > 0 ? "+" : "\u2212") + Math.abs(d).toLocaleString("id-ID") : "";
+      diff.textContent = d ? (d > 0 ? "+" : "\u2212") + Math.abs(d).toLocaleString("en-SG") : "";
       diff.className = "upd-diff " + (d > 0 ? "up" : d < 0 ? "down" : "");
       el.classList.toggle("changed", !!d);
       if (d) n++;

@@ -3,10 +3,10 @@
 <div class="page-head"><h1>Transaksi Project</h1><div class="actions">
 {% if caps.sales_manage %}<a class="btn btn-primary" href="{% url 'ptx_create' %}">+ Transaksi project baru</a>{% endif %}</div></div>
 <div class="grid grid-4" style="margin-bottom:1.1rem">
-  <div class="stat"><div class="k">Nilai kontrak aktif</div><div class="v">{{ totals.contract|rupiah_short }}</div><div class="s">{{ totals.n }} transaksi dikonfirmasi</div></div>
-  <div class="stat"><div class="k">Belum ditagih</div><div class="v">{{ totals.not_invoiced|rupiah_short }}</div><div class="s">termin yang belum dibuatkan invoice</div></div>
-  <div class="stat warn"><div class="k">Piutang (sudah ditagih)</div><div class="v">{{ totals.unpaid|rupiah_short }}</div><div class="s">invoice termin belum dibayar</div></div>
-  <div class="stat{% if totals.late %} danger{% endif %}"><div class="k">Telat bayar</div><div class="v">{{ totals.late|rupiah_short }}</div><div class="s">lewat jatuh tempo</div></div>
+  <div class="stat"><div class="k">Nilai kontrak aktif</div><div class="v">{{ totals.contract|money_short }}</div><div class="s">{{ totals.n }} transaksi dikonfirmasi</div></div>
+  <div class="stat"><div class="k">Belum ditagih</div><div class="v">{{ totals.not_invoiced|money_short }}</div><div class="s">termin yang belum dibuatkan invoice</div></div>
+  <div class="stat warn"><div class="k">Piutang (sudah ditagih)</div><div class="v">{{ totals.unpaid|money_short }}</div><div class="s">invoice termin belum dibayar</div></div>
+  <div class="stat{% if totals.late %} danger{% endif %}"><div class="k">Telat bayar</div><div class="v">{{ totals.late|money_short }}</div><div class="s">lewat jatuh tempo</div></div>
 </div>
 <div class="panel">
 <form class="filters" method="get"><div class="f grow"><label>Cari</label><input class="input" name="q" value="{{ q }}" placeholder="No. transaksi / invoice termin, pelanggan, judul, PO"></div>
@@ -17,9 +17,9 @@
 <td data-label="Nomor"><a href="{% url 'ptx_detail' s.pk %}"><b>{{ s.number }}</b></a>{% if s.customer_po %}<br><small class="muted">PO {{ s.customer_po }}</small>{% endif %}</td>
 <td data-label="Tanggal">{{ s.date|tgl }}</td>
 <td data-label="Pelanggan">{{ s.customer_name|default:s.customer.name }}<br><small class="muted">{{ s.project_title }}</small></td>
-<td data-label="Nilai kontrak" class="num">{{ s.total|rupiah }}</td>
-<td data-label="Ditagih" class="num">{% if s.sm %}{{ s.sm.invoiced|rupiah }}<br><small class="muted">{{ s.sm.terms_invoiced }}/{{ s.sm.terms }} termin</small>{% else %}<span class="muted">–</span>{% endif %}</td>
-<td data-label="Dibayar" class="num">{% if s.sm %}{{ s.amount_paid|rupiah }}{% else %}<span class="muted">–</span>{% endif %}</td>
+<td data-label="Nilai kontrak" class="num">{{ s.total|money }}</td>
+<td data-label="Ditagih" class="num">{% if s.sm %}{{ s.sm.invoiced|money }}<br><small class="muted">{{ s.sm.terms_invoiced }}/{{ s.sm.terms }} termin</small>{% else %}<span class="muted">–</span>{% endif %}</td>
+<td data-label="Dibayar" class="num">{% if s.sm %}{{ s.amount_paid|money }}{% else %}<span class="muted">–</span>{% endif %}</td>
 <td data-label="Material terkirim">{% if s.sm and s.sm.goods %}{{ s.sm.goods_sent }} / {{ s.sm.goods }} baris{% else %}<span class="muted">–</span>{% endif %}</td>
 <td data-label="Status">{% include "partials/sale_status.html" %} {% if s.status == "confirmed" %}{% include "partials/pay_status.html" %}{% endif %}</td></tr>
 {% empty %}<tr><td colspan="8" class="empty">Belum ada transaksi project.</td></tr>{% endfor %}</tbody></table></div>

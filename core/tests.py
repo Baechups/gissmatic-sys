@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.test import TestCase
 from django.urls import reverse
 
-from core.money import compute_line, compute_totals, format_qty, format_rupiah
+from core.money import compute_line, compute_totals, format_qty, format_money
 from core.permissions import can
 
 from .tests_base import PASSWORD, Fixtures
@@ -11,8 +11,8 @@ from .tests_base import PASSWORD, Fixtures
 
 class MoneyTests(TestCase):
     def test_round_half_up_per_line(self):
-        gross, disc, total = compute_line(Decimal("3"), Decimal("333.5"), Decimal("0"))
-        self.assertEqual(gross, Decimal("1001"))  # 1000.5 → 1001
+        gross, disc, total = compute_line(Decimal("3"), Decimal("0.335"), Decimal("0"))
+        self.assertEqual(gross, Decimal("1.01"))  # 1.005 → 1.01
         gross, disc, total = compute_line(Decimal("1"), Decimal("1000"), Decimal("12.5"))
         self.assertEqual((gross, disc, total), (Decimal("1000"), Decimal("125"), Decimal("875")))
 
@@ -26,9 +26,9 @@ class MoneyTests(TestCase):
         self.assertEqual(t["total"], Decimal("1998000"))
 
     def test_format(self):
-        self.assertEqual(format_rupiah(Decimal("1234567.4")), "Rp 1.234.567")
-        self.assertEqual(format_qty(Decimal("1.50")), "1,5")
-        self.assertEqual(format_qty(Decimal("1200")), "1.200")
+        self.assertEqual(format_money(Decimal("1234567.4")), "S$ 1,234,567.40")
+        self.assertEqual(format_qty(Decimal("1.50")), "1.5")
+        self.assertEqual(format_qty(Decimal("1200")), "1,200")
 
 
 class PermissionTests(Fixtures, TestCase):

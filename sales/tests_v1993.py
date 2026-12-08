@@ -105,7 +105,7 @@ class ReceivableTests(SaleMixin, TestCase):
         html = render_to_string("sales/statement.html", {"c": self.customer, "rows": rows, "tot": tot,
                                                          "buckets": ar.BUCKETS, "today": timezone.localdate(),
                                                          "co": None})
-        self.assertIn("KARTU PIUTANG", html)
+        self.assertIn("STATEMENT OF ACCOUNT", html)
         self.assertIn(s.invoice.number, html)
         self.client.login(username="gudang", password=PASSWORD)
         self.assertEqual(self.client.get(reverse("receivable_list")).status_code, 403)

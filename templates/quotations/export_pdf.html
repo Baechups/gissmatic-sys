@@ -1,8 +1,8 @@
-{% load erp %}<!doctype html><html lang="id"><head><meta charset="utf-8"><title>{{ title }} {{ period }}</title>
+{% load erp %}<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ title|en }} {{ period }}</title>
 <style>
 @page { size: 330mm 215mm; margin: 12mm 12mm 14mm 12mm;
-  @bottom-left { content: "Dicetak {{ printed_at|date:'d-m-Y H:i' }} oleh {{ printed_by }}"; font: 7.5pt "Liberation Sans", sans-serif; color: #777; }
-  @bottom-right { content: "Halaman " counter(page) " / " counter(pages); font: 7.5pt "Liberation Sans", sans-serif; color: #777; } }
+  @bottom-left { content: "Printed {{ printed_at|date:'d-m-Y H:i' }} by {{ printed_by }}"; font: 7.5pt "Liberation Sans", sans-serif; color: #777; }
+  @bottom-right { content: "Page " counter(page) " / " counter(pages); font: 7.5pt "Liberation Sans", sans-serif; color: #777; } }
 body { font-family: Carlito, Calibri, "Liberation Sans", sans-serif; font-size: 9.5pt; color: #000; }
 .kop img { width: 100%; max-width: 230mm; display: block; margin: 0 auto 3mm; }
 h1 { font-size: 15pt; margin: 0 0 1mm; }
@@ -17,12 +17,12 @@ tr.tot td { font-weight: bold; background: #d9f2f2; }
 tr { page-break-inside: avoid; }
 </style></head><body>
 <div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="">{% endif %}</div>
-<h1>{{ title }} — {{ period }}</h1>
-<p class="sub">{% for k, v in filters %}{{ k }}: <b>{{ v }}</b> · {% endfor %}<b>{{ n }}</b> penawaran · total <b>{{ total|rupiah }}</b></p>
-<table><thead><tr><th style="width:15%">Nomor</th><th style="width:8%">Berlaku s/d</th><th>Pelanggan</th><th style="width:13%">Attn</th><th style="width:5%">Cabang</th><th style="width:9%">Dibuat oleh</th><th style="width:10%">Nilai</th><th style="width:7%">Status</th><th style="width:10%">No. penjualan</th></tr></thead><tbody>
-{% for day in days %}<tr class="day"><td colspan="6">{{ day.label }} — {{ day.n }} penawaran</td><td class="n">{{ day.total|rupiah }}</td><td colspan="2"></td></tr>
-{% for x in day.rows %}<tr><td>{{ x.number }}</td><td>{{ x.valid_until|tgl }}</td><td>{{ x.customer_name }}</td><td>{{ x.attn|default:"–" }}</td><td>{{ x.branch.code|default:"–" }}</td><td>{{ x.created_by.get_full_name|default:x.created_by.username }}</td><td class="n">{{ x.subtotal|rupiah }}</td><td>{{ x.get_status_display }}</td><td>{{ x.sale.number|default:"" }}</td></tr>{% endfor %}
-{% empty %}<tr><td colspan="9" style="text-align:center">Tidak ada penawaran untuk filter ini.</td></tr>{% endfor %}
-{% if days %}<tr class="tot"><td colspan="6">TOTAL — {{ n }} penawaran</td><td class="n">{{ total|rupiah }}</td><td colspan="2"></td></tr>{% endif %}
+<h1>{{ title|en }} — {{ period }}</h1>
+<p class="sub">{% for k, v in filters %}{{ k|en }}: <b>{{ v|en }}</b> · {% endfor %}<b>{{ n }}</b> quotations · total <b>{{ total|money }}</b></p>
+<table><thead><tr><th style="width:15%">Number</th><th style="width:8%">Valid until</th><th>Customer</th><th style="width:13%">Attn</th><th style="width:5%">Branch</th><th style="width:9%">Created by</th><th style="width:10%">Value</th><th style="width:7%">Status</th><th style="width:10%">Sales No.</th></tr></thead><tbody>
+{% for day in days %}<tr class="day"><td colspan="6">{{ day.label }} — {{ day.n }} quotations</td><td class="n">{{ day.total|money }}</td><td colspan="2"></td></tr>
+{% for x in day.rows %}<tr><td>{{ x.number }}</td><td>{{ x.valid_until|tgl }}</td><td>{{ x.customer_name }}</td><td>{{ x.attn|default:"–" }}</td><td>{{ x.branch.code|default:"–" }}</td><td>{{ x.created_by.get_full_name|default:x.created_by.username }}</td><td class="n">{{ x.subtotal|money }}</td><td>{{ x.get_status_display|en }}</td><td>{{ x.sale.number|default:"" }}</td></tr>{% endfor %}
+{% empty %}<tr><td colspan="9" style="text-align:center">No quotations for this filter.</td></tr>{% endfor %}
+{% if days %}<tr class="tot"><td colspan="6">TOTAL — {{ n }} quotations</td><td class="n">{{ total|money }}</td><td colspan="2"></td></tr>{% endif %}
 </tbody></table>
 </body></html>

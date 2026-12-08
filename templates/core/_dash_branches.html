@@ -1,2 +1,2 @@
 {# v1.10.111: pecahan per cabang di kartu penjualan — hanya Owner (core/dashboard.py by_branch) #}
-{% if rows %}<span class="kc-br">{% for b in rows %}<span><span class="kc-br-n"><i></i>{{ b.name }}</span><span class="kc-br-v"><small>Rp</small>{{ b.num.0 }} {{ b.num.1 }}</span><span class="kc-br-s">{{ b.count }} transaksi{% if b.pct is not None %} · {{ b.pct|floatformat:"0" }}%{% endif %}</span></span>{% endfor %}</span>{% endif %}
+{% if rows %}<span class="kc-br">{% for b in rows %}<span><span class="kc-br-n"><i></i>{{ b.name }}</span><span class="kc-br-v"><small>S$</small>{{ b.num.0 }} {{ b.num.1 }}</span><span class="kc-br-s">{{ b.count }} transaksi{% if b.pct is not None %} · {{ b.pct|floatformat:"0" }}%{% endif %}</span></span>{% endfor %}</span>{% endif %}

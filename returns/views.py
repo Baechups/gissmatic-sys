@@ -11,7 +11,7 @@ from core.branchscope import check_sale_branch, sales_branch_filter
 from core.exceptions import BusinessError
 from core.letterhead import letterhead
 from core.models import CompanySetting, Warehouse
-from core.money import to_decimal
+from core.money import format_money, to_decimal
 from core.permissions import can, capability_required
 from core.utils import paginate, parse_date
 from sales.models import Sale
@@ -48,7 +48,7 @@ def return_create(request, sale_pk):
             ret = services.create_return(request.user, sale.pk, {
                 "date": parse_date(post.get("date")) or timezone.localdate(), "warehouse": wh,
                 "reason": post.get("reason"), "settlement": post.get("settlement"), "book": post.get("book")}, lines)
-            messages.success(request, f"Nota kredit {ret.number} dibuat (Rp {ret.amount:,.0f}).".replace(",", "."))
+            messages.success(request, f"Nota kredit {ret.number} dibuat ({format_money(ret.amount)}).")
             return redirect("return_detail", pk=ret.pk)
         except Warehouse.DoesNotExist:
             messages.error(request, "Pilih gudang tujuan.")

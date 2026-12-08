@@ -104,7 +104,7 @@ The automated tests (`python manage.py test`) cover all the flows above, plus **
 
 ## 6. Important rules enforced
 
-- Money is stored as `NUMERIC(18,2)` and calculated with `Decimal`. Rounding to whole rupiah uses ROUND_HALF_UP per line and for tax.
+- Money is stored as `NUMERIC(18,2)` and calculated with `Decimal`. Amounts are in Singapore dollars (S$); rounding to the cent uses ROUND_HALF_UP per line and for tax.
 - Every stock change goes through a single function (`inventory/services.apply_movement`) with a row lock (`SELECT … FOR UPDATE`). The database also rejects negative stock (`CHECK`) and double deduction per sales line (`UNIQUE` constraint).
 - Forms use a one-time token to prevent double recording when a button is clicked repeatedly, and the button is disabled after the click.
 - Confirmed sales, payments, and stock movements cannot be deleted. Only cancellation or voiding with a reason is available. Django's built-in admin panel is deliberately turned off so this rule cannot be bypassed.
@@ -114,8 +114,8 @@ The automated tests (`python manage.py test`) cover all the flows above, plus **
 - **P1 price list** (menu Sales → Price List P1). Load your own list: `python manage.py import_pricelist <file.csv>`
   (2,384 types from PRICE FA 08 Feb 2024, PL FA CP including DCP & CP 3 June 2026, and NET PRICE INOVANCE 10 Sept 2024).
   Later updates: upload a PDF/Excel/CSV on the Price List page (Admin/Owner). Types are matched ignoring spaces/hyphens.
-- **Selling price = P1 × exchange rate × factor**, rounded up to Rp 1,000 (configurable). The EUR rate, default factor, and shipping cost
-  are entered on the quotation & sales forms; the price can still be typed manually. Shipping cost is included in the tax base/VAT (DPP/PPN) and shown on invoices & quotations.
+- **Selling price = P1 × exchange rate × factor**, rounded up to S$ 1,000 (configurable). The EUR rate, default factor, and shipping cost
+  are entered on the quotation & sales forms; the price can still be typed manually. Shipping cost is subject to GST and shown on invoices & quotations.
 - **Order list** (menu Stock → Order List) and **Goods received** (Stock → Barang Masuk): manual entry or upload of an Excel file in the DEL ORDER format.
   The upload is idempotent — the same file may be uploaded again; only new rows are added. Arrivals dated ≤ the "opening stock date limit"
   are recorded as history only. Initial history: `python manage.py import_del_order "DEL ORDER.xlsx" --cutoff 2026-10-21`.

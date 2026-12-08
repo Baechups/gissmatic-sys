@@ -194,12 +194,12 @@ class SaleFlowTests(SaleMixin, TestCase):
         self.assertEqual((s.subtotal, s.discount_total, s.total), (Decimal("4350000"), Decimal("100000"), Decimal("4250000")))
         self.assertEqual((l.discount_fixed, l.discount_amount, l.discount_percent, l.line_total),
                          (True, Decimal("100000"), Decimal("2.30"), Decimal("4250000")))    # 2,3% biasa = 100.050
-        # form ubah menampilkan lagi pilihan Rp dan angkanya; detail menampilkan rupiahnya
+        # form ubah menampilkan lagi pilihan S$ dan angkanya; detail menampilkan rupiahnya
         page = self.client.get(reverse("sale_form", args=[s.pk]))
         f = page.context["lines"].forms[0]
         self.assertEqual((f.initial["discount_type"], str(f.initial["discount_nominal"])), ("amt", "100000"))
-        self.assertContains(page, '<option value="amt" selected>Rp</option>', html=True)
-        self.assertContains(self.client.get(reverse("sale_detail", args=[s.pk])), "Rp 100.000")
+        self.assertContains(page, '<option value="amt" selected>S$</option>', html=True)
+        self.assertContains(self.client.get(reverse("sale_detail", args=[s.pk])), "S$ 100,000.00")
         # qty berubah: diskon rupiah tetap (per baris, bukan per pcs)
         data.update({"lines-0-qty": "2", "token": str(uuid.uuid4())})
         self.assertEqual(self.client.post(reverse("sale_form", args=[s.pk]), data).status_code, 302)
@@ -212,7 +212,7 @@ class SaleFlowTests(SaleMixin, TestCase):
         # melebihi nilai baris → ditolak, data tidak berubah
         data.update({"lines-0-discount_nominal": "8700001", "token": str(uuid.uuid4())})
         r = self.client.post(reverse("sale_form", args=[s.pk]), data)
-        self.assertContains(r, "diskon Rp melebihi nilai baris")
+        self.assertContains(r, "diskon S$ melebihi nilai baris")
         s.refresh_from_db()
         self.assertEqual(s.discount_total, Decimal("100000"))
         # kembali ke persen: angka rupiah diabaikan
@@ -229,7 +229,7 @@ class SaleFlowTests(SaleMixin, TestCase):
         l2 = s2.lines.get()
         self.assertEqual((l2.discount_percent, l2.discount_amount, s2.total), (Decimal("0.00"), Decimal("100"), Decimal("9999900")))
         from delivery.sj_excel import discount_row
-        self.assertEqual(discount_row(l2), ("DISKON", Decimal("-100")))   # faktur: harga asli + baris diskon (v1.10.101)
+        self.assertEqual(discount_row(l2), ("DISCOUNT", Decimal("-100")))   # faktur: harga asli + baris diskon (v1.10.101)
         with self.assertRaises(BusinessError):
             services.save_draft(self.users["sales"], {"date": timezone.localdate(), "customer": self.customer,
                                                       "warehouse": self.gsby, "tax_enabled": False, "customer_po": "", "notes": ""},
@@ -237,6 +237,7 @@ class SaleFlowTests(SaleMixin, TestCase):
                                   "discount_percent": Decimal("0"), "discount_nominal": Decimal("-1")}])
 
     def test_tax_without_rate_rejected(self):
+        CompanySetting.objects.filter(pk=CompanySetting.get().pk).update(tax_rate=Decimal("0"))
         with self.assertRaises(BusinessError):
             self.make_sale(tax=True)
 
@@ -857,12 +858,12 @@ class PricingLabelTests(TestCase):
         sale = NS(price_level=1, price_minus=Decimal("0"), price_up=Decimal("0"), eur_rate=Decimal("20900"))
         L = lambda **k: NS(**{"list_price": Decimal("100"), "list_currency": "EUR", "price_level": None,
                               "price_minus": None, "price_up": None, **k})
-        self.assertEqual(pricing_label(L(price_level=12, price_minus=Decimal("3.5")), sale), "P12-3,5x20900")
+        self.assertEqual(pricing_label(L(price_level=12, price_minus=Decimal("3.5")), sale), "P12-3.5x20900")
         self.assertEqual(pricing_label(L(price_level=13), sale), "P13x20900")
         self.assertEqual(pricing_label(L(price_level=9, price_up=Decimal("3")), sale), "Up3% P9x20900")
-        self.assertEqual(pricing_label(L(list_currency="IDR", price_minus=Decimal("30")), sale), "PNET-30%")
+        self.assertEqual(pricing_label(L(list_currency="SGD", price_minus=Decimal("30")), sale), "PNET-30%")
         self.assertEqual(pricing_label(L(list_price=None), sale), "MANUAL")
-        self.assertEqual(pricing_label(L(price_level=7), sale, NS(ship_per_unit=Decimal("2000"))), "P7x20900+2RB/PC")
+        self.assertEqual(pricing_label(L(price_level=7), sale, NS(ship_per_unit=Decimal("2000"))), "P7x20900+2000/PC")
 
 
 class SaleDetailPricingTests(SaleMixin, TestCase):
@@ -881,10 +882,10 @@ class SaleDetailPricingTests(SaleMixin, TestCase):
         self.client.login(username="sales", password=PASSWORD)
         r = self.client.get(reverse("sale_detail", args=[s.pk]))
         self.assertContains(r, "<th>Pricing</th>", html=False)
-        self.assertContains(r, "P12-3,5x20900+2RB/PC")
-        self.assertContains(r, "P1 EUR 34,9 · faktor 0,5465")
+        self.assertContains(r, "P12-3.5x20900+2000/PC")
+        self.assertContains(r, "P1 EUR 34.9 · faktor 0,5465")
         self.assertContains(r, "Dasar harga")
-        self.assertContains(r, "Kurs EUR <b>20.900</b>")
+        self.assertContains(r, "Kurs EUR <b>20,900</b>")
 
     def test_manual_price_without_p1(self):
         s = self.make_sale(qty="1")

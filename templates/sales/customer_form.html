@@ -3,7 +3,7 @@
 <div class="page-head"><h1>{% if obj %}Ubah pelanggan{% else %}Tambah pelanggan{% endif %}</h1><div class="actions"><a class="btn" href="{% url 'customer_list' %}">Kembali</a></div></div>
 <div class="panel" style="max-width:1000px"><form method="post">{% csrf_token %}{% include "partials/form_errors.html" %}
 <div class="form-grid">{% field form.name %}{% field form.letter_name %}{% field form.city %}{% field form.phone label="Telepon kantor" %}{% field form.email label="Email kantor" %}{% field form.payment_terms_days %}<div class="full">{% field form.address %}</div><div>{% field form.is_active %}</div></div>
-<h3 style="margin:1rem 0 .4rem">Data pajak (e-Faktur Coretax)</h3><div class="form-grid">{% field form.npwp %}{% field form.nitku %}{% field form.npwp_name %}<div class="full">{% field form.npwp_address %}</div></div>
+<div class="form-grid">{% field form.uen %}{% field form.billing_name %}</div>
 
 <div data-formset="contacts">
 <div class="panel-head" style="margin-top:1rem"><h2>Kontak / Attn</h2><span class="muted" style="font-size:.85rem">Bisa banyak orang. Yang dicentang <b>Utama</b> otomatis terpilih di penawaran baru.</span></div>

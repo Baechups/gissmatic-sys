@@ -60,13 +60,13 @@ class ParserTests(TestCase):
         rows = parse_inovance_pdf_text(INV_TEXT, "INOVANCE")
         self.assertEqual(len(rows), 4)
         self.assertEqual(rows[0]["price"], Decimal("2588250"))
-        self.assertEqual(rows[0]["currency"], "IDR")
+        self.assertEqual(rows[0]["currency"], "SGD")
         self.assertNotEqual(norm_sku(rows[1]["sku"]), norm_sku(rows[2]["sku"]))  # MD290T1.1G ≠ MD290T11G
         self.assertEqual(rows[3]["note"], "INDENT 12 W")
 
     def test_sell_price_rounds_up(self):
         self.assertEqual(services.sell_price(Decimal("421"), "EUR", 17300, Decimal("1.3"), 1000), Decimal("9469000"))
-        self.assertEqual(services.sell_price(Decimal("2588250"), "IDR", 17300, Decimal("1.1"), 1000), Decimal("2848000"))
+        self.assertEqual(services.sell_price(Decimal("2588250"), "SGD", 17300, Decimal("1.1"), 1000), Decimal("2848000"))
         self.assertEqual(services.sell_price(Decimal("100"), "EUR", 17300, 1, 1000), Decimal("1730000"))
 
     def test_level_factor_matches_cal_sheet(self):
@@ -121,17 +121,19 @@ class PriceInSalesTests(Fixtures, TestCase):
         self.assertEqual(by["6AV2123-2DB03-0AX0"]["pl"]["p1"], "421")
         self.assertTrue(by["6AV2123-2JB03-0AX0"]["new"])          # belum di katalog
         r = self.client.get(reverse("product_search"), {"q": "MD290T1.1"}).json()["results"]
-        self.assertEqual(r[0]["pl"]["cur"], "IDR")
+        self.assertEqual(r[0]["pl"]["cur"], "SGD")
 
     def test_gudang_cannot_see_pricelist(self):
         self.client.login(username="gudang", password=PASSWORD)
         self.assertEqual(self.client.get(reverse("pricelist")).status_code, 403)
         self.client.login(username="sales", password=PASSWORD)
+        from core.models import CompanySetting
+        co = CompanySetting.get(); co.price_round_to = 1000; co.save()
         r = self.client.get(reverse("pricelist"), {"q": "6AV2123-2DB03", "kurs": "17300", "level": "4", "minus": "1"})
-        self.assertContains(r, "6.183.000")
+        self.assertContains(r, "6,183,000.00")
         self.assertContains(r, "P4 −1%")
         r = self.client.get(reverse("pricelist"), {"q": "6AV2123-2DB03", "kurs": "17300", "level": "0", "faktor": "1.3"})
-        self.assertContains(r, "9.469.000")
+        self.assertContains(r, "9,469,000.00")
         self.assertEqual(self.client.get(reverse("pricelist_upload")).status_code, 403)  # unggah hanya Admin/Owner
 
     def test_sale_with_pricelist_item_shipping_and_factor(self):
@@ -158,7 +160,7 @@ class PriceInSalesTests(Fixtures, TestCase):
         self.assertEqual(s.taxable_amount, Decimal("60466000"))
         self.assertEqual(s.tax_amount, Decimal("6651260"))
         r = self.client.get(reverse("invoice_detail", args=[inv.pk]))
-        self.assertContains(r, "Ongkos kirim")
+        self.assertContains(r, "Freight")
 
     def test_quotation_shipping_and_convert_creates_pricelist_product(self):
         from quotations import services as qs
@@ -167,7 +169,7 @@ class PriceInSalesTests(Fixtures, TestCase):
              "eur_rate": Decimal("17300"), "price_factor": Decimal("1.2")}
         q, _ = qs.save_quotation(self.users["sales"], h, [
             {"product": None, "type_code": "MD520-4T110S-INT", "qty": 1, "unit_price": 68424000,
-             "list_price": Decimal("57019700"), "list_currency": "IDR", "price_factor": Decimal("1.2")},
+             "list_price": Decimal("57019700"), "list_currency": "SGD", "price_factor": Decimal("1.2")},
             {"product": None, "type_code": "JASA-SETTING", "qty": 1, "unit_price": 500000}])
         self.assertEqual(q.grand_total, q.subtotal + Decimal("75000"))
         self.client.login(username="sales", password=PASSWORD)

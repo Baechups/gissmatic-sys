@@ -8,31 +8,31 @@
 {% for w in dash_cards %}<div class="dw" data-w="{{ w.key }}" data-s="{{ w.size }}" data-label="{{ w.label }}">
 {% if w.key == "penjualan" %}{% with c=mx_cards.sales %}
 <a class="kc" href="{% url 'sale_list' %}"><span class="kc-k">Penjualan bulan ini <em>Rincian ›</em></span>
-  <span class="kc-v"><small>Rp</small>{{ c.num.0 }} {{ c.num.1 }}</span>
+  <span class="kc-v"><small>S$</small>{{ c.num.0 }} {{ c.num.1 }}</span>
   <span class="kc-s">{% if c.delta is not None %}<em class="mx-badge {% if c.delta >= 0 %}up{% else %}down{% endif %}">{% if c.delta >= 0 %}+{% endif %}{{ c.delta|floatformat:"0" }}%</em> vs {{ c.prev }} · {% endif %}<b>{{ c.count }}</b> transaksi</span>
   {% include "core/_dash_branches.html" with rows=c.branches %}
   <span class="kc-spark" aria-hidden="true">{% for h in c.spark %}<i style="height:{{ h }}%"></i>{% endfor %}</span></a>{% endwith %}
 {% elif w.key == "harian" %}{% with c=mx_daily %}
 <a class="kc" href="{% url 'sale_list' %}?date_from={{ c.iso }}&amp;date_to={{ c.iso }}"><span class="kc-k">Penjualan harian <em>Rincian ›</em></span>
-  <span class="dd-top"><span><span class="kc-s">Hari ini · {{ c.today }}</span><span class="kc-v"><small>Rp</small>{{ c.num.0 }} {{ c.num.1 }}</span></span>
-    <span class="kc-s">{% if c.delta is not None %}<em class="mx-badge {% if c.delta >= 0 %}up{% else %}down{% endif %}">{% if c.delta >= 0 %}+{% endif %}{{ c.delta|floatformat:"0" }}%</em> vs kemarin (Rp {{ c.prev.0 }} {{ c.prev.1 }}) · {% else %}Kemarin tidak ada penjualan · {% endif %}<b>{{ c.count }}</b> transaksi</span></span>
+  <span class="dd-top"><span><span class="kc-s">Hari ini · {{ c.today }}</span><span class="kc-v"><small>S$</small>{{ c.num.0 }} {{ c.num.1 }}</span></span>
+    <span class="kc-s">{% if c.delta is not None %}<em class="mx-badge {% if c.delta >= 0 %}up{% else %}down{% endif %}">{% if c.delta >= 0 %}+{% endif %}{{ c.delta|floatformat:"0" }}%</em> vs kemarin (S$ {{ c.prev.0 }} {{ c.prev.1 }}) · {% else %}Kemarin tidak ada penjualan · {% endif %}<b>{{ c.count }}</b> transaksi</span></span>
   {% include "core/_dash_branches.html" with rows=c.branches %}
-  <span class="dd-bars" aria-hidden="true">{% for d in c.days %}<span class="b{% if d.now %} now{% endif %}" title="{{ d.day }} {{ d.date|date:'j/n' }}: {{ d.value|rupiah }} · {{ d.count }} transaksi"><em>{{ d.mil }}</em><i style="height:{{ d.h }}%"></i><span><small>{{ d.day }} </small>{{ d.date.day }}</span></span>{% endfor %}</span>
-  <span class="dd-foot"><span>14 hari terakhir · angka dalam juta</span><span>Rata-rata/hari kerja <b>Rp {{ c.avg.0 }} {{ c.avg.1 }}</b></span>{% if c.best %}<span>Tertinggi <b>{{ c.best.label }} · Rp {{ c.best.num.0 }} {{ c.best.num.1 }}</b></span>{% endif %}</span></a>{% endwith %}
+  <span class="dd-bars" aria-hidden="true">{% for d in c.days %}<span class="b{% if d.now %} now{% endif %}" title="{{ d.day }} {{ d.date|date:'j/n' }}: {{ d.value|money }} · {{ d.count }} transaksi"><em>{{ d.mil }}</em><i style="height:{{ d.h }}%"></i><span><small>{{ d.day }} </small>{{ d.date.day }}</span></span>{% endfor %}</span>
+  <span class="dd-foot"><span>14 hari terakhir · angka dalam ribu</span><span>Rata-rata/hari kerja <b>S$ {{ c.avg.0 }} {{ c.avg.1 }}</b></span>{% if c.best %}<span>Tertinggi <b>{{ c.best.label }} · S$ {{ c.best.num.0 }} {{ c.best.num.1 }}</b></span>{% endif %}</span></a>{% endwith %}
 {% elif w.key == "pembayaran" %}{% with c=mx_cards.paid %}
 <a class="kc" href="{% url 'payment_list' %}"><span class="kc-k">Pembayaran masuk <em>Rincian ›</em></span>
-  <span class="kc-v"><small>Rp</small>{{ c.num.0 }} {{ c.num.1 }}</span>
+  <span class="kc-v"><small>S$</small>{{ c.num.0 }} {{ c.num.1 }}</span>
   <span class="kc-s">{% if c.pct is not None %}<b>{{ c.pct|floatformat:"0" }}%</b> dari penjualan bulan ini · {% endif %}{{ c.count }} pembayaran</span>
   <span class="kc-spark" aria-hidden="true">{% for h in c.spark %}<i style="height:{{ h }}%"></i>{% endfor %}</span></a>{% endwith %}
 {% elif w.key == "piutang" %}{% with c=mx_cards.recv %}
 <a class="kc" href="{% url 'receivable_list' %}"><span class="kc-k">Piutang <em>Rincian ›</em></span>
-  <span class="kc-v"><small>Rp</small>{{ c.num.0 }} {{ c.num.1 }}</span>
+  <span class="kc-v"><small>S$</small>{{ c.num.0 }} {{ c.num.1 }}</span>
   <span class="kc-s"><b>{{ c.count }}</b> transaksi belum lunas</span>
-  <span class="kc-s">{% if c.late_n %}<em class="mx-badge down">Lewat jatuh tempo</em> Rp {{ c.late.0 }} {{ c.late.1 }} · {{ c.late_n }} trx{% else %}<em class="mx-badge up">Tidak ada yang lewat jatuh tempo</em>{% endif %}</span></a>{% endwith %}
+  <span class="kc-s">{% if c.late_n %}<em class="mx-badge down">Lewat jatuh tempo</em> S$ {{ c.late.0 }} {{ c.late.1 }} · {{ c.late_n }} trx{% else %}<em class="mx-badge up">Tidak ada yang lewat jatuh tempo</em>{% endif %}</span></a>{% endwith %}
 {% elif w.key == "kpi" %}
   <div class="mx-kpis mx-kpis-few">{% for k in mx_kpis %}
     <a class="mx-kpi" href="{% url k.href %}"><span class="mx-k">{{ k.label }}</span>
-      <span class="mx-v">{% if k.unit and k.unit != "%" and k.unit != "barang" %}<small class="mx-rp">Rp</small>{% endif %}{{ k.num }}<small>{{ k.unit }}</small>{% if k.badge %}<em class="mx-badge {{ k.tone }}">{{ k.badge }}</em>{% endif %}</span></a>{% endfor %}
+      <span class="mx-v">{% if k.unit and k.unit != "%" and k.unit != "barang" %}<small class="mx-rp">S$</small>{% endif %}{{ k.num }}<small>{{ k.unit }}</small>{% if k.badge %}<em class="mx-badge {{ k.tone }}">{{ k.badge }}</em>{% endif %}</span></a>{% endfor %}
   </div>
 {% elif w.key == "arus" %}
   <div class="mx-card mx-main">
@@ -49,15 +49,15 @@
       {% else %}<p class="mx-empty">Belum ada penjualan.</p>{% endif %}</div>
 {% elif w.key == "umur" %}
     <div class="mx-card"><div class="mx-head"><h3>Umur Piutang</h3><a class="mx-sub" href="{% url 'receivable_list' %}">Rincian ›</a></div>
-      <p class="mx-big">{% if mx_aging.total %}<small class="mx-rp">Rp</small>{{ mx_aging.total|rupiah_short }}{% else %}Tidak ada piutang{% endif %}</p>
-      <div class="mx-stack">{% for r in mx_aging.rows %}{% if r.pct %}<i style="width:{{ r.pct|stringformat:'s' }}%;background:{{ r.color }}" title="{{ r.label }}: {{ r.value|rupiah }}"></i>{% endif %}{% endfor %}</div>
-      <ul class="mx-list">{% for r in mx_aging.rows %}<li><span class="mx-dot" style="background:{{ r.color }}"></span><span>{{ r.label }}</span><b>{{ r.value|rupiah_short }}</b><em>{{ r.pct|floatformat:0 }}%</em></li>{% endfor %}</ul></div>
+      <p class="mx-big">{% if mx_aging.total %}<small class="mx-rp">S$</small>{{ mx_aging.total|money_short }}{% else %}Tidak ada piutang{% endif %}</p>
+      <div class="mx-stack">{% for r in mx_aging.rows %}{% if r.pct %}<i style="width:{{ r.pct|stringformat:'s' }}%;background:{{ r.color }}" title="{{ r.label }}: {{ r.value|money }}"></i>{% endif %}{% endfor %}</div>
+      <ul class="mx-list">{% for r in mx_aging.rows %}<li><span class="mx-dot" style="background:{{ r.color }}"></span><span>{{ r.label }}</span><b>{{ r.value|money_short }}</b><em>{{ r.pct|floatformat:0 }}%</em></li>{% endfor %}</ul></div>
 {% elif w.key == "kategori" %}
     <div class="mx-card"><div class="mx-head"><h3>Penjualan per Kategori</h3><span class="mx-sub">12 bulan</span></div>
       <ul class="mx-hbars">{% for r in mx_cat.rows %}<li><div class="mx-hl"><span>{{ r.name }}</span><em>{{ r.pct|floatformat:0 }}%</em></div><div class="mx-track"><i style="width:{{ r.pct|stringformat:'s' }}%"></i></div></li>{% empty %}<li class="mx-empty">Belum ada penjualan.</li>{% endfor %}</ul></div>
 {% elif w.key == "kas" %}
     <div class="mx-card"><div class="mx-head"><h3>Pengeluaran Kas</h3><span class="mx-sub">bulan ini</span></div>
-      <p class="mx-big">{% if mx_cash.total %}<small class="mx-rp">Rp</small>{{ mx_cash.total|rupiah_short }}{% else %}Belum ada{% endif %}</p>
+      <p class="mx-big">{% if mx_cash.total %}<small class="mx-rp">S$</small>{{ mx_cash.total|money_short }}{% else %}Belum ada{% endif %}</p>
       <ul class="mx-hbars">{% for r in mx_cash.rows %}<li><div class="mx-hl"><span>{{ r.name }}</span><em>{{ r.pct|floatformat:0 }}%</em></div><div class="mx-track two"><i style="width:{{ r.pct|stringformat:'s' }}%"></i></div></li>{% endfor %}</ul></div>
 {% elif w.key == "followup" %}
 <div class="panel followup-card"><div class="panel-head"><h2>Penawaran perlu follow up</h2><span class="badge {% if followups %}b-warn{% else %}b-ok{% endif %}">{{ followups|length }}</span><div class="actions"><a class="btn btn-sm" href="{% url 'quotation_list' %}?followup=1">Lihat daftar</a></div></div>
@@ -70,7 +70,7 @@
 {% elif w.key == "transaksi" %}
 <div class="panel"><div class="panel-head"><h2>Transaksi Terbaru</h2><div class="actions"><a class="btn btn-sm" href="{% url 'sale_list' %}">Semua</a></div></div>
 <div class="table-wrap"><table class="table responsive"><thead><tr><th>Tanggal</th><th>Nomor</th><th>{% translate "Pelanggan" context "satu" %}</th><th class="num">Total</th><th>Status</th></tr></thead><tbody>
-{% for s in recent_sales %}<tr><td data-label="Tanggal">{{ s.date|tgl }}</td><td data-label="Nomor"><a href="{% url 'sale_detail' s.pk %}"><b>{{ s.number }}</b></a></td><td data-label="Pelanggan">{{ s.customer_name }}</td><td data-label="Total" class="num"><b>{{ s.total|rupiah }}</b></td><td data-label="Status">{% include "partials/sale_status.html" %} {% include "partials/pay_status.html" %}</td></tr>
+{% for s in recent_sales %}<tr><td data-label="Tanggal">{{ s.date|tgl }}</td><td data-label="Nomor"><a href="{% url 'sale_detail' s.pk %}"><b>{{ s.number }}</b></a></td><td data-label="Pelanggan">{{ s.customer_name }}</td><td data-label="Total" class="num"><b>{{ s.total|money }}</b></td><td data-label="Status">{% include "partials/sale_status.html" %} {% include "partials/pay_status.html" %}</td></tr>
 {% empty %}<tr><td colspan="5" class="empty">Belum ada transaksi.</td></tr>{% endfor %}</tbody></table></div></div>
 {% elif w.key == "stok" %}
 <div class="panel"><div class="panel-head"><h2>Stok rendah</h2><span class="badge {% if low_stock_n %}b-err{% else %}b-ok{% endif %}">{{ low_stock_n }}</span><div class="actions"><a class="btn btn-sm" href="{% url 'low_stock' %}">Semua</a></div></div>

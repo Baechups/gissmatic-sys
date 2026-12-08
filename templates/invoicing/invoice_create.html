@@ -14,8 +14,8 @@
     <p class="muted" style="font-size:.82rem;margin-top:0">Termin tersimpan untuk {{ sale.customer_name }}: {% if customer_terms is not None %}<b>{{ customer_terms }} hari</b>{% else %}belum ada (memakai default perusahaan {{ co.payment_terms_days }} hari){% endif %}.</p>
     <h2 style="margin-top:1rem">Pajak</h2>
     <div class="form-grid"><div>{% field form.tax_enabled label=co.tax_name|add:" — kenakan pajak" %}</div>{% field form.tax_rate %}</div>
-    {% if tax_locked %}<p class="muted" style="font-size:.82rem;margin-top:-.4rem">Penjualan ini punya beberapa invoice (per surat jalan) — PPN harus sama dengan invoice lainnya.</p>{% endif %}
-    <p class="muted" style="font-size:.82rem;margin-top:0">Harga di penjualan dianggap belum termasuk PPN. PPN dihitung dari DPP (subtotal setelah diskon) dan dibulatkan ke rupiah.</p>
+    {% if tax_locked %}<p class="muted" style="font-size:.82rem;margin-top:-.4rem">Penjualan ini punya beberapa invoice (per surat jalan) — GST harus sama dengan invoice lainnya.</p>{% endif %}
+    <p class="muted" style="font-size:.82rem;margin-top:0">Harga di penjualan dianggap belum termasuk GST. GST dihitung dari DPP (subtotal setelah diskon) dan dibulatkan ke sen.</p>
     <h2 style="margin-top:1rem">Pembayaran</h2>
     {% field form.bank_info help="Terisi dari Pengaturan Perusahaan; ubah bila invoice ini memakai rekening lain." %}
     {% field form.payment_notes %}{% field form.notes %}
@@ -27,22 +27,22 @@
   <div class="panel">
     <h2>Ringkasan tagihan{% if delivery %} <small class="muted" style="font-weight:400">— barang di surat jalan {{ delivery.number }}</small>{% endif %}</h2>
     <div class="table-wrap"><table class="table"><thead><tr><th>Barang</th><th class="num">Qty</th><th class="num">Jumlah</th></tr></thead><tbody>
-    {% for l in lines %}<tr><td>{{ l.product_sku }}<br><small class="muted">{{ l.product_name|truncatechars:50 }}</small></td><td class="num">{{ l.qty|qty }} {{ l.unit }}</td><td class="num">{{ l.line_total|rupiah }}</td></tr>{% endfor %}
+    {% for l in lines %}<tr><td>{{ l.product_sku }}<br><small class="muted">{{ l.product_name|truncatechars:50 }}</small></td><td class="num">{{ l.qty|qty }} {{ l.unit }}</td><td class="num">{{ l.line_total|money }}</td></tr>{% endfor %}
     </tbody></table></div>
     <div class="totals" style="max-width:none;margin-top:.6rem">
-      <div class="row"><span>Subtotal</span><span>{{ amt.subtotal|rupiah }}</span></div>
-      {% if amt.discount_total %}<div class="row"><span>Diskon</span><span>- {{ amt.discount_total|rupiah }}</span></div>{% endif %}
-      {% if amt.shipping_cost %}<div class="row"><span>Ongkos kirim</span><span>{{ amt.shipping_cost|rupiah }}</span></div>{% endif %}
-      <div class="row"><span>DPP</span><span>{{ amt.taxable_amount|rupiah }}</span></div>
-      <div class="row" id="p-tax-row"><span id="p-tax-label">{{ co.tax_name }}</span><span id="p-tax">Rp 0</span></div>
-      <div class="row grand"><span>Total invoice</span><span id="p-total">{{ amt.total|rupiah }}</span></div>
-      {% if sale.amount_paid and not delivery %}<div class="row"><span>Sudah dibayar</span><span>- {{ sale.amount_paid|rupiah }}</span></div>{% endif %}
+      <div class="row"><span>Subtotal</span><span>{{ amt.subtotal|money }}</span></div>
+      {% if amt.discount_total %}<div class="row"><span>Diskon</span><span>- {{ amt.discount_total|money }}</span></div>{% endif %}
+      {% if amt.shipping_cost %}<div class="row"><span>Ongkos kirim</span><span>{{ amt.shipping_cost|money }}</span></div>{% endif %}
+      <div class="row"><span>DPP</span><span>{{ amt.taxable_amount|money }}</span></div>
+      <div class="row" id="p-tax-row"><span id="p-tax-label">{{ co.tax_name }}</span><span id="p-tax">S$ 0.00</span></div>
+      <div class="row grand"><span>Total invoice</span><span id="p-total">{{ amt.total|money }}</span></div>
+      {% if sale.amount_paid and not delivery %}<div class="row"><span>Sudah dibayar</span><span>- {{ sale.amount_paid|money }}</span></div>{% endif %}
     </div>
   </div>
 </div>
-{% if edit %}<div class="callout">Mengubah invoice <b>tidak</b> mengubah barang, qty, harga, atau stok (itu dari penjualan). PPN yang diubah menghitung ulang total — tidak boleh lebih kecil dari pembayaran yang sudah masuk. Semua perubahan tercatat di Audit Log (sebelum → sesudah).</div>
+{% if edit %}<div class="callout">Mengubah invoice <b>tidak</b> mengubah barang, qty, harga, atau stok (itu dari penjualan). GST yang diubah menghitung ulang total — tidak boleh lebih kecil dari pembayaran yang sudah masuk. Semua perubahan tercatat di Audit Log (sebelum → sesudah).</div>
 <div class="form-actions"><button class="btn btn-primary" type="submit">Simpan perubahan</button> <a class="btn" href="{% url 'invoice_detail' edit.pk %}">Batal</a></div>{% else %}
-<div class="callout">Total transaksi mengikuti pilihan PPN di atas; bila salah, invoice bisa diubah lewat tombol Ubah di halaman invoice. Membuat, mencetak, atau mengunduh invoice tidak mengubah stok.</div>
+<div class="callout">Total transaksi mengikuti pilihan GST di atas; bila salah, invoice bisa diubah lewat tombol Ubah di halaman invoice. Membuat, mencetak, atau mengunduh invoice tidak mengubah stok.</div>
 <div class="form-actions"><button class="btn btn-primary" type="submit">Buat invoice</button></div>{% endif %}
 </form>
 {% endblock %}
@@ -53,7 +53,7 @@
   var invDate = document.getElementById("id_invoice_date"), terms = document.getElementById("id_terms_days"),
       due = document.getElementById("id_due_date"), taxOn = document.getElementById("id_tax_enabled"),
       rate = document.getElementById("id_tax_rate");
-  function rp(n) { return "Rp " + Math.round(n).toLocaleString("id-ID"); }
+  function rp(n) { return "S$ " + (n).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function calcDue() {
     var d = invDate.value, t = parseInt(terms.value, 10);
     if (!d || isNaN(t)) return;
@@ -64,9 +64,9 @@
   function calcTax() {
     var on = taxOn.checked, r = parseFloat(String(rate.value).replace(",", ".")) || 0;
     rate.disabled = !on;
-    var tax = on ? Math.round(dpp * r / 100 + 1e-9) : 0;
+    var tax = on ? (Math.round((dpp * r / 100 + 1e-9) * 100) / 100) : 0;
     document.getElementById("p-tax-row").style.display = on ? "" : "none";
-    document.getElementById("p-tax-label").textContent = "{{ co.tax_name|escapejs }} " + (r ? r.toLocaleString("id-ID") + "%" : "");
+    document.getElementById("p-tax-label").textContent = "{{ co.tax_name|escapejs }} " + (r ? r.toLocaleString("en-SG") + "%" : "");
     document.getElementById("p-tax").textContent = rp(tax);
     document.getElementById("p-total").textContent = rp(dpp + tax);
   }

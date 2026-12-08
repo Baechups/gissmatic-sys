@@ -19,6 +19,6 @@
 {% endblock %}
 {% block scripts %}<script>
 (function(){var L=JSON.parse(document.getElementById("levels-data").textContent);var p=document.getElementById("id_product"),w=document.getElementById("id_warehouse"),box=document.getElementById("cur-stock");
-function upd(){var v=(L[p.value]||{})[w.value];if(p.value&&w.value){box.style.display="";box.textContent="Stok di sistem saat ini: "+(v===undefined?"0":Number(v).toLocaleString("id-ID"));}else box.style.display="none";}
+function upd(){var v=(L[p.value]||{})[w.value];if(p.value&&w.value){box.style.display="";box.textContent="Stok di sistem saat ini: "+(v===undefined?"0":Number(v).toLocaleString("en-SG"));}else box.style.display="none";}
 p.addEventListener("change",upd);w.addEventListener("change",upd);upd();})();
 </script>{% endblock %}

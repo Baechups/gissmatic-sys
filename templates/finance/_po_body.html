@@ -1,26 +1,26 @@
 {% load erp %}<div class="podoc{% if screen %} screen{% endif %}"{% if screen and not po.is_approved %} style="position:relative"{% endif %}>
-{% if screen and not po.is_approved %}<div class="po-wm">BELUM DISETUJUI</div>{% endif %}
-<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="Kop surat">{% endif %}</div>
+{% if screen and not po.is_approved %}<div class="po-wm">NOT YET APPROVED</div>{% endif %}
+<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
 <div class="body">
 <table class="kv">
   <tr><td class="k">To</td><td>: {{ po.supplier }}</td></tr>
   {% if po.supplier_attn %}<tr><td class="k">Attn</td><td>: {{ po.supplier_attn }}</td></tr>{% endif %}
   {% if po.supplier_phone %}<tr><td class="k">Phone No</td><td>: {{ po.supplier_phone }}</td></tr>{% endif %}
   {% if po.supplier_fax %}<tr><td class="k">Fax No</td><td>: {{ po.supplier_fax }}</td></tr>{% endif %}
-  <tr><td class="k">Date</td><td>: {{ po.date|tgl_panjang }}</td></tr>
+  <tr><td class="k">Date</td><td>: {{ po.date|tgl_doc }}</td></tr>
   <tr><td class="k">PO No</td><td>: {{ po.number }}</td></tr>
   <tr><td class="k">Subject</td><td>: {{ po.subject|default:"Purchase Order" }}</td></tr>
 </table>
 
 <table class="items">
-  <thead><tr><th style="width:6%">No</th><th>Description</th><th style="width:12%">Qty ({{ lines.0.uom|default:"Pc"|title }})</th><th style="width:15%">Price (Rp)</th><th style="width:16%">Total (Rp)</th></tr></thead>
+  <thead><tr><th style="width:6%">No</th><th>Description</th><th style="width:12%">Qty ({{ lines.0.uom|default:"Pc"|title }})</th><th style="width:15%">Price (S$)</th><th style="width:16%">Total (S$)</th></tr></thead>
   <tbody>
   {% for l in lines %}<tr><td class="c">{{ forloop.counter }}</td><td>{{ l.type_code }}{% if l.description and l.description != l.type_code %}<br>{{ l.description|linebreaksbr }}{% endif %}</td><td class="c">{{ l.qty|qty }}</td><td class="n">{{ l.unit_price|angka }}</td><td class="n">{{ l.line_total|angka }}</td></tr>{% endfor %}
   {% for _ in pad_rows %}<tr class="pad"><td></td><td></td><td></td><td></td><td></td></tr>{% endfor %}
   </tbody>
   <tfoot>
   <tr><td colspan="4">Total</td><td class="n">{{ po.subtotal|angka }}</td></tr>
-  {% if po.tax_enabled %}<tr><td colspan="4">PPN</td><td class="n">{{ po.tax_amount|angka }}</td></tr>
+  {% if po.tax_enabled %}<tr><td colspan="4">GST {{ po.tax_rate|floatformat:-2 }}%</td><td class="n">{{ po.tax_amount|angka }}</td></tr>
   <tr><td colspan="4">Grand Total</td><td class="n">{{ po.total|angka }}</td></tr>{% endif %}
   </tfoot>
 </table>
@@ -28,12 +28,12 @@
 <table class="note"><tr><td style="width:17mm">Note :</td><td><table>
   {% if po.franco %}<tr><td colspan="2">Franco {{ po.franco }}</td></tr>{% endif %}
   {% if po.delivery_term %}<tr><td colspan="2">{{ po.delivery_term }}</td></tr>{% endif %}
-  {% if po.tax_enabled and po.price_includes_tax %}<tr><td colspan="2">Harga sudah termasuk PPN</td></tr>{% endif %}
+  {% if po.tax_enabled and po.price_includes_tax %}<tr><td colspan="2">Prices are inclusive of GST</td></tr>{% endif %}
   {% if po.payment_term %}<tr><td style="width:31mm">Term of Payment</td><td>: {{ po.payment_term }}</td></tr>{% endif %}
   {% if po.delivery_to %}<tr><td style="width:31mm">Delivery address</td><td>: {{ po.delivery_to|linebreaksbr }}</td></tr>{% endif %}
 </table></td></tr></table>
 
-{% if note_rows %}<div class="nt"><h3>NOTE TERBARU</h3><div class="box">{% for k, v in note_rows %}{% if k %}<table><tr><td style="width:22mm">{{ k }}</td><td style="width:6mm">:</td><td>{{ v }}</td></tr></table>{% else %}<div>{{ v }}</div>{% endif %}{% endfor %}</div></div>{% endif %}
+{% if note_rows %}<div class="nt"><h3>LATEST NOTE</h3><div class="box">{% for k, v in note_rows %}{% if k %}<table><tr><td style="width:22mm">{{ k }}</td><td style="width:6mm">:</td><td>{{ v }}</td></tr></table>{% else %}<div>{{ v }}</div>{% endif %}{% endfor %}</div></div>{% endif %}
 
-<div class="sign">Best Regards,<div class="space">{% if screen and not po.is_approved %}<span class="po-sig-wait">(tanda tangan, stempel &amp; nama yang menyetujui muncul setelah disetujui)</span>{% endif %}{% if po.stamp_data %}<img class="co-stamp" src="{{ po.stamp_data }}" alt="">{% endif %}{% if po.signature_data %}<img class="sig" src="{{ po.signature_data }}" alt="">{% endif %}</div>{% if po.is_approved or not screen %}{{ po.signer_name }}{% endif %}</div>
+<div class="sign">Best Regards,<div class="space">{% if screen and not po.is_approved %}<span class="po-sig-wait">(signature, stamp &amp; approver's name appear after approval)</span>{% endif %}{% if po.stamp_data %}<img class="co-stamp" src="{{ po.stamp_data }}" alt="">{% endif %}{% if po.signature_data %}<img class="sig" src="{{ po.signature_data }}" alt="">{% endif %}</div>{% if po.is_approved or not screen %}{{ po.signer_name }}{% endif %}</div>
 </div></div>

@@ -254,14 +254,14 @@ msgstr "Daily sales"
 msgid "Hari ini ·"
 msgstr "Today ·"
 
-msgid "vs kemarin (Rp"
-msgstr "vs yesterday (Rp"
+msgid "vs kemarin (S$"
+msgstr "vs yesterday (S$"
 
 msgid "Kemarin tidak ada penjualan ·"
 msgstr "No sales yesterday ·"
 
-msgid "14 hari terakhir · angka dalam juta"
-msgstr "Last 14 days · figures in millions (jt)"
+msgid "14 hari terakhir · angka dalam ribu"
+msgstr "Last 14 days · figures in thousands"
 
 msgid "Rata-rata/hari kerja"
 msgstr "Average/working day"
@@ -1147,8 +1147,8 @@ msgstr "Next quotation number (Jakarta)"
 msgid "Kota di surat"
 msgstr "City on letters"
 
-msgid "Kurs EUR (Rp)"
-msgstr "EUR exchange rate (Rp)"
+msgid "Kurs EUR (S$)"
+msgstr "EUR exchange rate (S$)"
 
 msgid "Kurs terakhir diubah"
 msgstr "Exchange rate last changed"
@@ -1168,8 +1168,8 @@ msgstr "Default minus (%)"
 msgid "Up default (%)"
 msgstr "Default Up (%)"
 
-msgid "Pembulatan harga ke atas (Rp)"
-msgstr "Round price up to (Rp)"
+msgid "Pembulatan harga ke atas (S$)"
+msgstr "Round price up to (S$)"
 
 msgid "Masa garansi (bulan)"
 msgstr "Warranty period (months)"
@@ -1665,8 +1665,8 @@ msgid "Status pengiriman"
 msgstr "Delivery status"
 
 # ---- py_finance_1 ----
-msgid "Nominal (Rp)"
-msgstr "Amount (Rp)"
+msgid "Nominal (S$)"
+msgstr "Amount (S$)"
 
 msgid "Lampiran bukti (PDF/JPG/PNG)"
 msgstr "Proof attachment (PDF/JPG/PNG)"
@@ -1683,8 +1683,8 @@ msgstr "Attn, phone & fax are filled in automatically from the previous PO to th
 msgid "Ketersediaan"
 msgstr "Availability"
 
-msgid "PPN (%)"
-msgstr "VAT (PPN) (%)"
+msgid "GST (%)"
+msgstr "GST (%)"
 
 msgid "Pilih alamat → terisi otomatis, masih bisa diedit."
 msgstr "Choose an address → filled in automatically, still editable."
@@ -1731,8 +1731,8 @@ msgstr "Paid from"
 msgid "Tanggal tidak boleh di masa depan."
 msgstr "The date cannot be in the future."
 
-msgid "Isi tarif PPN, atau pilih Tanpa PPN."
-msgstr "Enter the VAT (PPN) rate, or choose No VAT (PPN)."
+msgid "Isi tarif GST, atau pilih Tanpa GST."
+msgstr "Enter the GST rate, or choose No GST."
 
 msgid "Minimal satu barang harus diisi."
 msgstr "At least one item is required."
@@ -1749,14 +1749,14 @@ msgstr "Cash out"
 msgid "Kas masuk"
 msgstr "Cash in"
 
-msgid "Belum termasuk PPN (+PPN)"
-msgstr "Excluding VAT (+PPN)"
+msgid "Belum termasuk GST (+GST)"
+msgstr "Excluding GST (+GST)"
 
-msgid "Sudah termasuk PPN"
-msgstr "Including VAT (PPN)"
+msgid "Sudah termasuk GST"
+msgstr "Including GST"
 
-msgid "Tanpa PPN"
-msgstr "No VAT (PPN)"
+msgid "Tanpa GST"
+msgstr "No GST"
 
 msgid "Mis. Barang Ready / Indent 4 minggu"
 msgstr "E.g. Items ready / Indent 4 weeks"
@@ -1776,8 +1776,8 @@ msgstr "Voucher no. / reference"
 msgid "Transaksi kas"
 msgstr "Cash transaction"
 
-msgid "Harga sudah termasuk PPN"
-msgstr "Price includes VAT (PPN)"
+msgid "Harga sudah termasuk GST"
+msgstr "Price includes GST"
 
 msgid "NOTE TERBARU"
 msgstr "LATEST NOTE"
@@ -1788,8 +1788,8 @@ msgstr "Supplier address"
 msgid "Waktu kirim"
 msgstr "Delivery time"
 
-msgid "Kenakan PPN"
-msgstr "Apply VAT (PPN)"
+msgid "Kenakan GST"
+msgstr "Apply GST"
 
 msgid "Penerimaan pelanggan"
 msgstr "Customer receipts"
@@ -1923,8 +1923,8 @@ msgstr "The PO branch cannot be changed after saving."
 msgid "Baris {}: qty harus lebih dari 0."
 msgstr "Row {0}: qty must be greater than 0."
 
-msgid "Nominal melebihi sisa tagihan (Rp {})."
-msgstr "The amount exceeds the remaining bill balance (Rp {0})."
+msgid "Nominal melebihi sisa tagihan (S$ {})."
+msgstr "The amount exceeds the remaining bill balance (S$ {0})."
 
 msgid "Pembayaran tagihan dibatalkan"
 msgstr "Bill payment cancelled"
@@ -1987,23 +1987,20 @@ msgid "Saldo akhir"
 msgstr "Closing balance"
 
 # ---- py_inv_ret_rma_price_1 ----
-msgid "tanpa PPN"
-msgstr "no VAT (PPN)"
+msgid "tanpa GST"
+msgstr "no GST"
 
 msgid "penjualan batal"
 msgstr "sale cancelled"
 
-msgid "NPWP pelanggan kosong / tidak 15–16 digit"
-msgstr "customer NPWP empty / not 15–16 digits"
-
 msgid "Tanggal invoice tidak boleh sebelum tanggal penjualan."
 msgstr "The invoice date cannot be before the sale date."
 
-msgid "Isi tarif PPN (lebih dari 0%) atau hilangkan centang PPN."
-msgstr "Enter the VAT (PPN) rate (more than 0%) or untick VAT (PPN)."
+msgid "Isi tarif GST (lebih dari 0%) atau hilangkan centang GST."
+msgstr "Enter the GST rate (more than 0%) or untick GST."
 
-msgid "Tarif PPN tidak valid."
-msgstr "Invalid VAT (PPN) rate."
+msgid "Tarif GST tidak valid."
+msgstr "Invalid GST rate."
 
 msgid "Total baru lebih kecil dari pembayaran yang sudah diterima."
 msgstr "The new total is less than the payments already received."
@@ -2038,11 +2035,11 @@ msgstr "Delivery note not found in this sale or already cancelled."
 msgid "Penjualan ini sudah punya invoice semua barang ({})."
 msgstr "This sale already has an invoice for all items ({0})."
 
-msgid "PPN harus sama dengan invoice sebelumnya di penjualan ini ({})."
-msgstr "VAT (PPN) must match the previous invoice of this sale ({0})."
+msgid "GST harus sama dengan invoice sebelumnya di penjualan ini ({})."
+msgstr "GST must match the previous invoice of this sale ({0})."
 
-msgid "PPN tidak bisa diubah: penjualan ini punya beberapa invoice (per surat jalan)."
-msgstr "VAT (PPN) cannot be changed: this sale has several invoices (per delivery note)."
+msgid "GST tidak bisa diubah: penjualan ini punya beberapa invoice (per surat jalan)."
+msgstr "GST cannot be changed: this sale has several invoices (per delivery note)."
 
 msgid "{}: sudah ada pembayaran — void pembayarannya dulu bila ingin menghapus"
 msgstr "{0}: payments already exist — void the payments first if you want to delete it"
@@ -2056,8 +2053,8 @@ msgstr "E.g. 0 = cash, 30, 45, 60. The due date is calculated automatically."
 msgid "Simpan termin ini sebagai default pelanggan"
 msgstr "Save this term as the customer's default"
 
-msgid "Tarif PPN (%)"
-msgstr "VAT (PPN) rate (%)"
+msgid "Tarif GST (%)"
+msgstr "GST rate (%)"
 
 msgid "Rekening tujuan pembayaran"
 msgstr "Bank account for payment"
@@ -2077,14 +2074,11 @@ msgstr "No invoices ticked yet."
 msgid "{} invoice dihapus. Penjualannya bisa dibuatkan invoice baru (nomor baru)."
 msgstr "{0} invoice(s) deleted. A new invoice (new number) can be created for the sale."
 
-msgid "Isi tarif PPN, atau hilangkan centang PPN."
-msgstr "Enter the VAT (PPN) rate, or untick VAT (PPN)."
+msgid "Isi tarif GST, atau hilangkan centang GST."
+msgstr "Enter the GST rate, or untick GST."
 
 msgid "Tidak dihapus —"
 msgstr "Not deleted —"
-
-msgid "Tidak ada invoice yang siap diekspor di masa pajak ini."
-msgstr "No invoices are ready to export in this tax period."
 
 msgid "Invoice {} dibuat."
 msgstr "Invoice {0} created."
@@ -2149,8 +2143,8 @@ msgstr "Unknown currency for {0}: {1}"
 msgid "File price list"
 msgstr "Price list file"
 
-msgid "PDF PRICE FA (EUR), PDF PRICE LIST CP TERBARU (EUR, kolom P1 terbaru), PDF NET PRICE INOVANCE (Rupiah), Excel PL FA CP, atau CSV."
-msgstr "PDF PRICE FA (EUR), PDF PRICE LIST CP TERBARU (EUR, latest P1 column), PDF NET PRICE INOVANCE (Rupiah), Excel PL FA CP, or CSV."
+msgid "PDF PRICE FA (EUR), PDF PRICE LIST CP TERBARU (EUR, kolom P1 terbaru), PDF NET PRICE INOVANCE (net price), Excel PL FA CP, atau CSV."
+msgstr "PDF PRICE FA (EUR), PDF PRICE LIST CP TERBARU (EUR, latest P1 column), PDF NET PRICE INOVANCE (net price), Excel PL FA CP, or CSV."
 
 msgid "Cek dulu saja (belum disimpan)"
 msgstr "Check only first (not saved yet)"
@@ -2206,8 +2200,8 @@ msgstr "Credit note cancelled: {0}"
 msgid "Nota kredit batal"
 msgstr "Credit note cancelled"
 
-msgid "Nilai retur Rp {} melebihi sisa tagihan Rp {}. Pilih Saldo kredit atau Refund."
-msgstr "Return value Rp {0} exceeds the outstanding balance of Rp {1}. Choose Customer credit balance or Refund."
+msgid "Nilai retur S$ {} melebihi sisa tagihan S$ {}. Pilih Saldo kredit atau Refund."
+msgstr "Return value S$ {0} exceeds the outstanding balance of S$ {1}. Choose Customer credit balance or Refund."
 
 msgid "Penjualan ini belum punya cabang — refund kas tidak bisa dicatat."
 msgstr "This sale has no branch yet — the cash refund cannot be recorded."
@@ -2233,8 +2227,8 @@ msgstr "Credit note {0} cancelled."
 msgid "Pilih gudang tujuan."
 msgstr "Choose the destination warehouse."
 
-msgid "Nota kredit {} dibuat (Rp {})."
-msgstr "Credit note {0} created (Rp {1})."
+msgid "Nota kredit {} dibuat (S$ {})."
+msgstr "Credit note {0} created (S$ {1})."
 
 msgid "Tanggal kirim (SJ)"
 msgstr "Delivery date (SJ)"
@@ -3073,8 +3067,8 @@ msgstr "Multiplication factor"
 msgid "Dipakai bila level harga = Manual."
 msgstr "Used when price level = Manual."
 
-msgid "Ongkos kirim (Rp)"
-msgstr "Shipping cost (Rp)"
+msgid "Ongkos kirim (S$)"
+msgstr "Shipping cost (S$)"
 
 msgid "Faktor"
 msgstr "Factor"
@@ -3109,8 +3103,8 @@ msgstr "Shipping cost cannot be negative."
 msgid "Isi harga"
 msgstr "Enter price"
 
-msgid "Ongkir / pc (Rp)"
-msgstr "Shipping / pc (Rp)"
+msgid "Ongkir / pc (S$)"
+msgstr "Shipping / pc (S$)"
 
 msgid "Harga wajib diisi."
 msgstr "Price is required."
@@ -3139,8 +3133,8 @@ msgstr "Type a customer name…"
 msgid "Judul project"
 msgstr "Project title"
 
-msgid "Bulatkan ke (Rp)"
-msgstr "Round to (Rp)"
+msgid "Bulatkan ke (S$)"
+msgstr "Round to (S$)"
 
 msgid "Material (hitungan)"
 msgstr "Material (calculated)"
@@ -3443,14 +3437,8 @@ msgstr "Discount %"
 msgid "Jenis diskon"
 msgstr "Discount type"
 
-msgid "Diskon Rp"
-msgstr "Discount Rp"
-
-msgid "NPWP harus 15 atau 16 digit."
-msgstr "NPWP must be 15 or 16 digits."
-
-msgid "NITKU harus 22 digit."
-msgstr "NITKU must be 22 digits."
+msgid "Diskon S$"
+msgstr "Discount S$"
 
 msgid "Nomor telepon tidak valid."
 msgstr "Invalid phone number."
@@ -3468,7 +3456,7 @@ msgid "Diskon tidak boleh minus."
 msgstr "Discount cannot be negative."
 
 msgid "Diskon rupiah"
-msgstr "Discount in rupiah"
+msgstr "Discount amount"
 
 msgid "SN (opsional, satu per baris)"
 msgstr "SN (optional, one per line)"
@@ -3536,12 +3524,6 @@ msgstr "Phone number"
 msgid "Nama kontak"
 msgstr "Contact name"
 
-msgid "Nama sesuai NPWP"
-msgstr "Name as per NPWP"
-
-msgid "Alamat sesuai NPWP"
-msgstr "Address as per NPWP"
-
 msgid "Termin pembayaran (hari)"
 msgstr "Payment terms (days)"
 
@@ -3592,12 +3574,6 @@ msgstr "Name printed on quotations, e.g. PT. BINA INDONESIA. Blank = customer na
 
 msgid "Dicetak di penawaran, mis. SURABAYA"
 msgstr "Printed on quotations, e.g. SURABAYA"
-
-msgid "15 atau 16 digit — untuk export e-Faktur Coretax"
-msgstr "15 or 16 digits — for the e-Faktur Coretax export"
-
-msgid "22 digit. Kosong = NPWP + 000000 (pusat)"
-msgstr "22 digits. Blank = NPWP + 000000 (head office)"
 
 msgid "Dicetak di surat jalan & invoice. Kosong = nama di surat / nama pelanggan"
 msgstr "Printed on delivery notes & invoices. Blank = name on letters / customer name"
@@ -3729,14 +3705,14 @@ msgstr "Enter the {0} PO value."
 msgid "Nilai PO {} diisi tetapi belum ada barisnya."
 msgstr "The {0} PO value is filled in but there are no lines for it yet."
 
-msgid "PPN tidak bisa diubah setelah ada termin yang ditagih."
-msgstr "VAT (PPN) cannot be changed once a term has been invoiced."
+msgid "GST tidak bisa diubah setelah ada termin yang ditagih."
+msgstr "GST cannot be changed once a term has been invoiced."
 
 msgid "Nilai {} belum punya termin."
 msgstr "The {0} value has no term yet."
 
-msgid "Nilai {} jadi Rp {} (selisih pembulatan Rp {} — tambahkan baris qty 1 supaya pas)"
-msgstr "The {0} value becomes Rp {1} (rounding difference Rp {2} — add a qty 1 line to make it exact)"
+msgid "Nilai {} jadi S$ {} (selisih pembulatan S$ {} — tambahkan baris qty 1 supaya pas)"
+msgstr "The {0} value becomes S$ {1} (rounding difference S$ {2} — add a qty 1 line to make it exact)"
 
 msgid "Draft baru {} dibuat dari salinan {}. Periksa lalu konfirmasi."
 msgstr "New draft {0} created as a copy of {1}. Review, then confirm."
@@ -3894,8 +3870,8 @@ msgstr "A confirmed/cancelled sale cannot be edited. Cancel it, then use 'Copy t
 msgid "Baris {}: diskon tidak boleh negatif."
 msgstr "Line {0}: discount cannot be negative."
 
-msgid "Baris {}: diskon Rp melebihi nilai baris ({})."
-msgstr "Line {0}: the Rp discount exceeds the line value ({1})."
+msgid "Baris {}: diskon S$ melebihi nilai baris ({})."
+msgstr "Line {0}: the S$ discount exceeds the line value ({1})."
 
 msgid "Penjualan dikonfirmasi (PO) — {}"
 msgstr "Sale confirmed (PO) — {0}"
@@ -3909,8 +3885,8 @@ msgstr "The amount exceeds the remaining balance ({0})."
 msgid "{}: sudah {} —"
 msgstr "{0}: already {1} —"
 
-msgid "Saldo kredit pelanggan hanya Rp {}."
-msgstr "The customer's credit balance is only Rp {0}."
+msgid "Saldo kredit pelanggan hanya S$ {}."
+msgstr "The customer's credit balance is only S$ {0}."
 
 msgid "batalkan dulu"
 msgstr "cancel it first"
@@ -4041,8 +4017,8 @@ msgstr "Draft {0} saved. Stock does not change until it is confirmed."
 msgid "Barang di luar katalog & price list dilewati:"
 msgstr "Items outside the catalog & price list were skipped:"
 
-msgid "Pembayaran Rp {} dicatat."
-msgstr "Payment of Rp {0} recorded."
+msgid "Pembayaran S$ {} dicatat."
+msgstr "Payment of S$ {0} recorded."
 
 msgid "Setelah pekerjaan selesai"
 msgstr "After work is completed"
@@ -4765,8 +4741,8 @@ msgstr "Invoice defaults"
 msgid "Rekening dan catatan ini otomatis terisi di form pembuatan invoice dan masih bisa diubah per invoice."
 msgstr "This bank account and these notes are filled in automatically on the invoice creation form and can still be changed per invoice."
 
-msgid "Jatuh tempo dan PPN diisi langsung saat membuat invoice."
-msgstr "Due date and VAT (PPN) are entered directly when creating an invoice."
+msgid "Jatuh tempo dan GST diisi langsung saat membuat invoice."
+msgstr "Due date and GST are entered directly when creating an invoice."
 
 msgid "Surat (penawaran &amp; invoice)"
 msgstr "Documents (quotations &amp; invoices)"
@@ -5718,8 +5694,8 @@ msgstr "Edit PO"
 msgid "Buat PO ke supplier"
 msgstr "Create PO to supplier"
 
-msgid "PPN"
-msgstr "VAT (PPN)"
+msgid "GST"
+msgstr "GST"
 
 msgid "Anda pemberi approval — PO ini"
 msgstr "You are an approver — this PO"
@@ -5745,8 +5721,8 @@ msgstr "Description"
 msgid "Satuan"
 msgstr "Unit"
 
-msgid "Harga (Rp)"
-msgstr "Price (Rp)"
+msgid "Harga (S$)"
+msgstr "Price (S$)"
 
 msgid "Jumlah"
 msgstr "Amount"
@@ -5890,21 +5866,6 @@ msgstr "items — narrow down with search."
 msgid "File XML untuk"
 msgstr "XML file for"
 
-msgid "impor Faktur Keluaran"
-msgstr "importing Output Tax Invoices (Faktur Keluaran)"
-
-msgid "di Coretax DJP (e-Faktur → Pajak Keluaran → Impor Data). Hanya invoice"
-msgstr "in DJP Coretax (e-Faktur → Pajak Keluaran → Impor Data). Only invoices"
-
-msgid "ber-PPN"
-msgstr "with VAT (PPN)"
-
-msgid "pada masa pajak yang dipilih. PPN 11% diekspor sebagai DPP nilai lain 11/12 × DPP dengan tarif 12% (kode transaksi 04). Setelah impor, cek dan unggah (upload) faktur di Coretax."
-msgstr "in the selected tax period. 11% VAT (PPN) is exported with an \"other value\" tax base (DPP nilai lain) of 11/12 × DPP at a 12% rate (transaction code 04). After importing, check and upload the tax invoices in Coretax."
-
-msgid "NPWP perusahaan belum diisi / tidak 15–16 digit."
-msgstr "Company NPWP is not filled in / is not 15–16 digits."
-
 msgid "Isi di"
 msgstr "Fill it in at"
 
@@ -5924,16 +5885,10 @@ msgid "Pembeli"
 msgstr "Buyer"
 
 msgid "DPP"
-msgstr "Tax base (DPP)"
-
-msgid "Isi NPWP"
-msgstr "Fill in NPWP"
+msgstr "Excl. GST"
 
 msgid "Siap · kode"
 msgstr "Ready · code"
-
-msgid "Tidak ada invoice ber-PPN di masa pajak ini."
-msgstr "No invoices with VAT (PPN) in this tax period."
 
 msgid "Total yang diekspor ("
 msgstr "Total exported ("
@@ -5977,11 +5932,11 @@ msgstr "days)"
 msgid "Pajak"
 msgstr "Tax"
 
-msgid "Penjualan ini punya beberapa invoice (per surat jalan) — PPN harus sama dengan invoice lainnya."
-msgstr "This sale has several invoices (one per delivery note) — VAT (PPN) must match the other invoices."
+msgid "Penjualan ini punya beberapa invoice (per surat jalan) — GST harus sama dengan invoice lainnya."
+msgstr "This sale has several invoices (one per delivery note) — GST must match the other invoices."
 
-msgid "Harga di penjualan dianggap belum termasuk PPN. PPN dihitung dari DPP (subtotal setelah diskon) dan dibulatkan ke rupiah."
-msgstr "Prices in the sale are treated as excluding VAT (PPN). VAT is calculated from the tax base (DPP: subtotal after discount) and rounded to the rupiah."
+msgid "Harga di penjualan dianggap belum termasuk GST. GST dihitung dari DPP (subtotal setelah diskon) dan dibulatkan ke sen."
+msgstr "Prices in the sale are treated as excluding GST. GST is calculated on the amount excluding GST (subtotal after discount) and rounded to the cent."
 
 msgid "Penanda tangan"
 msgstr "Signatory"
@@ -6025,11 +5980,11 @@ msgstr "Invoice total"
 msgid "Mengubah invoice"
 msgstr "Editing an invoice does"
 
-msgid "mengubah barang, qty, harga, atau stok (itu dari penjualan). PPN yang diubah menghitung ulang total — tidak boleh lebih kecil dari pembayaran yang sudah masuk. Semua perubahan tercatat di Audit Log (sebelum → sesudah)."
-msgstr "change items, qty, prices, or stock (those come from the sale). Changing VAT (PPN) recalculates the total — it may not be less than the payments already received. All changes are recorded in the Audit Log (before → after)."
+msgid "mengubah barang, qty, harga, atau stok (itu dari penjualan). GST yang diubah menghitung ulang total — tidak boleh lebih kecil dari pembayaran yang sudah masuk. Semua perubahan tercatat di Audit Log (sebelum → sesudah)."
+msgstr "change items, qty, prices, or stock (those come from the sale). Changing GST recalculates the total — it may not be less than the payments already received. All changes are recorded in the Audit Log (before → after)."
 
-msgid "Total transaksi mengikuti pilihan PPN di atas; bila salah, invoice bisa diubah lewat tombol Ubah di halaman invoice. Membuat, mencetak, atau mengunduh invoice tidak mengubah stok."
-msgstr "The transaction total follows the VAT (PPN) choice above; if it is wrong, the invoice can be changed with the Edit button on the invoice page. Creating, printing, or downloading an invoice does not change stock."
+msgid "Total transaksi mengikuti pilihan GST di atas; bila salah, invoice bisa diubah lewat tombol Ubah di halaman invoice. Membuat, mencetak, atau mengunduh invoice tidak mengubah stok."
+msgstr "The transaction total follows the GST choice above; if it is wrong, the invoice can be changed with the Edit button on the invoice page. Creating, printing, or downloading an invoice does not change stock."
 
 msgid "No. invoice / penjualan, pelanggan"
 msgstr "Invoice / sale no., customer"
@@ -6050,7 +6005,7 @@ msgid "Termin"
 msgstr "Term"
 
 msgid "Faktur format Jakarta"
-msgstr "Jakarta-format invoice"
+msgstr "Excel invoice"
 
 msgid "Belum ada invoice. Invoice dibuat dari halaman detail penjualan yang sudah dikonfirmasi."
 msgstr "No invoices yet. Invoices are created from the details page of a confirmed sale."
@@ -6059,7 +6014,7 @@ msgid "← Kembali ke"
 msgstr "← Back to"
 
 msgid "Unduh Faktur Jakarta (Excel)"
-msgstr "Download Jakarta Invoice (Excel)"
+msgstr "Download invoice (Excel)"
 
 msgid "Unduh"
 msgstr "Download"
@@ -6094,11 +6049,11 @@ msgstr "Showing:"
 msgid "(faktor"
 msgstr "(factor"
 
-msgid "× (1 − minus%). Harga Rp = harga level × kurs (untuk EUR), dibulatkan ke atas ke kelipatan Rp"
-msgstr "× (1 − minus%). Price Rp = level price × exchange rate (for EUR), rounded up to a multiple of Rp"
+msgid "× (1 − minus%). Harga S$ = harga level × kurs (untuk EUR), dibulatkan ke atas ke kelipatan S$"
+msgstr "× (1 − minus%). Price S$ = level price × exchange rate (for EUR), rounded up to a multiple of S$"
 
-msgid "✓ Kurs Rp"
-msgstr "✓ Exchange rate Rp"
+msgid "✓ Kurs S$"
+msgstr "✓ Exchange rate S$"
 
 msgid "disimpan"
 msgstr "saved"
@@ -6112,8 +6067,8 @@ msgstr "The exchange rate you apply is saved automatically for all users."
 msgid "Kurs di sini hanya untuk tampilan; kurs perusahaan diatur oleh Admin."
 msgstr "The exchange rate here is for display only; the company exchange rate is set by the Admin."
 
-msgid "Kurs perusahaan Rp"
-msgstr "Company exchange rate Rp"
+msgid "Kurs perusahaan S$"
+msgstr "Company exchange rate S$"
 
 msgid "· diubah"
 msgstr "· changed"
@@ -6121,8 +6076,8 @@ msgstr "· changed"
 msgid "oleh"
 msgstr "by"
 
-msgid "Harga Rp"
-msgstr "Price Rp"
+msgid "Harga S$"
+msgstr "Price S$"
 
 msgid "Ket."
 msgstr "Desc."
@@ -6250,8 +6205,8 @@ msgstr "Value / pc"
 msgid "satu per baris"
 msgstr "one per line"
 
-msgid "Nilai per pc sudah termasuk bagian PPN/ongkir sesuai total penjualan."
-msgstr "Value per pc already includes its share of VAT (PPN)/shipping, in line with the sale total."
+msgid "Nilai per pc sudah termasuk bagian GST/ongkir sesuai total penjualan."
+msgstr "Value per pc already includes its share of GST/shipping, in line with the sale total."
 
 msgid "Gudang tujuan (barang bagus)"
 msgstr "Destination warehouse (good items)"
@@ -6731,7 +6686,7 @@ msgid "Periode"
 msgstr "Period"
 
 msgid "Nilai (DPP)"
-msgstr "Value (tax base, DPP)"
+msgstr "Value (excl. GST)"
 
 msgid "Terakhir"
 msgstr "Last"
@@ -7699,8 +7654,8 @@ msgstr "Delete this panel and its contents"
 msgid "Hapus panel"
 msgstr "Delete panel"
 
-msgid "Ketik SKU → deskripsi, harga P1 & stok terisi. Barang non-katalog: isi harga dasar (Rp) + FP × manual."
-msgstr "Type an SKU → description, P1 price & stock are filled in. Non-catalog items: enter the base price (Rp) + FP × manual."
+msgid "Ketik SKU → deskripsi, harga P1 & stok terisi. Barang non-katalog: isi harga dasar (S$) + FP × manual."
+msgstr "Type an SKU → description, P1 price & stock are filled in. Non-catalog items: enter the base price (S$) + FP × manual."
 
 msgid "Jumlah material"
 msgstr "Material total"
@@ -7810,8 +7765,8 @@ msgstr "Internal (not printed):"
 msgid "@Price sudah termasuk ongkir per pc —"
 msgstr "@Price already includes shipping cost per pc —"
 
-msgid "Ongkir lama per penawaran Rp"
-msgstr "Old per-quotation shipping cost of Rp"
+msgid "Ongkir lama per penawaran S$"
+msgstr "Old per-quotation shipping cost of S$"
 
 msgid "dibagi ke harga barang di dokumen."
 msgstr "is spread across the item prices in the document."
@@ -7834,8 +7789,8 @@ msgstr "Letter"
 msgid "Ketik SKU/nama untuk mengambil dari katalog & price list, atau ketik bebas untuk barang di luar katalog."
 msgstr "Type an SKU/name to pull from the catalog & price list, or type freely for items outside the catalog."
 
-msgid "Total (belum PPN)"
-msgstr "Total excl. VAT (PPN)"
+msgid "Total (belum GST)"
+msgstr "Total excl. GST"
 
 msgid "Syarat penawaran"
 msgstr "Quotation terms"
@@ -7903,8 +7858,8 @@ msgstr "No quotations to follow up."
 msgid "Belum ada penawaran."
 msgstr "No quotations yet."
 
-msgid "Nilai penawaran belum termasuk PPN dan tidak dihitung sebagai penjualan. Penjualan baru tercatat setelah penawaran dijadikan penjualan lalu dikonfirmasi."
-msgstr "Quotation values exclude VAT (PPN) and are not counted as sales. A sale is recorded only after the quotation is converted to a sale and then confirmed."
+msgid "Nilai penawaran belum termasuk GST dan tidak dihitung sebagai penjualan. Penjualan baru tercatat setelah penawaran dijadikan penjualan lalu dikonfirmasi."
+msgstr "Quotation values exclude GST and are not counted as sales. A sale is recorded only after the quotation is converted to a sale and then confirmed."
 
 msgid "· Penawaran Project"
 msgstr "· Project Quotation"
@@ -7984,8 +7939,8 @@ msgstr "No project quotations to follow up."
 msgid "Belum ada penawaran project."
 msgstr "No project quotations yet."
 
-msgid "Nomor memakai urutan QTT yang sama dengan menu Penawaran (tidak dobel). Nilai = harga yang dicetak, belum PPN."
-msgstr "Numbers use the same QTT sequence as the Quotations menu (no duplicates). Value = printed price, excl. VAT (PPN)."
+msgid "Nomor memakai urutan QTT yang sama dengan menu Penawaran (tidak dobel). Nilai = harga yang dicetak, belum GST."
+msgstr "Numbers use the same QTT sequence as the Quotations menu (no duplicates). Value = printed price, excl. GST."
 
 msgid "Barang apa saja yang ditawarkan dalam satu rentang tanggal — bahan menentukan stok. Tanpa harga."
 msgstr "Which items were quoted within a date range — a basis for deciding what to stock. No prices."
@@ -8084,8 +8039,8 @@ msgstr "Payment terms"
 msgid "Tiap termin dibuatkan invoice sendiri (nomor INV urut biasa"
 msgstr "Each term gets its own invoice (regular INV number sequence"
 
-msgid ", PPN per termin"
-msgstr ", VAT (PPN) per term"
+msgid ", GST per termin"
+msgstr ", GST per term"
 
 msgid "). Pembayaran dialokasikan ke invoice terlama dulu."
 msgstr "). Payments are allocated to the oldest invoice first."
@@ -8163,7 +8118,7 @@ msgid "Hitung semua"
 msgstr "Include all"
 
 msgid "DPP terbayar"
-msgstr "Paid tax base (DPP)"
+msgstr "Paid (excl. GST)"
 
 msgid "Laba kotor terbayar"
 msgstr "Paid gross profit"
@@ -8196,7 +8151,7 @@ msgid "Total komisi"
 msgstr "Total commission"
 
 msgid "Dihitung dari pembayaran pelanggan (transfer/tunai/giro) yang masuk di bulan ini — bukan dari nota kredit/saldo kredit. Basis per pembayaran = porsi pembayaran × DPP atau × laba kotor penjualannya. Telat dihitung dari jatuh tempo invoice ke tanggal bayar."
-msgstr "Calculated from customer payments (transfer/cash/giro) received this month — not from credit notes/credit balance. Basis per payment = payment share × tax base (DPP) or × gross profit of its sale. Lateness is counted from the invoice due date to the payment date."
+msgstr "Calculated from customer payments (transfer/cash/giro) received this month — not from credit notes/credit balance. Basis per payment = payment share × amount excl. GST or × gross profit of its sale. Lateness is counted from the invoice due date to the payment date."
 
 msgid "Tarif komisi per sales"
 msgstr "Commission rate per salesperson"
@@ -8208,7 +8163,7 @@ msgid "Laba kotor"
 msgstr "Gross profit"
 
 msgid "Omzet (DPP)"
-msgstr "Revenue (DPP)"
+msgstr "Revenue (excl. GST)"
 
 msgid "Simpan tarif"
 msgstr "Save rates"
@@ -8369,9 +8324,6 @@ msgstr "+ Sale"
 msgid "Nama di SJ/Invoice"
 msgstr "Name on SJ/Invoice"
 
-msgid "· nama sesuai NPWP belum diisi"
-msgstr "· name as per NPWP not filled in"
-
 msgid "Kontak / Attn"
 msgstr "Contacts / Attn"
 
@@ -8419,9 +8371,6 @@ msgstr "Edit customer"
 
 msgid "Tambah pelanggan"
 msgstr "Add customer"
-
-msgid "Data pajak (e-Faktur Coretax)"
-msgstr "Tax data (e-Faktur Coretax)"
 
 msgid "Bisa banyak orang. Yang dicentang"
 msgstr "Can be several people. The one ticked as"
@@ -8568,7 +8517,7 @@ msgid "Kelompokkan per"
 msgstr "Group by"
 
 msgid "Penjualan (DPP)"
-msgstr "Sales (DPP)"
+msgstr "Sales (excl. GST)"
 
 msgid "HPP"
 msgstr "COGS"
@@ -8582,8 +8531,8 @@ msgstr "No COGS yet"
 msgid "Tidak ada penjualan terkonfirmasi di bulan ini."
 msgstr "No confirmed sales this month."
 
-msgid "DPP = total baris barang setelah diskon, tanpa PPN; qty yang diretur tidak dihitung. HPP = qty × harga beli dari PO supplier (Finance → Buat PO) terakhir pada/sebelum tanggal penjualan. Jasa (barang non-stok) HPP 0."
-msgstr "Tax base (DPP) = total of item lines after discount, excluding VAT (PPN); returned qty is not counted. COGS = qty × purchase price from the latest supplier PO (Finance → Create PO) on/before the sale date. Services (non-stock items) have COGS 0."
+msgid "DPP = total baris barang setelah diskon, tanpa GST; qty yang diretur tidak dihitung. HPP = qty × harga beli dari PO supplier (Finance → Buat PO) terakhir pada/sebelum tanggal penjualan. Jasa (barang non-stok) HPP 0."
+msgstr "Amount excl. GST = total of item lines after discount, excluding GST; returned qty is not counted. COGS = qty × purchase price from the latest supplier PO (Finance → Create PO) on/before the sale date. Services (non-stock items) have COGS 0."
 
 msgid "barang belum punya harga beli (buat PO supplier berharga agar terhitung)"
 msgstr "items have no purchase price yet (create a priced supplier PO so they are counted)"
@@ -8800,7 +8749,7 @@ msgid "· Invoice termin"
 msgstr "· Term invoice"
 
 msgid "Unduh Faktur (Excel)"
-msgstr "Download Faktur (Excel)"
+msgstr "Download invoice (Excel)"
 
 msgid "+ Transaksi project baru"
 msgstr "+ New project transaction"
@@ -8841,8 +8790,8 @@ msgstr "for your branch"
 msgid "Buat invoice termin"
 msgstr "Create term invoice"
 
-msgid "Nilai DPP/PPN termin tidak berubah (ikut nilai transaksi)."
-msgstr "The term's tax base (DPP)/VAT (PPN) values do not change (they follow the transaction value)."
+msgid "Nilai DPP/GST termin tidak berubah (ikut nilai transaksi)."
+msgstr "The term's amount excl. GST/GST values do not change (they follow the transaction value)."
 
 msgid "Syarat termin ini"
 msgstr "This term's condition is"
@@ -8869,13 +8818,13 @@ msgid "di halaman transaksi."
 msgstr "on the transaction page."
 
 msgid "No. faktur"
-msgstr "Faktur No."
+msgstr "Excel invoice no."
 
 msgid "mis. GIS26.08SG-000065"
 msgstr "e.g. GIS26.08SG-000065"
 
 msgid "NO di faktur Excel. Diisi sendiri; terisi nomor surat jalan bila sudah ada SJ."
-msgstr "The NO on the Excel faktur. Entered manually; filled with the delivery note number when an SJ already exists."
+msgstr "The NO on the Excel invoice. Entered manually; filled with the delivery order number when one already exists."
 
 msgid "Berlaku untuk semua termin; tidak bisa diubah setelah termin pertama ditagih."
 msgstr "Applies to all terms; cannot be changed after the first term is invoiced."
@@ -9168,11 +9117,11 @@ msgstr "Internal — not printed"
 msgid "· faktor"
 msgstr "· factor"
 
-msgid "(sebelum PPN)"
-msgstr "(before VAT (PPN))"
+msgid "(sebelum GST)"
+msgstr "(before GST)"
 
-msgid "PPN dan jatuh tempo ditentukan saat membuat invoice."
-msgstr "VAT (PPN) and the due date are set when creating the invoice."
+msgid "GST dan jatuh tempo ditentukan saat membuat invoice."
+msgstr "GST and the due date are set when creating the invoice."
 
 msgid "Catat / ubah serial number pesanan"
 msgstr "Record / edit order serial numbers"
@@ -9195,8 +9144,8 @@ msgstr "not deduct stock"
 msgid "lagi."
 msgstr "again."
 
-msgid "PPN dan jatuh tempo diisi saat"
-msgstr "VAT (PPN) and the due date are filled in when"
+msgid "GST dan jatuh tempo diisi saat"
+msgstr "GST and the due date are filled in when"
 
 msgid "membuat invoice"
 msgstr "creating the invoice"
@@ -9216,17 +9165,17 @@ msgstr ". Undelivered items appear under the"
 msgid "(menu Surat Jalan)."
 msgstr "tab (Delivery Notes menu)."
 
-msgid "Total (sebelum PPN)"
-msgstr "Total (before VAT (PPN))"
+msgid "Total (sebelum GST)"
+msgstr "Total (before GST)"
 
 msgid "Perkiraan. Nilai final dihitung ulang oleh server (pembulatan ke rupiah per baris)."
-msgstr "Estimate. The final value is recalculated by the server (rounded to the rupiah per line)."
+msgstr "Estimate. The final value is recalculated by the server (rounded to the cent per line)."
 
 msgid "DP / progress payment — kosong = normal (1 invoice, tempo TOP pelanggan)"
 msgstr "DP / progress payment — empty = normal (1 invoice, due per customer's TOP)"
 
-msgid "Nilai (sebelum PPN)"
-msgstr "Value (before VAT (PPN))"
+msgid "Nilai (sebelum GST)"
+msgstr "Value (before GST)"
 
 msgid "Tiap termin dibuatkan invoice sendiri."
 msgstr "Each term gets its own invoice."
@@ -9277,11 +9226,11 @@ msgstr "Not in the price list — enter P1 manually"
 msgid "P1 diubah manual"
 msgstr "P1 edited manually"
 
-msgid "Harga = P1 × kurs × <b>faktor manual</b>, dibulatkan ke atas ke Rp {0}."
-msgstr "Price = P1 × exchange rate × <b>manual factor</b>, rounded up to Rp {0}."
+msgid "Harga = P1 × kurs × <b>faktor manual</b>, dibulatkan ke atas ke S$ {0}."
+msgstr "Price = P1 × exchange rate × <b>manual factor</b>, rounded up to S$ {0}."
 
-msgid "Harga = P1 × kurs × <b>{0}</b> (FP {1}), dibulatkan ke atas ke Rp {2}. Urutan: P1 dinaikkan (Up) dulu, lalu P2 = P1 −{3}%, P3 = P2 −{3}%, dst. <b>Default</b> dipakai otomatis untuk barang baru; tiap baris bisa diganti langsung di kolom P1. Mengganti default hanya mengubah baris bertanda ○ ikut default — baris ● diatur sendiri tidak ikut berubah. Harga tetap bisa diketik manual."
-msgstr "Price = P1 × exchange rate × <b>{0}</b> (FP {1}), rounded up to Rp {2}. Order: P1 is marked up (Up) first, then P2 = P1 −{3}%, P3 = P2 −{3}%, etc. The <b>default</b> is applied automatically to new items; each row can be changed directly in the P1 column. Changing the default only affects rows marked ○ follows default — rows marked ● set manually do not change. Prices can still be typed manually."
+msgid "Harga = P1 × kurs × <b>{0}</b> (FP {1}), dibulatkan ke atas ke S$ {2}. Urutan: P1 dinaikkan (Up) dulu, lalu P2 = P1 −{3}%, P3 = P2 −{3}%, dst. <b>Default</b> dipakai otomatis untuk barang baru; tiap baris bisa diganti langsung di kolom P1. Mengganti default hanya mengubah baris bertanda ○ ikut default — baris ● diatur sendiri tidak ikut berubah. Harga tetap bisa diketik manual."
+msgstr "Price = P1 × exchange rate × <b>{0}</b> (FP {1}), rounded up to S$ {2}. Order: P1 is marked up (Up) first, then P2 = P1 −{3}%, P3 = P2 −{3}%, etc. The <b>default</b> is applied automatically to new items; each row can be changed directly in the P1 column. Changing the default only affects rows marked ○ follows default — rows marked ● set manually do not change. Prices can still be typed manually."
 
 msgid "Belum ada barang dengan P1 — Up/Level/Minus hanya mengubah harga barang yang punya P1 (dari price list atau diisi manual)."
 msgstr "No items with P1 yet — Up/Level/Minus only changes the price of items that have P1 (from the price list or entered manually)."
@@ -9663,3 +9612,27 @@ msgstr "Branch & warehouse ready."
 
 msgid "Mis. ORDER, SPL"
 msgstr "E.g. ORDER, SPL"
+
+msgid "Nama di invoice"
+msgstr "Name on invoice"
+
+msgid "Nomor registrasi perusahaan (ACRA)."
+msgstr "Company registration number (ACRA)."
+
+msgid "Wajib dicetak di tax invoice. Kosongkan bila perusahaan belum terdaftar GST."
+msgstr "Must be printed on tax invoices. Leave blank if the company is not GST-registered."
+
+msgid "Nomor registrasi perusahaan pelanggan (opsional)"
+msgstr "Customer's company registration number (optional)"
+
+msgid "BELUM DIBAYAR"
+msgstr "UNPAID"
+
+msgid "SEBAGIAN DIBAYAR"
+msgstr "PARTIALLY PAID"
+
+msgid "LUNAS"
+msgstr "PAID"
+
+msgid "DIBATALKAN"
+msgstr "CANCELLED"

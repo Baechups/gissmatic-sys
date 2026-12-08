@@ -18,7 +18,7 @@
     roundTo: ed.dataset.round, onChange: function () { recalc(); } });
 
   function num(v) { var x = parseFloat(String(v || "").replace(",", ".")); return isNaN(x) ? 0 : x; }
-  function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
+  function fmt(n) { return n.toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function esc(t) { var d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
 
   // Label di kolom STOCK surat (ikut dicetak)
@@ -42,7 +42,7 @@
     var x = whCodes[a], y = whCodes[b];
     return x.code === y.code ? 0 : (x.code === "JKT" ? -1 : 1);
   });
-  function fmtQty(n) { return (Math.round(n * 100) / 100).toLocaleString("id-ID"); }
+  function fmtQty(n) { return (Math.round(n * 100) / 100).toLocaleString("en-SG"); }
   function stockParts(it) {
     return whOrder.map(function (wid) {
       var b = num((it.booked || {})[wid]), d = num((it.indent || {})[wid]);
@@ -83,7 +83,7 @@
         if (it && !tr.dataset.stockManual) tr.querySelector(".js-stock").value = stockLabel(it, rowQty(tr));
         return;
       }
-      var t = Math.round(num(tr.querySelector(".js-qty").value) * num(tr.querySelector(".js-price").value));
+      var t = (Math.round((num(tr.querySelector(".js-qty").value) * num(tr.querySelector(".js-price").value)) * 100) / 100);
       tr.querySelector(".js-line-total").textContent = fmt(t);
       tot += t;
     });
@@ -94,8 +94,8 @@
         st.value = "INDENT";
     });
     SET.refresh(tbody);
-    var ship = shipEl ? Math.round(num(shipEl.value)) : 0;
-    var rp = function (n) { return "Rp " + Math.round(n).toLocaleString("id-ID"); };
+    var ship = shipEl ? (Math.round((num(shipEl.value)) * 100) / 100) : 0;
+    var rp = function (n) { return "S$ " + (n).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     document.getElementById("q-sub").textContent = rp(tot);
     document.getElementById("q-ship").textContent = rp(ship);
     document.getElementById("q-ship-row").style.display = ship ? "" : "none";

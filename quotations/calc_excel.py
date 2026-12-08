@@ -35,12 +35,12 @@ def workbook(q):
     thin = Side(style="thin", color="999999")
     box = Border(left=thin, right=thin, top=thin, bottom=thin)
     bold = Font(bold=True)
-    rp = "#,##0"
+    rp = "#,##0.00"
     ws.append([f"{q.number} — {q.customer_name}"])
     ws["A1"].font = Font(bold=True, size=13)
     ws.append([" · ".join(x for x in (f"Attn: {q.attn}" if q.attn else "", f"{q.date:%d-%m-%Y}",
                                       f"Sales: {q.sales_code}" if q.sales_code else "") if x)])
-    ws.append([" · ".join(x for x in (f"Kurs EUR: {q.eur_rate:,.0f}".replace(",", ".") if q.eur_rate else "",
+    ws.append([" · ".join(x for x in (f"Kurs EUR: {q.eur_rate:,.4f}" if q.eur_rate else "",
                                       f"default {levels.label(q.price_level, q.price_minus, q.price_up)}"
                                       if q.price_level is not None else "") if x)])
     ws.append([])

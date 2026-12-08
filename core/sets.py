@@ -2,7 +2,7 @@
 
 Komponen disimpan sebagai baris biasa (QuotationLine / SaleLine) dengan `parent` = baris set dan `per_set` = qty per
 1 set; qty komponen = qty set × per_set, harga 0. Karena baris biasa, stok, Ready/Indent, booking, SJ & PO Indent
-berjalan per komponen tanpa kode khusus. Cetakan untuk pelanggan (penawaran, invoice, faktur, Coretax) menggabung
+berjalan per komponen tanpa kode khusus. Cetakan untuk pelanggan (penawaran, invoice, cetakan Excel) menggabung
 komponen ke baris setnya lewat `merged`.
 
 Kontrak data baris yang dikirim ke service: dict dengan `per_set` terisi = komponen dari baris set (dict tanpa

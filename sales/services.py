@@ -7,7 +7,7 @@ from django.utils import timezone
 from core import audit, sets
 from core.exceptions import BusinessError
 from core.models import CompanySetting, DocumentSequence
-from core.money import compute_line, compute_totals, format_rupiah, round_qty, round_rupiah
+from core.money import compute_line, compute_totals, format_money, round_qty, round_money
 from inventory.models import StockMovement
 from inventory.services import apply_movement
 from pricing import levels
@@ -42,16 +42,16 @@ def _validate_lines(lines):
     for i, l in enumerate(lines, start=1):
         p = l["product"]
         qty = round_qty(l["qty"])
-        price = round_rupiah(l["unit_price"])
+        price = round_money(l["unit_price"])
         disc = Decimal(l.get("discount_percent") or 0).quantize(Decimal("0.01"))
         nominal = l.get("discount_nominal")
         if nominal is not None:                     # diskon rupiah per baris (v1.10.99); persen = hasil hitung
-            nominal = round_rupiah(nominal)
-            gross = round_rupiah(qty * price)
+            nominal = round_money(nominal)
+            gross = round_money(qty * price)
             if nominal < 0:
                 raise BusinessError(f"Baris {i}: diskon tidak boleh negatif.")
             if nominal > gross:
-                raise BusinessError(f"Baris {i}: diskon Rp melebihi nilai baris ({format_rupiah(gross)}).")
+                raise BusinessError(f"Baris {i}: diskon S$ melebihi nilai baris ({format_money(gross)}).")
             disc = (nominal * 100 / gross).quantize(Decimal("0.01")) if gross else ZERO
         if qty <= 0:
             raise BusinessError(f"Baris {i}: qty harus lebih dari 0.")
@@ -60,7 +60,7 @@ def _validate_lines(lines):
         if not (ZERO <= disc <= 100):
             raise BusinessError(f"Baris {i}: diskon harus 0–100%.")
         c = {"product": p, "qty": qty, "unit_price": price, "discount_percent": disc, "discount_nominal": nominal,
-             "ship_per_unit": max(round_rupiah(l.get("ship_per_unit") or 0), ZERO)}
+             "ship_per_unit": max(round_money(l.get("ship_per_unit") or 0), ZERO)}
         for k in ("list_price", "list_currency", "price_factor", "serial_numbers", "price_level", "price_minus", "price_up",
                   "section", "calc_price", "brand", "name", "unit", "supply", "deadline"):      # 5 terakhir: Transaksi Project (v1.10.19)
             c[k] = l.get(k)
@@ -202,7 +202,7 @@ def save_draft(user, header, lines, sale=None, idempotency_key=None, terms=None)
         sale.branch = header["branch"]
     elif sale.branch_id is None and getattr(user, "branch_id", None):
         sale.branch_id = user.branch_id
-    sale.shipping_cost = round_rupiah(header.get("shipping_cost") or 0)
+    sale.shipping_cost = round_money(header.get("shipping_cost") or 0)
     if sale.shipping_cost < 0:
         raise BusinessError("Ongkos kirim tidak boleh negatif.")
     sale.eur_rate = header.get("eur_rate") or None
@@ -441,20 +441,20 @@ def add_payment(sale_id, user, date, amount, method, reference="", notes="", ide
     sale = Sale.objects.select_for_update().get(pk=sale_id)
     if sale.status != Sale.CONFIRMED:
         raise BusinessError("Pembayaran hanya bisa dicatat untuk penjualan yang sudah dikonfirmasi.")
-    amount = round_rupiah(amount)
+    amount = round_money(amount)
     if amount <= 0:
         raise BusinessError("Nominal pembayaran harus lebih dari 0.")
     if date > timezone.localdate():
         raise BusinessError("Tanggal pembayaran tidak boleh di masa depan.")
     if amount > sale.balance_due:
-        raise BusinessError(f"Nominal melebihi sisa tagihan ({sale.balance_due:,.0f}).".replace(",", "."))
+        raise BusinessError(f"Nominal melebihi sisa tagihan ({sale.balance_due:,.2f}).")
     if method == Payment.RETUR:
         raise BusinessError("Nota kredit dibuat lewat menu Retur, bukan Catat pembayaran.")
     if method == Payment.CREDIT:
         from returns.services import customer_credit
         bal = customer_credit(sale.customer)
         if amount > bal:
-            raise BusinessError(f"Saldo kredit pelanggan hanya Rp {bal:,.0f}.".replace(",", "."))
+            raise BusinessError(f"Saldo kredit pelanggan hanya {format_money(bal)}.")
     try:
         with transaction.atomic():
             p = Payment.objects.create(
