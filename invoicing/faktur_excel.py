@@ -30,6 +30,8 @@ def _num(v):
 
 
 def build(template_path, data):
+    from core.money import symbol
+    sym = symbol(data.get("currency"))          # S$ (lokal) / € (pelanggan overseas)
     wb = openpyxl.load_workbook(template_path)
     tpl = wb.worksheets[0]
     fmt = tpl["K9"].number_format
@@ -70,10 +72,10 @@ def build(template_path, data):
                 q = float(it["qty"]); ws[f"A{r}"] = int(q) if q == int(q) else q
                 ws[f"B{r}"] = (it.get("unit") or "PC").upper()
                 ws[f"E{r}"] = it["sku"]
-                ws[f"J{r}"] = "S$"; ws[f"K{r}"] = _num(it["price"])
+                ws[f"J{r}"] = sym; ws[f"K{r}"] = _num(it["price"])
             else:
                 ws[f"E{r}"] = it[0]
-            ws[f"M{r}"] = "S$"; ws[f"N{r}"] = _num(it["amount"] if kind == "item" else it[1])
+            ws[f"M{r}"] = sym; ws[f"N{r}"] = _num(it["amount"] if kind == "item" else it[1])
         taxed = data.get("tax") is not None
         ws["J1"] = "TAX INVOICE" if taxed else "INVOICE"          # IRAS: invoice ber-GST wajib berjudul "Tax Invoice"
         ws["B27"] = f"  GST Reg. No.  :  {data['gst_reg_no']}" if taxed and data.get("gst_reg_no") else None
@@ -85,7 +87,7 @@ def build(template_path, data):
         for k, v in vals.items():
             ws[k] = (_num(v) if v is not None else None) if last else None
             ws[k].number_format = fmt
-            ws["M" + k[1:]] = "S$" if (last and v is not None) else None
+            ws["M" + k[1:]] = sym if (last and v is not None) else None
     buf = io.BytesIO(); wb.save(buf)
     return buf.getvalue()
 
@@ -97,7 +99,8 @@ def tax_fields(sale, tax_amount):
     from core.models import CompanySetting
     taxed = bool(sale.tax_enabled and tax_amount)
     return {"tax_label": f"{sale.tax_name or 'GST'} {sale.tax_rate.normalize():f}%" if taxed else None,
-            "tax": tax_amount if taxed else None, "gst_reg_no": CompanySetting.get().gst_reg_no}
+            "tax": tax_amount if taxed else None, "gst_reg_no": CompanySetting.get().gst_reg_no,
+            "currency": sale.currency}
 
 
 def line_data(l):

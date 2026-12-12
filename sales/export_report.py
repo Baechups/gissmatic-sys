@@ -25,6 +25,11 @@ from .models import Sale, SaleLine
 ZERO = Decimal("0")
 
 
+def _sgd(sale, value):
+    from core.money import to_sgd
+    return to_sgd(value, sale.currency, sale.eur_rate)
+
+
 def is_manager(user):
     """Owner/Admin/Finance: boleh export semua sales (tetap dibatasi cabang lewat sales_scope)."""
     return bool({OWNER, ADMIN, FINANCE} & user_roles(user)) or user.is_superuser
@@ -108,7 +113,8 @@ def collect(f):
         return {"n": 0, "total": ZERO, "paid": ZERO, "due": ZERO}
 
     def add(b, s):
-        b["n"] += 1; b["total"] += s.total; b["paid"] += s.amount_paid; b["due"] += s.balance_due
+        # ringkasan gabungan dalam S$ (penjualan EUR × kurs dokumennya)
+        b["n"] += 1; b["total"] += _sgd(s, s.total); b["paid"] += _sgd(s, s.amount_paid); b["due"] += _sgd(s, s.balance_due)
 
     by_time = OrderedDict()
     if f["period"] == "month":
@@ -150,7 +156,7 @@ def pricing_label(line, sale, qline=None):
         lvl = line.price_level or sale.price_level or 1
         minus = line.price_minus if line.price_minus is not None else (sale.price_minus or 0)
         up = line.price_up if line.price_up is not None else (sale.price_up or 0)
-        if (line.list_currency or "EUR") == "SGD":
+        if (line.list_currency or "SGD") == "SGD":
             label = "PNET" + (f"+{_n(up)}%" if up else "") + (f" P{lvl}" if lvl and lvl != 1 else "") + \
                 (f"-{_n(minus)}%" if minus else "")
         else:
@@ -245,15 +251,16 @@ def to_xlsx(f, data):
     # 2) Transaksi
     ws = wb.create_sheet("Transaksi")
     rows = [[s.date, s.number, s.x_invoice, s.customer_name, s.customer_po, s.customer_po_date, s.x_branch, s.x_sales,
-             s.get_payment_status_display(), s.subtotal, s.tax_amount, s.total, s.amount_paid, s.balance_due, s.x_late]
-            for s in data["sales"]]
+             s.get_payment_status_display(), s.subtotal, s.tax_amount, s.total, s.amount_paid, s.balance_due, s.x_late,
+             s.currency] for s in data["sales"]]
     sheet(ws, titles, ["Tanggal", "No. penjualan", "Invoice", "Pelanggan", "No. PO", "Tgl PO", "Cabang", "Sales",
-                       "Status bayar", "Subtotal", "GST", "Total", "Dibayar", "Sisa", "Telat (hari)"], rows,
-          money_cols=(10, 11, 12, 13, 14),
-          total=["TOTAL", f"{g['n']} transaksi", "", "", "", "", "", "", "",
-                 sum((s.subtotal for s in data["sales"]), ZERO), sum((s.tax_amount for s in data["sales"]), ZERO),
-                 g["total"], g["paid"], g["due"], ""],
-          widths=[12, 18, 18, 32, 16, 12, 8, 16, 16, 15, 13, 15, 15, 15, 11])
+                       "Status bayar", "Subtotal", "GST", "Total", "Dibayar", "Sisa", "Telat (hari)", "Mata uang"],
+          rows, money_cols=(10, 11, 12, 13, 14),
+          total=["TOTAL (S$)", f"{g['n']} transaksi", "", "", "", "", "", "", "",
+                 sum((_sgd(s, s.subtotal) for s in data["sales"]), ZERO),
+                 sum((_sgd(s, s.tax_amount) for s in data["sales"]), ZERO),
+                 g["total"], g["paid"], g["due"], "", "S$"],
+          widths=[12, 18, 18, 32, 16, 12, 8, 16, 16, 15, 13, 15, 15, 15, 11, 10])
 
     # 3) Rincian barang
     ws = wb.create_sheet("Rincian barang")
@@ -265,12 +272,12 @@ def to_xlsx(f, data):
         ql = qmap[l.sale_id].get(l.product_sku.upper())
         rows.append([l.sale.date, l.sale.number, l.sale.customer_name, l.sale.customer_po, l.sale.customer_po_date,
                      _sales_name(l.sale.salesperson), l.product_sku, l.product_name, l.qty, l.unit, l.unit_price,
-                     l.line_total, (ql.stock_note if ql else ""), pricing_label(l, l.sale, ql)])
+                     l.line_total, (ql.stock_note if ql else ""), pricing_label(l, l.sale, ql), l.sale.currency])
     sheet(ws, titles, ["Tanggal", "No. penjualan", "Pelanggan", "No. PO", "Tgl PO", "Sales", "Type", "Deskripsi", "Qty",
-                       "Satuan", "Harga", "Total", "Stock", "Pricing"], rows, money_cols=(11, 12),
-          total=["TOTAL", "", "", "", "", "", "", "", sum((l.qty for l in data["lines"]), ZERO), "", "",
-                 sum((l.line_total for l in data["lines"]), ZERO), "", ""],
-          widths=[12, 18, 30, 18, 12, 16, 22, 50, 8, 8, 15, 16, 22, 24])
+                       "Satuan", "Harga", "Total", "Stock", "Pricing", "Mata uang"], rows, money_cols=(11, 12),
+          total=["TOTAL (S$)", "", "", "", "", "", "", "", sum((l.qty for l in data["lines"]), ZERO), "", "",
+                 sum((_sgd(l.sale, l.line_total) for l in data["lines"]), ZERO), "", "", "S$"],
+          widths=[12, 18, 30, 18, 12, 16, 22, 50, 8, 8, 15, 16, 22, 24, 10])
     for r in range(1, ws.max_row + 1):          # kolom Pricing merah seperti catatan marketing
         c = ws.cell(row=r, column=14)
         if r > 5 and c.value:

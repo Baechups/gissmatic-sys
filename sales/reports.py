@@ -7,6 +7,7 @@ from django.db.models.functions import TruncDate, TruncMonth
 from django.shortcuts import render
 
 from core.export import export_table
+from core.money import sgd_expr
 from core.permissions import capability_required
 from core.utils import date_range_from_request, paginate
 from inventory.models import Product
@@ -30,13 +31,13 @@ def build_report(start, end, customer=None, product=None, group="daily", branch=
     r = {"start": start, "end": end, "customer": customer, "product": product, "group": group, "branch": branch}
 
     if product:
-        agg = lines.aggregate(qty=Sum("qty"), amount=Sum("line_total"), n=Count("sale", distinct=True))
+        agg = lines.aggregate(qty=Sum("qty"), amount=Sum(sgd_expr("line_total", "sale__")), n=Count("sale", distinct=True))
         r["product_qty"] = agg["qty"] or ZERO
         r["product_amount"] = agg["amount"] or ZERO
         r["count"] = agg["n"]
     else:
-        agg = sales.aggregate(total=Sum("total"), paid=Sum("amount_paid"), tax=Sum("tax_amount"),
-                              dpp=Sum("taxable_amount"), n=Count("id"))
+        agg = sales.aggregate(total=Sum(sgd_expr("total")), paid=Sum(sgd_expr("amount_paid")), tax=Sum(sgd_expr("tax_amount")),
+                              dpp=Sum(sgd_expr("taxable_amount")), n=Count("id"))
         r["total_sales"] = agg["total"] or ZERO
         r["tax_total"] = agg["tax"] or ZERO
         r["dpp_total"] = agg["dpp"] or ZERO
@@ -48,7 +49,7 @@ def build_report(start, end, customer=None, product=None, group="daily", branch=
             pays = pays.filter(sale__customer=customer)
         if branch:
             pays = pays.filter(sale__branch=branch)
-        r["payments_received"] = pays.aggregate(s=Sum("amount"))["s"] or ZERO
+        r["payments_received"] = pays.aggregate(s=Sum(sgd_expr("amount", "sale__")))["s"] or ZERO
         # Piutang: sisa tagihan saat ini dari penjualan pada periode ini.
         r["receivable_period"] = (agg["total"] or ZERO) - (agg["paid"] or ZERO)
         all_recv = Sale.objects.items().filter(status=Sale.CONFIRMED)
@@ -56,16 +57,16 @@ def build_report(start, end, customer=None, product=None, group="daily", branch=
             all_recv = all_recv.filter(customer=customer)
         if branch:
             all_recv = all_recv.filter(branch=branch)
-        r["receivable_all"] = all_recv.aggregate(s=Sum(F("total") - F("amount_paid")))["s"] or ZERO
+        r["receivable_all"] = all_recv.aggregate(s=Sum(sgd_expr(F("total") - F("amount_paid"))))["s"] or ZERO
 
     trunc = TruncMonth("date") if group == "monthly" else TruncDate("date")
     if product:
         series = (lines.annotate(p=TruncMonth("sale__date") if group == "monthly" else F("sale__date"))
-                  .values("p").annotate(n=Count("sale", distinct=True), amount=Sum("line_total"), qty=Sum("qty"))
+                  .values("p").annotate(n=Count("sale", distinct=True), amount=Sum(sgd_expr("line_total", "sale__")), qty=Sum("qty"))
                   .order_by("p"))
     else:
         series = (sales.annotate(p=trunc).values("p")
-                  .annotate(n=Count("id"), amount=Sum("total"), paid=Sum("amount_paid")).order_by("p"))
+                  .annotate(n=Count("id"), amount=Sum(sgd_expr("total")), paid=Sum(sgd_expr("amount_paid"))).order_by("p"))
     r["series"] = list(series)
 
     top_lines = SaleLine.objects.filter(item_q("sale__"), sale__status=Sale.CONFIRMED, sale__date__range=(start, end))
@@ -75,7 +76,7 @@ def build_report(start, end, customer=None, product=None, group="daily", branch=
         top_lines = top_lines.filter(sale__branch=branch)
     r["top_products"] = list(
         top_lines.values("product_id", "product__sku", "product__name", "unit")
-        .annotate(qty=Sum("qty"), amount=Sum("line_total"), n=Count("sale", distinct=True))
+        .annotate(qty=Sum("qty"), amount=Sum(sgd_expr("line_total", "sale__")), n=Count("sale", distinct=True))
         .order_by("-qty", "product__sku")[:10]
     )
     r["sales_qs"] = sales.select_related("customer").order_by("date", "id")
@@ -106,19 +107,19 @@ def sales_report(request):
         fname = "laporan-penjualan-" + f"{start:%Y%m%d}-{end:%Y%m%d}" + (f"-{branch.code.lower()}" if branch else "")
         if kind == "barang" or product:
             rows = [(l.sale.date, l.sale.number, l.sale.customer_name, l.product_sku, l.product_name, l.qty, l.unit,
-                     l.unit_price, l.discount_percent, l.line_total) for l in r["lines_qs"]]
+                     l.sale.currency, l.unit_price, l.discount_percent, l.line_total) for l in r["lines_qs"]]
             return export_table(fname + "-per-barang",
                                 ["Tanggal", "No. penjualan", "Pelanggan", "SKU", "Barang", "Qty", "Satuan",
-                                 "Harga satuan", "Diskon %", "Total baris (sebelum pajak)"], rows, exp, "Per barang")
+                                 "Mata uang", "Harga satuan", "Diskon %", "Total baris (sebelum pajak)"], rows, exp, "Per barang")
         if kind == "terlaris":
             rows = [(i + 1, t["product__sku"], t["product__name"], t["qty"], t["unit"], t["amount"], t["n"])
                     for i, t in enumerate(r["top_products"])]
             return export_table(fname + "-terlaris", ["Peringkat", "SKU", "Barang", "Qty", "Satuan",
                                                       "Nilai (sebelum pajak)", "Jumlah transaksi"], rows, exp, "Terlaris")
-        rows = [(s.date, s.number, s.customer_name, s.taxable_amount, s.tax_amount, s.total, s.amount_paid,
-                 s.balance_due, s.get_payment_status_display()) for s in r["sales_qs"]]
-        return export_table(fname, ["Tanggal", "No. penjualan", "Pelanggan", "DPP", "Pajak", "Total", "Sudah dibayar",
-                                    "Sisa piutang", "Status bayar"], rows, exp, "Transaksi")
+        rows = [(s.date, s.number, s.customer_name, s.currency, s.taxable_amount, s.tax_amount, s.total, s.amount_paid,
+                 s.balance_due, s.total_sgd, s.get_payment_status_display()) for s in r["sales_qs"]]
+        return export_table(fname, ["Tanggal", "No. penjualan", "Pelanggan", "Mata uang", "DPP", "Pajak", "Total",
+                                    "Sudah dibayar", "Sisa piutang", "Total (S$)", "Status bayar"], rows, exp, "Transaksi")
 
     return render(request, "sales/report.html", {
         "r": r, "preset": preset, "group": group,

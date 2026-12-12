@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% load erp static %}{% block title %}{% if sale %}Ubah draft {{ sale.number }}{% else %}Penjualan baru{% endif %}{% endblock %}
-{% block content %}
+{% block content %}{% doc_currency sale %}
 <div class="page-head"><h1>{% if sale %}Ubah draft {{ sale.number }}{% else %}Penjualan baru{% endif %}</h1><div class="actions"><a class="btn" href="{% if sale %}{% url 'sale_detail' sale.pk %}{% else %}{% url 'sale_list' %}{% endif %}">Batal</a></div></div>
 <form method="post" novalidate>{% csrf_token %}{% include "partials/form_errors.html" with form=header %}
 {% if lines.non_form_errors %}<div class="form-errors"><ul>{% for e in lines.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}

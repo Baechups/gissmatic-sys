@@ -10,7 +10,7 @@ from decimal import ROUND_CEILING, Decimal
 
 from core.exceptions import BusinessError
 from core.models import CompanySetting
-from core.money import round_qty, round_money
+from core.money import fx, round_qty, round_money
 from pricing import levels
 
 from .models import Quotation, QuotationLine
@@ -51,14 +51,17 @@ def price_lines(header, lines):
     """Hitung @Price tiap baris yang punya harga dasar (di server, tidak percaya angka dari browser)."""
     step = CompanySetting.get().price_level_step
     rate = Decimal(header.get("eur_rate") or 0)
+    doc_cur = getattr(header.get("customer"), "currency", None) or "SGD"    # pelanggan overseas → penawaran EUR
     out = []
     for l in lines:
         l = dict(l)
         base = l.get("list_price")
         if base not in (None, ""):
-            cur = l.get("list_currency") or "EUR"
+            cur = l.get("list_currency") or doc_cur
+            if l.get("section") == QuotationLine.SERVICE:
+                cur = doc_cur                    # biaya dasar jasa selalu dalam mata uang penawaran
             f = line_factor(l, header, step)
-            l["unit_price"] = round_money(Decimal(base) * (rate if cur == "EUR" else 1) * f)
+            l["unit_price"] = round_money(Decimal(base) * fx(cur, doc_cur, rate) * f)
             l["list_currency"] = cur
             if levels.clean_level(l.get("price_level")) != 0:
                 l["price_factor"] = None

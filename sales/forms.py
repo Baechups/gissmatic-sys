@@ -14,9 +14,24 @@ from .models import Customer, CustomerContact, Payment
 class CustomerForm(StyledModelForm):
     class Meta:
         model = Customer
-        fields = ["name", "letter_name", "city", "phone", "email", "address", "payment_terms_days", "is_active",
+        fields = ["name", "market", "letter_name", "city", "phone", "email", "address", "payment_terms_days", "is_active",
                   "uen", "billing_name"]
         widgets = {"address": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["market"].required = False      # kosong = tetap / Lokal
+
+    def clean_market(self):
+        """Jenis pelanggan = mata uang dokumennya. Setelah ada penawaran/penjualan tidak boleh diganti, supaya
+        piutang, saldo kredit & laporan pelanggan ini tetap dalam satu mata uang."""
+        market = self.cleaned_data.get("market") or self.instance.market or Customer.LOCAL
+        c = self.instance
+        if c.pk and market != Customer.objects.filter(pk=c.pk).values_list("market", flat=True).first():
+            if c.sales.exists() or c.quotations.exists():
+                raise forms.ValidationError("Jenis pelanggan tidak bisa diganti karena sudah ada penawaran/penjualan "
+                                            "dalam mata uang lama. Buat data pelanggan baru untuk mata uang lain.")
+        return market
 
     def clean_phone(self):
         phone = self.cleaned_data["phone"].strip()
@@ -73,8 +88,8 @@ class SaleHeaderForm(StyledForm):
             # Penjualan baru dari penawaran (QTT): memilih → form terisi otomatis; saat disimpan QTT ditautkan
             f = forms.ModelChoiceField(label="Dari penawaran (QTT)", required=False, queryset=quotation_qs,
                                        help_text="Opsional. Pilih QTT → pelanggan & barang terisi otomatis dari penawaran.")
-            f.label_from_instance = lambda q: (f"{q.number} · {q.customer_name} · S$ "
-                                               f"{q.grand_total:,.2f}")
+            f.label_from_instance = lambda q: (f"{q.number} · {q.customer_name} · "
+                                               f"{'€' if q.currency == 'EUR' else 'S$'} {q.grand_total:,.2f}")
             f.widget.attrs.update({"data-search": "Ketik no. QTT / nama pelanggan…", "data-nav-param": "qtt"})
             self.fields["quotation"] = f
         if allow_salesperson:
@@ -115,7 +130,7 @@ class SaleLineForm(StyledForm):
     discount_nominal = forms.DecimalField(label="Diskon S$", max_digits=18, decimal_places=2, min_value=Decimal("0"),
                                           required=False, error_messages={"min_value": "Diskon tidak boleh minus."})
     list_price = forms.DecimalField(label="P1", max_digits=18, decimal_places=4, min_value=Decimal("0"), required=False)
-    list_currency = forms.ChoiceField(choices=[("EUR", "€"), ("SGD", "S$")], required=False)
+    list_currency = forms.ChoiceField(choices=[("SGD", "S$"), ("EUR", "€")], required=False)
     price_factor = forms.DecimalField(label="Faktor", max_digits=14, decimal_places=8, min_value=Decimal("0"), required=False)
     ship_per_unit = forms.DecimalField(label="Ongkir / pc", max_digits=18, decimal_places=2, min_value=Decimal("0"),
                                        required=False, error_messages={"min_value": "Ongkir tidak boleh minus."})

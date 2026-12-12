@@ -27,19 +27,20 @@
 {% if sale.project_title %}<p style="margin:0 0 2mm">Project: <b>{{ sale.project_title }}</b></p>{% endif %}
 
 <table class="items">
-  <thead><tr><th style="width:8%">No.</th><th>Description</th><th style="width:26%">Amount (S$)</th></tr></thead>
-  <tbody><tr><td>1</td><td class="desc" style="text-align:left">Term {{ term.position|add:1 }} — <b>{{ term.label }}</b>{% if term.condition %} ({{ term.condition|lower }}){% endif %}<br>{{ term.get_basis_display|en }} value S$ {{ base_value|angka_koma }} × {{ term.percent|floatformat:-2 }}%</td><td class="num">{{ term.dpp|angka_koma }}</td></tr></tbody>
+  <thead><tr><th style="width:8%">No.</th><th>Description</th><th style="width:26%">Amount ({{ sale.currency|cur_symbol }})</th></tr></thead>
+  <tbody><tr><td>1</td><td class="desc" style="text-align:left">Term {{ term.position|add:1 }} — <b>{{ term.label }}</b>{% if term.condition %} ({{ term.condition|lower }}){% endif %}<br>{{ term.get_basis_display|en }} value {{ sale.currency|cur_symbol }} {{ base_value|angka_koma }} × {{ term.percent|floatformat:-2 }}%</td><td class="num">{{ term.dpp|angka_koma }}</td></tr></tbody>
 </table>
 
 <table class="totals">
   <tr><td>{% if rate %}Total excl. {{ sale.tax_name|default:"GST" }}{% else %}Subtotal{% endif %}</td><td class="v">{{ term.dpp|angka_koma }}</td></tr>
   {% if rate %}<tr><td>{{ sale.tax_name|default:"GST" }} {{ rate|floatformat:-2 }}%</td><td class="v">{{ term.tax_amount|angka_koma }}</td></tr>{% endif %}
-  <tr class="grand"><td>TOTAL (S$)</td><td class="v">{{ term.total|angka_koma }}</td></tr>
+  <tr class="grand"><td>TOTAL ({{ sale.currency|cur_symbol }})</td><td class="v">{{ term.total|angka_koma }}</td></tr>
 </table>
-<p style="margin:2mm 0 4mm"><i>Amount in words: {{ term.total|terbilang }}</i></p>
+<p style="margin:2mm 0 4mm"><i>Amount in words: {{ term.total|terbilang:sale.currency }}</i></p>
+{% if rate and sale.currency == "EUR" %}<p style="margin:0 0 4mm"><small>SGD equivalent (1 EUR = S$ {{ sale.eur_rate|kurs }}): total excl. {{ sale.tax_name|default:"GST" }} {{ term.dpp|to_sgd:sale|money }} · {{ sale.tax_name|default:"GST" }} {{ term.tax_amount|to_sgd:sale|money }} · total {{ term.total|to_sgd:sale|money }}</small></p>{% endif %}
 
-<p class="small" style="margin:0 0 1mm"><b>Payment schedule</b> ({% if sale.project_title %}contract{% else %}PO{% endif %} value S$ {{ sale.taxable_amount|angka_koma }}{% if rate %} + {{ sale.tax_name|default:"GST" }}{% endif %}):</p>
-<table class="items" style="font-size:8.5pt"><thead><tr><th style="width:9%">Term</th><th>Description</th><th>Condition</th><th style="width:20%">Amount (S$)</th><th style="width:16%">Invoice</th></tr></thead><tbody>
+<p class="small" style="margin:0 0 1mm"><b>Payment schedule</b> ({% if sale.project_title %}contract{% else %}PO{% endif %} value {{ sale.currency|cur_symbol }} {{ sale.taxable_amount|angka_koma }}{% if rate %} + {{ sale.tax_name|default:"GST" }}{% endif %}):</p>
+<table class="items" style="font-size:8.5pt"><thead><tr><th style="width:9%">Term</th><th>Description</th><th>Condition</th><th style="width:20%">Amount ({{ sale.currency|cur_symbol }})</th><th style="width:16%">Invoice</th></tr></thead><tbody>
 {% for t in terms %}<tr><td>{{ forloop.counter }}</td><td class="desc" style="text-align:left">{% if t.pk == term.pk %}<b>{{ t.label }}</b>{% else %}{{ t.label }}{% endif %}</td><td>{{ t.condition|default:"-" }}</td><td class="num">{{ t.dpp|angka_koma }}</td><td>{% if t.pk == term.pk %}<b>This invoice</b>{% elif t.is_invoiced %}{{ t.number }}{% else %}-{% endif %}</td></tr>{% endfor %}
 </tbody></table>
 

@@ -34,9 +34,12 @@
     var f = rowFactor(tr), base = tr.querySelector(".js-p1").value, price = tr.querySelector(".js-price");
     tr.querySelector(".js-fp-text").textContent = lvl === "0" ? "" :
       (lvl ? "" : "default · ") + "× " + f.toLocaleString("en-SG", { maximumFractionDigits: 4 });
+    var curEl = tr.querySelector(".js-cur"), secEl = tr.querySelector(".js-section");
+    // Biaya dasar jasa selalu dalam mata uang dokumen; material tanpa harga dasar ikut mata uang dokumen
+    if ((secEl && secEl.value === "service") || String(base).trim() === "") curEl.value = window.ERPCur.code();
     if (String(base).trim() !== "") {
-      var cur = tr.querySelector(".js-cur").value || "EUR";
-      price.value = (Math.round((num(base) * (cur === "EUR" ? num(rateEl.value) : 1) * f) * 100) / 100);
+      var cur = curEl.value || "SGD";
+      price.value = (Math.round((num(base) * window.ERPCur.fx(cur, rateEl.value) * f) * 100) / 100);
       price.readOnly = true;
     } else price.readOnly = false;
     price.classList.toggle("calc", price.readOnly);
@@ -125,7 +128,7 @@
       tr.querySelector(".js-stock").value = stockLabel(it, num(q.value));
       tr._item = it;
       if (it.pl && !SET.isPart(tr)) {
-        tr.querySelector(".js-cur").value = it.pl.cur || "EUR";
+        tr.querySelector(".js-cur").value = it.pl.cur || "SGD";
         tr.querySelector(".js-p1").value = it.pl.p1;
       }
       close(); recalc();
@@ -185,9 +188,9 @@
     totalForms.value = idx + 1;
     tr.querySelector(".js-section").value = sec;
     tr.querySelector(".js-qty").value = 1;
-    if (sec === "material") { tr.querySelector(".js-uom").value = "PC"; tr.querySelector(".js-cur").value = "EUR"; }
+    if (sec === "material") { tr.querySelector(".js-uom").value = "PC"; tr.querySelector(".js-cur").value = window.ERPCur.code(); }
     else {
-      tr.querySelector(".js-uom").value = "LOT"; tr.querySelector(".js-cur").value = "SGD";
+      tr.querySelector(".js-uom").value = "LOT"; tr.querySelector(".js-cur").value = window.ERPCur.code();
       tr.querySelector(".js-lvl").value = "0"; tr.querySelector(".js-factor").value = "1";
     }
     bindRow(tr);
@@ -266,6 +269,7 @@
   });
 
   ed.querySelectorAll("tr.line").forEach(bindRow);
+  window.ERPCur.watch(recalc);        // pelanggan lokal ↔ overseas: harga dasar dikonversi ke mata uang dokumen
   ed.addEventListener("input", recalc);
   ed.addEventListener("change", recalc);
   [sfEl, roundEl].forEach(function (el) { el.addEventListener("input", recalc); el.addEventListener("change", recalc); });

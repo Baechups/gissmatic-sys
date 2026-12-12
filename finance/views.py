@@ -15,6 +15,7 @@ from core.branchscope import check_sale_branch, sales_locked, sales_scope
 from core.exceptions import BusinessError
 from core.letterhead import letterhead
 from core.models import Branch, CompanySetting
+from core.money import sgd_expr
 from core.permissions import can, capability_required
 from core.utils import month_bounds, paginate, safe_next
 
@@ -474,12 +475,12 @@ def sales_overview(request):
     locked = sales_locked(request.user)
     for b in list(_branches(request.user)) + ([] if locked else [None]):
         bf = {"branch": b} if b else {"branch__isnull": True}
-        omzet = confirmed.filter(date__range=(start, end), **bf).aggregate(s=Sum("total"))["s"] or ZERO
+        omzet = confirmed.filter(date__range=(start, end), **bf).aggregate(s=Sum(sgd_expr("total")))["s"] or ZERO
         recv = (Payment.objects.filter(item_q("sale__"), is_void=False, date__range=(start, end),
                                        **{f"sale__{k}": v for k, v in bf.items()})
                 .exclude(method__in=Payment.NON_CASH)
-                .aggregate(s=Sum("amount"))["s"] or ZERO)
-        ar = unpaid.filter(**bf).aggregate(s=Sum(F("total") - F("amount_paid")))["s"] or ZERO
+                .aggregate(s=Sum(sgd_expr("amount", "sale__")))["s"] or ZERO)
+        ar = unpaid.filter(**bf).aggregate(s=Sum(sgd_expr(F("total") - F("amount_paid"))))["s"] or ZERO
         late = due_by_due_date(unpaid.filter(**bf), today, hi=today - dt.timedelta(days=1))[0]
         if b or omzet or recv or ar:
             rows.append({"branch": b, "omzet": omzet, "recv": recv, "ar": ar, "late": late})

@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from core import audit
 from core.exceptions import BusinessError
-from core.money import format_money, round_money
+from core.money import format_money, round_money, to_sgd
 from inventory.models import StockMovement
 from inventory.services import apply_movement
 from sales.models import Payment, Sale
@@ -91,7 +91,7 @@ def create_return(user, sale_id, header, lines):
         x["amount"] = line_value(sale, l, x["qty"])
         total += x["amount"]
     if settlement == SaleReturn.DEDUCT and total > sale.balance_due:
-        raise BusinessError(f"Nilai retur {format_money(total)} melebihi sisa tagihan {format_money(sale.balance_due)}. "
+        raise BusinessError(f"Nilai retur {format_money(total, currency=sale.currency)} melebihi sisa tagihan {format_money(sale.balance_due, currency=sale.currency)}. "
                             "Pilih Saldo kredit atau Refund.".replace(",", "."))
     ret = SaleReturn.objects.create(number=next_number(date), date=date, sale=sale, customer=sale.customer,
                                     warehouse=header["warehouse"], reason=reason, settlement=settlement,
@@ -118,7 +118,9 @@ def create_return(user, sale_id, header, lines):
         from finance.services import add_cash
         ret.cash_entry = add_cash(user, {"branch": sale.branch, "book": header.get("book") or "besar", "date": date,
                                          "description": f"Refund retur {ret.number} — {sale.customer_name}",
-                                         "category": "lain", "reference": ret.number, "amount_out": total})
+                                         "category": "lain", "reference": ret.number,
+                                         # buku kas dalam S$: refund penjualan EUR dicatat setara S$ (kurs penjualan)
+                                         "amount_out": to_sgd(total, sale.currency, sale.eur_rate)})
     ret.save(update_fields=["payment", "cash_entry"])
     audit.log(user, "retur.buat", ret, data={"penjualan": sale.number, "nilai": total, "penyelesaian": settlement})
     return ret

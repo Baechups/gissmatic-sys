@@ -13,6 +13,12 @@ from . import followup
 
 
 
+def _sgd(q):
+    """Nilai penawaran dalam S$ (penawaran EUR × kursnya) — untuk total gabungan."""
+    from core.money import to_sgd
+    return to_sgd(q.subtotal, q.currency, q.eur_rate)
+
+
 def _tgl(d):
     return f"{WEEKDAYS[d.weekday()]}, {d.day} {MONTHS[d.month]} {d.year}"
 
@@ -40,9 +46,9 @@ def build(request, qs, title, filters):
     for d, items in groupby(rows, key=lambda x: x.date):
         items = list(items)
         days.append({"date": d, "label": _tgl(d), "rows": items, "n": len(items),
-                     "total": sum((x.subtotal for x in items), 0)})
+                     "total": sum((_sgd(x) for x in items), 0)})
     return {"title": title, "period": _filter_text(request, title), "filters": [f for f in filters if f[1]],
-            "days": days, "n": len(rows), "total": sum((x.subtotal for x in rows), 0),
+            "days": days, "n": len(rows), "total": sum((_sgd(x) for x in rows), 0),
             "printed_at": timezone.localtime(), "printed_by": request.user.get_full_name() or request.user.username}
 
 
@@ -67,10 +73,10 @@ def _xlsx(data, filename):
     ws.append([f"{data['title']} — {data['period']}"])
     ws["A1"].font = Font(bold=True, size=12)
     ws.append([" · ".join(f"{k}: {v}" for k, v in data["filters"]) or "Tanpa filter tambahan"])
-    ws.append([f"{data['n']} penawaran · total {data['total']:,.2f}"])
+    ws.append([f"{data['n']} penawaran · total S$ {data['total']:,.2f}"])
     ws.append([])
     head = ["Tanggal", "Nomor", "Berlaku s/d", "Pelanggan", "Attn", "Cabang", "Dibuat oleh", "Nilai", "Status",
-            "No. penjualan"]
+            "No. penjualan", "Mata uang"]
     ws.append(head)
     hr = ws.max_row
     for c in ws[hr]:
@@ -84,10 +90,10 @@ def _xlsx(data, filename):
         for x in day["rows"]:
             ws.append([x.date, x.number, x.valid_until, x.customer_name, x.attn, x.branch.code if x.branch else "",
                        (x.created_by.get_full_name() or x.created_by.username) if x.created_by else "",
-                       float(x.subtotal), x.get_status_display(), x.sale.number if x.sale_id else ""])
+                       float(x.subtotal), x.get_status_display(), x.sale.number if x.sale_id else "", x.currency])
             ws.cell(ws.max_row, 1).number_format = "DD-MM-YYYY"
             ws.cell(ws.max_row, 3).number_format = "DD-MM-YYYY"
-    ws.append(["TOTAL", f"{data['n']} penawaran", None, None, None, None, None, float(data["total"])])
+    ws.append(["TOTAL (S$)", f"{data['n']} penawaran", None, None, None, None, None, float(data["total"])])
     for c in ws[ws.max_row]:
         c.font = Font(bold=True)
     for row in ws.iter_rows(min_row=hr + 1, min_col=8, max_col=8):

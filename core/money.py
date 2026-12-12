@@ -9,6 +9,12 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 CURRENCY_CODE = "SGD"
 CURRENCY_SYMBOL = "S$"
+# Mata uang dokumen: pelanggan lokal = SGD, pelanggan overseas = EUR. Nominal dokumen disimpan dalam mata uangnya
+# sendiri; laporan gabungan dikonversi ke S$ memakai kurs dokumen (Sale.eur_rate), lihat sgd_expr().
+SGD, EUR = "SGD", "EUR"
+CURRENCY_CHOICES = [(SGD, "SGD"), (EUR, "EUR")]
+CURRENCY_SYMBOLS = {SGD: "S$", EUR: "€"}
+CURRENCY_NAMES = {SGD: ("Singapore dollar", "Singapore dollars", "cent", "cents"), EUR: ("euro", "euros", "cent", "cents")}
 CENT = Decimal("0.01")
 QTY_STEP = Decimal("0.01")
 ZERO = Decimal("0")
@@ -31,9 +37,49 @@ def to_decimal(value, default=ZERO):
         return default
 
 
-def format_money(value, prefix=CURRENCY_SYMBOL + " "):
+def symbol(currency=None):
+    """Simbol mata uang dokumen: "S$" (bawaan) atau "€"."""
+    return CURRENCY_SYMBOLS.get(currency or SGD, CURRENCY_SYMBOL)
+
+
+def fx(list_currency, doc_currency, eur_rate):
+    """Pengali harga dasar (mata uang price list) → mata uang dokumen. Kurs = S$ per 1 EUR.
+    EUR→SGD × kurs, SGD→EUR ÷ kurs, sama = 1."""
+    a, b = list_currency or SGD, doc_currency or SGD
+    if a == b:
+        return Decimal(1)
+    rate = Decimal(eur_rate or 0)
+    if a == EUR:
+        return rate
+    return (Decimal(1) / rate) if rate else ZERO
+
+
+def to_sgd(value, currency=None, eur_rate=None):
+    """Nominal dokumen → S$: dokumen EUR dikali kurs dokumennya, dokumen SGD apa adanya."""
+    if value is None:
+        return None
+    if currency == EUR:
+        return round_money(Decimal(value) * Decimal(eur_rate or 0))
+    return value
+
+
+def sgd_expr(field, prefix=""):
+    """Ekspresi ORM nilai S$ dari kolom nominal penjualan (untuk Sum lintas mata uang).
+    prefix = jalur ke Sale, mis. "sale__" untuk Payment/SaleLine/Invoice."""
+    from django.db.models import Case, DecimalField, ExpressionWrapper, F, When
+    out = DecimalField(max_digits=20, decimal_places=2)
+    expr = field if hasattr(field, "resolve_expression") else F(field)
+    return Case(When(**{prefix + "currency": EUR},
+                     then=ExpressionWrapper(expr * F(prefix + "eur_rate"), output_field=out)),
+                default=ExpressionWrapper(expr, output_field=out), output_field=out)
+
+
+def format_money(value, prefix=None, currency=None):
+    """prefix None = simbol mata uang (currency kosong = S$); prefix "" = angka saja."""
     if value is None:
         return "-"
+    if prefix is None:
+        prefix = symbol(currency) + " "
     v = round_money(value)
     return f"{'-' if v < 0 else ''}{prefix}{abs(v):,.2f}"
 
@@ -94,11 +140,12 @@ def _words(n):
     return ""
 
 
-def terbilang(value):
-    """1250.50 → 'One thousand two hundred fifty Singapore dollars and fifty cents'."""
+def terbilang(value, currency=None):
+    """1250.50 → 'One thousand two hundred fifty Singapore dollars and fifty cents' (EUR: '... euros and fifty cents')."""
     v = round_money(value or 0)
+    one, many, cent, cents_word = CURRENCY_NAMES.get(currency or SGD, CURRENCY_NAMES[SGD])
     dollars, cents = divmod(int(abs(v) * 100), 100)
-    words = (_words(dollars) or "zero") + " Singapore dollar" + ("" if dollars == 1 else "s")
+    words = (_words(dollars) or "zero") + " " + (one if dollars == 1 else many)
     if cents:
-        words += " and " + _words(cents) + " cent" + ("" if cents == 1 else "s")
+        words += " and " + _words(cents) + " " + (cent if cents == 1 else cents_word)
     return ("Minus " + words) if v < 0 else words[0].upper() + words[1:]

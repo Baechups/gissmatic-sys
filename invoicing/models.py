@@ -36,6 +36,11 @@ class Invoice(models.Model):
         return self.number
 
     @property
+    def currency(self):
+        """Mata uang invoice = mata uang penjualannya (SGD / EUR)."""
+        return self.sale.currency
+
+    @property
     def amount_paid(self):
         """Bagian pembayaran penjualan untuk invoice ini (dialokasikan ke invoice terlama dulu)."""
         from .services import allocations

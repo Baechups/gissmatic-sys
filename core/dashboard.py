@@ -6,6 +6,7 @@ from django.db.models import Count, F, Q, Sum
 from django.utils.translation import gettext as _
 
 from .branchscope import sales_locked, sales_scope
+from .money import sgd_expr
 from .permissions import OWNER, can, user_roles
 
 ZERO = Decimal("0")
@@ -47,14 +48,14 @@ def series(confirmed, payments, today, n=24):
     months = _months(today, n)
     start = dt.date(*months[0], 1)
     srows = {(r["date__year"], r["date__month"]): r for r in confirmed.filter(date__gte=start)
-             .values("date__year", "date__month").annotate(t=Sum("total"), c=Count("id"))}
+             .values("date__year", "date__month").annotate(t=Sum(sgd_expr("total")), c=Count("id"))}
     prow = {(r["date__year"], r["date__month"]): r["t"] for r in payments.filter(date__gte=start)
-            .exclude(method__in=_non_cash()).values("date__year", "date__month").annotate(t=Sum("amount"))}
+            .exclude(method__in=_non_cash()).values("date__year", "date__month").annotate(t=Sum(sgd_expr("amount", "sale__")))}
     # piutang awal = semua penjualan sebelum periode − semua pembayaran (termasuk retur/kredit) sebelum periode
-    open_ = ((confirmed.filter(date__lt=start).aggregate(t=Sum("total"))["t"] or ZERO)
-             - (payments.filter(date__lt=start).aggregate(t=Sum("amount"))["t"] or ZERO))
+    open_ = ((confirmed.filter(date__lt=start).aggregate(t=Sum(sgd_expr("total")))["t"] or ZERO)
+             - (payments.filter(date__lt=start).aggregate(t=Sum(sgd_expr("amount", "sale__")))["t"] or ZERO))
     allpay = {(r["date__year"], r["date__month"]): r["t"] for r in payments.filter(date__gte=start)
-              .values("date__year", "date__month").annotate(t=Sum("amount"))}
+              .values("date__year", "date__month").annotate(t=Sum(sgd_expr("amount", "sale__")))}
     out = []
     for y, m in months:
         s = srows.get((y, m), {})
@@ -82,7 +83,7 @@ def daily(confirmed, today, n=14):
     """Widget "Penjualan harian" (v1.10.80): hari ini vs kemarin + batang n hari terakhir (penjualan dikonfirmasi)."""
     start = today - dt.timedelta(days=n - 1)
     rows = {r["date"]: r for r in confirmed.filter(date__gte=start, date__lte=today)
-            .values("date").annotate(t=Sum("total"), c=Count("id"))}
+            .values("date").annotate(t=Sum(sgd_expr("total")), c=Count("id"))}
     days = []
     for i in range(n):
         d = start + dt.timedelta(days=i)
@@ -109,7 +110,7 @@ def by_branch(qs):
     """Pecahan per cabang untuk kartu penjualan Owner (v1.10.111): semua cabang tampil walau nol; penjualan tanpa
     cabang (bila ada) jadi baris "Tanpa cabang"."""
     from .models import Branch
-    rows = {r["branch"]: r for r in qs.values("branch").annotate(t=Sum("total"), c=Count("id"))}
+    rows = {r["branch"]: r for r in qs.values("branch").annotate(t=Sum(sgd_expr("total")), c=Count("id"))}
     whole = sum((r["t"] or ZERO for r in rows.values()), ZERO)
     names = [(b.pk, b.name) for b in Branch.objects.order_by("name")]
     if None in rows:
@@ -128,8 +129,8 @@ def top_customers(confirmed, today, n=8):
     """Konsentrasi pelanggan 12 bulan: porsi omzet tiap pelanggan teratas + kumulatif."""
     start = dt.date(*_months(today, 12)[0], 1)
     qs = confirmed.filter(date__gte=start)
-    whole = qs.aggregate(t=Sum("total"))["t"] or ZERO
-    rows = list(qs.values("customer_name").annotate(t=Sum("total")).order_by("-t")[:n])
+    whole = qs.aggregate(t=Sum(sgd_expr("total")))["t"] or ZERO
+    rows = list(qs.values("customer_name").annotate(t=Sum(sgd_expr("total"))).order_by("-t")[:n])
     cum, out = 0.0, []
     for r in rows:
         share = _pct(r["t"], whole) or 0
@@ -152,7 +153,7 @@ def by_category(confirmed, today, n=6):
     from sales.models import SaleLine
     start = dt.date(*_months(today, 12)[0], 1)
     rows = list(SaleLine.objects.filter(sale__in=confirmed.filter(date__gte=start))
-                .values("product__category__name").annotate(t=Sum("line_total")).order_by("-t"))
+                .values("product__category__name").annotate(t=Sum(sgd_expr("line_total", "sale__"))).order_by("-t"))
     whole = sum((r["t"] or ZERO for r in rows), ZERO)
     top, rest = rows[:n], rows[n:]
     out = [{"name": r["product__category__name"] or _("Tanpa kategori"), "value": r["t"], "pct": _pct(r["t"], whole) or 0}
@@ -195,7 +196,7 @@ def build(user, today):
     ser = series(confirmed, payments, today)
     cur, prev = ser[-1], ser[-2]
     open_ = confirmed.filter(~Q(payment_status=Sale.PAID))
-    recv = open_.aggregate(t=Sum(F("total") - F("amount_paid")), n=Count("id"))
+    recv = open_.aggregate(t=Sum(sgd_expr(F("total") - F("amount_paid"))), n=Count("id"))
     from sales.receivables import due_by_due_date      # per invoice terlama yang belum lunas (v1.10.61)
     t, n = due_by_due_date(open_, today, hi=today - dt.timedelta(days=1))
     late = {"t": t, "n": n}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% load erp static %}{% block title %}{% if quo %}Ubah {{ quo.number }}{% else %}Penawaran baru{% endif %}{% endblock %}
-{% block content %}
+{% block content %}{% doc_currency quo %}
 <div class="page-head"><h1>{% if quo %}Ubah penawaran {{ quo.number }}{% else %}Penawaran baru{% endif %}</h1>{% if not quo %}<span class="autosave-status"{% if not autosave_id %} hidden{% endif %}>{% if autosave_id %}Melanjutkan draft otomatis{% endif %}</span>{% endif %}
 {% if quo %}<span class="muted">dibuat oleh {{ quo.created_by.display_name|default:"–" }}</span>{% endif %}
 <div class="actions"><a class="btn" href="{% if quo %}{% url 'quotation_detail' quo.pk %}{% else %}{% url 'quotation_list' %}{% endif %}">Batal</a></div></div>
@@ -27,7 +27,7 @@
 <p class="muted js-level-info" style="font-size:.8rem;margin-top:-.3rem"></p>
 {% else %}{{ header.shipping_cost.as_hidden }}{{ header.eur_rate.as_hidden }}{{ header.price_factor.as_hidden }}{{ header.price_level.as_hidden }}{{ header.price_minus.as_hidden }}{{ header.price_up.as_hidden }}{% endif %}
 {{ lines.management_form }}
-<div class="table-wrap lines-wrap"><table class="table lines-table q-lines"><thead><tr><th class="c-type">Type</th><th class="c-desc">Desc</th><th class="c-qty">Qty</th><th class="c-uom">Uom</th>{% if caps.pricelist_view %}<th class="c-p1">P1 · Harga</th>{% endif %}<th class="num c-price">@Price/S$</th><th class="num c-total">Total/S$</th><th class="c-stock">Stock</th><th class="c-x"></th></tr></thead>
+<div class="table-wrap lines-wrap"><table class="table lines-table q-lines"><thead><tr><th class="c-type">Type</th><th class="c-desc">Desc</th><th class="c-qty">Qty</th><th class="c-uom">Uom</th>{% if caps.pricelist_view %}<th class="c-p1">P1 · Harga</th>{% endif %}<th class="num c-price">@Price/<span class="js-cur-sym">S$</span></th><th class="num c-total">Total/<span class="js-cur-sym">S$</span></th><th class="c-stock">Stock</th><th class="c-x"></th></tr></thead>
 <tbody>
 {% for f in lines %}<tr class="line">
 <td data-label="Type"><div class="ac">{{ f.product }}{{ f.set_of }}{{ f.type_code }}<div class="ac-list" hidden></div></div><button class="btn btn-sm set-add js-set-add" type="button" title="Tambah komponen — barang dijual 1 set">+ Komponen</button>{% for e in f.type_code.errors %}<div class="err" style="color:var(--danger)">{{ e }}</div>{% endfor %}</td>

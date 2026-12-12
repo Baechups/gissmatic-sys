@@ -2,7 +2,7 @@
 {% block content %}
 <div class="page-head"><h1>{% if obj %}Ubah pelanggan{% else %}Tambah pelanggan{% endif %}</h1><div class="actions"><a class="btn" href="{% url 'customer_list' %}">Kembali</a></div></div>
 <div class="panel" style="max-width:1000px"><form method="post">{% csrf_token %}{% include "partials/form_errors.html" %}
-<div class="form-grid">{% field form.name %}{% field form.letter_name %}{% field form.city %}{% field form.phone label="Telepon kantor" %}{% field form.email label="Email kantor" %}{% field form.payment_terms_days %}<div class="full">{% field form.address %}</div><div>{% field form.is_active %}</div></div>
+<div class="form-grid">{% field form.name %}{% field form.market %}{% field form.letter_name %}{% field form.city %}{% field form.phone label="Telepon kantor" %}{% field form.email label="Email kantor" %}{% field form.payment_terms_days %}<div class="full">{% field form.address %}</div><div>{% field form.is_active %}</div></div>
 <div class="form-grid">{% field form.uen %}{% field form.billing_name %}</div>
 
 <div data-formset="contacts">

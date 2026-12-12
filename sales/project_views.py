@@ -18,7 +18,7 @@ from core.exceptions import BusinessError
 from core.forms import DateInput, StyledForm
 from core.idempotency import new_token, parse_token
 from core.models import CompanySetting, Warehouse
-from core.money import round_money, to_decimal
+from core.money import round_money, to_decimal, to_sgd
 from core.permissions import can, capability_required
 from core.utils import paginate, parse_date
 from invoicing.services import earliest_invoice_date
@@ -61,10 +61,11 @@ def ptx_list(request):
     for s in qs.filter(status=Sale.CONFIRMED).prefetch_related("terms"):
         sm = project.summary(s)
         totals["n"] += 1
-        totals["contract"] += s.total
-        totals["not_invoiced"] += sm["not_invoiced"]
-        totals["unpaid"] += sm["unpaid_invoiced"]
-        totals["late"] += sum((r["term"].total - r["paid"] for r in project.term_rows(s, today) if r["status"] == "telat"), ZERO)
+        sgd = lambda v: to_sgd(v, s.currency, s.eur_rate)      # noqa: E731 — kartu ringkasan gabungan dalam S$
+        totals["contract"] += sgd(s.total)
+        totals["not_invoiced"] += sgd(sm["not_invoiced"])
+        totals["unpaid"] += sgd(sm["unpaid_invoiced"])
+        totals["late"] += sgd(sum((r["term"].total - r["paid"] for r in project.term_rows(s, today) if r["status"] == "telat"), ZERO))
     page = paginate(request, qs.order_by("-date", "-id"))
     for s in page:
         s.sm = project.summary(s) if s.status != Sale.DRAFT else None

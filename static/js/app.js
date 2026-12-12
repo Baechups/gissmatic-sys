@@ -81,12 +81,50 @@ window.tf = function (s) {
     });
   });
 
-  // ---- Harga dari price list: P1 × kurs (EUR) × faktor, bulat ke atas ----
+  // ---- Mata uang dokumen: pelanggan lokal = SGD, overseas = EUR ----
+  // Form memuat <script id="doc-cur" type="application/json">{"eur": [id pelanggan overseas], "cur": "SGD"}</script>
+  // (tag {% doc_currency %}). Mata uang mengikuti pelanggan yang dipilih (#id_customer); tanpa pilihan = "cur".
+  window.ERPCur = (function () {
+    var cfg = null, eur = {};
+    function load() {
+      if (cfg) return;
+      var el = document.getElementById("doc-cur");
+      try { cfg = el ? JSON.parse(el.textContent) : {}; } catch (e) { cfg = {}; }
+      (cfg.eur || []).forEach(function (id) { eur[String(id)] = 1; });
+    }
+    var api = {
+      code: function () {
+        load();
+        var c = document.getElementById("id_customer");
+        if (c && c.value) return eur[c.value] ? "EUR" : "SGD";
+        return cfg.cur || "SGD";
+      },
+      sym: function () { return api.code() === "EUR" ? "€" : "S$"; },
+      // Pengali harga dasar (mata uang price list) → mata uang dokumen
+      fx: function (listCur, rate) {
+        var d = api.code(), r = parseFloat(String(rate == null ? "" : rate).replace(",", ".")) || 0;
+        listCur = listCur || "SGD";
+        if (listCur === d) return 1;
+        return listCur === "EUR" ? r : (r ? 1 / r : 0);
+      },
+      money: function (n) { return api.sym() + " " + (n).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); },
+      paint: function () { document.querySelectorAll(".js-cur-sym").forEach(function (e) { e.textContent = api.sym(); }); },
+      // fn dipanggil saat pelanggan (= mata uang dokumen) berganti
+      watch: function (fn) {
+        var c = document.getElementById("id_customer");
+        if (c) c.addEventListener("change", function () { api.paint(); if (fn) fn(); });
+        api.paint();
+      }
+    };
+    return api;
+  })();
+
+  // ---- Harga dari price list: P1 × kurs (ke mata uang dokumen) × faktor, bulat ke atas ----
   window.ERPPrice = {
     num: function (v) { var x = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isNaN(x) ? 0 : x; },
     calc: function (p1, cur, rate, factor, roundTo) {
       p1 = this.num(p1); if (!p1) return null;
-      var base = p1 * (cur === "EUR" ? this.num(rate) : 1) * this.num(factor);
+      var base = p1 * window.ERPCur.fx(cur, rate) * this.num(factor);
       var step = this.num(roundTo) || 1;
       return Math.ceil(base / step - 1e-9) * step;
     },
@@ -140,7 +178,7 @@ window.tf = function (s) {
       function basePrice(tr) {
         var p1 = tr.querySelector(".js-p1"), cur = tr.querySelector(".js-cur");
         if (!p1 || !p1.value) return null;
-        return self.calc(p1.value, cur && cur.value ? cur.value : "EUR", o.rateEl ? o.rateEl.value : 1, rowFactor(tr), o.roundTo);
+        return self.calc(p1.value, cur && cur.value ? cur.value : "SGD", o.rateEl ? o.rateEl.value : 1, rowFactor(tr), o.roundTo);
       }
       function rowPrice(tr) { var b = basePrice(tr); return b == null ? null : b + rowShip(tr); }
       // Dropdown baris yang masih "default" menampilkan nilai default atas (abu-abu); penanda ● / ○
@@ -169,18 +207,25 @@ window.tf = function (s) {
         if (lab) {
           var p1 = tr.querySelector(".js-p1"), cur = tr.querySelector(".js-cur"), src = tr.dataset.plsrc || "";
           if (v != null) {
-            var curv = cur && cur.value ? cur.value : "EUR", base = self.num(p1.value) * fac;
-            var mid = curv === "EUR" ? " · € " + base.toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
+            var curv = cur && cur.value ? cur.value : "SGD", base = self.num(p1.value) * fac;
+            var sym = window.ERPCur.sym();
+            var mid = curv === "EUR" && window.ERPCur.code() !== "EUR" ? " · € " + base.toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
             lab.innerHTML = self.levelText(lvl, rowMinus(tr), rowUp(tr)) + " (FP " +
               fac.toLocaleString("en-SG", { maximumFractionDigits: 4 }) + ")" + mid +
-              (rowShip(tr) ? " = S$ " + basePrice(tr).toLocaleString("en-SG") + " + " + t("ongkir") + " S$ " + rowShip(tr).toLocaleString("en-SG") : "") +
-              " = <b>S$ " + v.toLocaleString("en-SG") + "</b>" +
+              (rowShip(tr) ? " = " + sym + " " + basePrice(tr).toLocaleString("en-SG") + " + " + t("ongkir") + " " + sym + " " + rowShip(tr).toLocaleString("en-SG") : "") +
+              " = <b>" + sym + " " + v.toLocaleString("en-SG") + "</b>" +
               (src ? "<br><small>" + src.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }) + "</small>" : "");
           } else lab.innerHTML = tr.dataset.plmiss === "1" ? "<small>" + t("Tidak ada di price list — isi P1 manual") + "</small>" : "";
         }
         if (v != null && (force || !price.value || price.dataset.auto === "1")) { price.value = v; price.dataset.auto = "1"; }
       }
+      // Baris tanpa P1: mata uang harga dasar ikut mata uang dokumen (pelanggan lokal S$, overseas €)
+      function defaultCur(tr) {
+        var p1 = tr.querySelector(".js-p1"), cur = tr.querySelector(".js-cur");
+        if (p1 && cur && !p1.value) cur.value = window.ERPCur.code();
+      }
       function init(tr) {
+        defaultCur(tr);
         var price = tr.querySelector(".js-price");
         var v = rowPrice(tr);
         if (v != null && self.num(price.value) === v) price.dataset.auto = "1";
@@ -254,6 +299,11 @@ window.tf = function (s) {
       });
       o.root.querySelectorAll(o.rowSel).forEach(init);
       headerChanged(null);
+      // Pelanggan diganti → mata uang dokumen bisa berubah (lokal S$ / overseas €): hitung ulang semua baris ber-P1
+      window.ERPCur.watch(function () {
+        o.root.querySelectorAll(o.rowSel).forEach(function (tr) { defaultCur(tr); update(tr, true); });
+        o.onChange && o.onChange();
+      });
       return {
         init: init,
         apply: function (tr, pl) {
@@ -359,9 +409,7 @@ window.tf = function (s) {
     factorEl: document.getElementById("id_price_factor"), step: (document.getElementById("price-calc") || {dataset: {}}).dataset.step || 5,
     roundTo: editor.dataset.round, onChange: function () { recalc(); } });
 
-  function rupiah(n) {
-    return "S$ " + (n).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
+  function rupiah(n) { return window.ERPCur.money(n); }      // S$ / € sesuai pelanggan
   function num(v) { var x = parseFloat(String(v || "").replace(",", ".")); return isNaN(x) ? 0 : x; }
   function roundHalfUp(x) { return Math.sign(x) * Math.round(Math.abs(x) * 100 + 1e-7) / 100; }   // ke sen
 

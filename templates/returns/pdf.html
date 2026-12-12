@@ -13,8 +13,8 @@
 </table></td><td>To:<br><b>{{ ret.sale.customer_name }}</b><br>{{ ret.sale.customer_address|linebreaksbr }}</td></tr></table>
 <p style="margin:0 0 2mm">We have received the following returned goods. Reason: {{ ret.reason }}</p>
 <table class="items"><thead><tr><th style="width:6%">No.</th><th style="width:22%">Code</th><th>Description</th><th style="width:8%">Qty</th><th style="width:16%">Amount</th></tr></thead><tbody>
-{% for l in lines %}<tr><td>{{ forloop.counter }}</td><td>{{ l.sale_line.product_sku }}</td><td class="desc">{{ l.sale_line.product_name }}{% if l.serial_list %}<br><small>SN: {{ l.serial_list|join:", " }}</small>{% endif %}</td><td class="b">{{ l.qty|qty }} {{ l.sale_line.unit|upper }}</td><td class="num">{{ l.amount|money }}</td></tr>{% endfor %}
-<tr><td colspan="4" class="right b">TOTAL CREDIT NOTE</td><td class="num b">{{ ret.amount|money }}</td></tr></tbody></table>
+{% for l in lines %}<tr><td>{{ forloop.counter }}</td><td>{{ l.sale_line.product_sku }}</td><td class="desc">{{ l.sale_line.product_name }}{% if l.serial_list %}<br><small>SN: {{ l.serial_list|join:", " }}</small>{% endif %}</td><td class="b">{{ l.qty|qty }} {{ l.sale_line.unit|upper }}</td><td class="num">{{ l.amount|money:ret.sale.currency }}</td></tr>{% endfor %}
+<tr><td colspan="4" class="right b">TOTAL CREDIT NOTE</td><td class="num b">{{ ret.amount|money:ret.sale.currency }}</td></tr></tbody></table>
 <p style="margin:2mm 0 0">Settlement: <b>{{ ret.get_settlement_display|en }}</b>{% if ret.settlement == "deduct" %} — deducted from the balance of {{ ret.sale.number }}{% elif ret.settlement == "credit" %} — held as a credit balance for future invoices{% else %} — refunded to the customer{% endif %}.</p>
 <table class="sign" style="margin-top:8mm"><tr><td class="box">Returned by,<br>{{ ret.sale.customer_name }}<div class="space"></div>( ............................ )</td><td class="box">Received by,<br>{{ co.name }}<div class="space"></div>( ............................ )</td></tr></table>
 </div></body></html>

@@ -41,6 +41,10 @@ class SaleReturn(models.Model):
         return self.number
 
     @property
+    def currency(self):
+        return self.sale.currency
+
+    @property
     def is_active(self):
         return self.status == self.ACTIVE
 

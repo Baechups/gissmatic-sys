@@ -7,7 +7,7 @@
   var TERMS = data("terms-data") || [], PRESETS = data("term-presets") || {}, CONDS = data("term-conditions") || [];
   function rupiah(t) { return parseFloat(String(t || "").replace(/[^\d.-]/g, "")) || 0; }   // "S$ 58,100.00"
   function pct(v) { return parseFloat(v) || 0; }
-  function rp(v) { return "S$ " + (v).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function rp(v) { return (window.ERPCur ? window.ERPCur.sym() : "S$") + " " + (v).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
   function row(v) {
     v = v || {};

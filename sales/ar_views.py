@@ -30,17 +30,19 @@ def receivable_list(request):
     tot = ar.summarize(rows)
     if request.GET.get("export"):
         labels = [lbl for _, lbl in ar.BUCKETS]
-        data = [[c["customer"].name, c["n"], *[c[k] for k, _ in ar.BUCKETS], c["total"]] for c in custs]
+        data = [[c["customer"].name, c["customer"].currency, c["n"], *[c[k] for k, _ in ar.BUCKETS], c["total"],
+                 c["total_sgd"]] for c in custs]
         detail = [[r["sale"].customer_name, r["invoice"].number if r["invoice"] else "", r["sale"].number,
                    r["invoice"].invoice_date if r["invoice"] else r["sale"].date, r["due"],
-                   r["days"] if r["days"] and r["days"] > 0 else 0, r["sale"].total, r["sale"].amount_paid,
-                   r["balance"], dict(ar.BUCKETS)[r["bucket"]],
+                   r["days"] if r["days"] and r["days"] > 0 else 0, r["sale"].currency, r["sale"].total,
+                   r["sale"].amount_paid, r["balance"], dict(ar.BUCKETS)[r["bucket"]],
                    r["sale"].salesperson.display_name if r["sale"].salesperson else ""] for r in rows]
-        return export_table("piutang", ["Pelanggan", "Jml transaksi", *labels, "Total piutang"], data,
+        return export_table("piutang", ["Pelanggan", "Mata uang", "Jml transaksi", *labels, "Total piutang",
+                                        "Total piutang (S$)"], data,
                             request.GET.get("export"), "Piutang per pelanggan",
                             extra_sheets=[("Rincian", ["Pelanggan", "No. invoice", "No. penjualan", "Tgl invoice",
-                                                       "Jatuh tempo", "Telat (hari)", "Total", "Dibayar", "Sisa",
-                                                       "Umur", "Sales"], detail)])
+                                                       "Jatuh tempo", "Telat (hari)", "Mata uang", "Total", "Dibayar",
+                                                       "Sisa", "Umur", "Sales"], detail)])
     return render(request, "sales/receivable_list.html", {"custs": custs, "tot": tot, "buckets": ar.BUCKETS,
                                                           "q": q, "mine": mine, **bctx})
 
@@ -59,7 +61,8 @@ def customer_statement(request, pk):
         data.append(["TOTAL", "", "", None, None, None, sum((r["sale"].total for r in rows), ar.ZERO),
                      sum((r["sale"].amount_paid for r in rows), ar.ZERO), tot["total"]])
         return export_table(f"piutang-{c.name[:40]}", ["No. invoice", "No. penjualan", "No. PO", "Tanggal",
-                                                       "Jatuh tempo", "Telat (hari)", "Total", "Dibayar", "Sisa"],
+                                                       "Jatuh tempo", "Telat (hari)", f"Total ({c.currency})",
+                                                       f"Dibayar ({c.currency})", f"Sisa ({c.currency})"],
                             data, "xlsx", f"Piutang {c.name}"[:31])
     co = CompanySetting.get()
     ctx = {"c": c, "rows": rows, "tot": tot, "buckets": ar.BUCKETS, "today": today, "co": co}

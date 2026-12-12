@@ -10,8 +10,35 @@ BULAN = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
 
 
 @register.filter
-def money(value):
-    return format_money(value)
+def money(value, currency=None):
+    """{{ x|money }} → S$; {{ x|money:sale.currency }} → simbol mata uang dokumen (S$ / €)."""
+    return format_money(value, currency=currency)
+
+
+@register.simple_tag
+def doc_currency(doc=None):
+    """Data mata uang untuk form dokumen (static/js/app.js → ERPCur): id pelanggan overseas (EUR) + mata uang
+    dokumen yang sedang diedit. Taruh di dalam konten form (sebelum app.js dimuat)."""
+    import json
+    from django.utils.safestring import mark_safe
+    from sales.models import Customer
+    ids = list(Customer.objects.filter(market=Customer.OVERSEAS).values_list("pk", flat=True))
+    cur = getattr(doc, "currency", None) or "SGD"
+    return mark_safe('<script id="doc-cur" type="application/json">%s</script>'
+                     % json.dumps({"eur": ids, "cur": cur if cur in ("SGD", "EUR") else "SGD"}))
+
+
+@register.filter
+def cur_symbol(currency):
+    from core.money import symbol
+    return symbol(currency)
+
+
+@register.filter
+def to_sgd(value, doc):
+    """Nominal dokumen → S$ memakai kurs dokumen (doc punya .currency & .eur_rate)."""
+    from core.money import to_sgd as conv
+    return conv(value, getattr(doc, "currency", None), getattr(doc, "eur_rate", None))
 
 
 @register.filter
@@ -138,9 +165,9 @@ def angka_koma(value):
 
 
 @register.filter
-def terbilang(value):
+def terbilang(value, currency=None):
     from core.money import terbilang as tb
-    return tb(value)
+    return tb(value, currency)
 
 
 @register.filter

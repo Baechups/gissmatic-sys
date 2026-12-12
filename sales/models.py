@@ -10,7 +10,12 @@ from inventory.models import Product
 
 
 class Customer(models.Model):
+    # Jenis pelanggan menentukan mata uang dokumennya: lokal = SGD, overseas = EUR (penawaran, penjualan, invoice).
+    LOCAL, OVERSEAS = "local", "overseas"
+    MARKET_CHOICES = [(LOCAL, "Lokal (SGD)"), (OVERSEAS, "Overseas (EUR)")]
     name = models.CharField("Nama pelanggan", max_length=200)
+    market = models.CharField("Jenis pelanggan", max_length=10, choices=MARKET_CHOICES, default=LOCAL,
+                              help_text="Lokal: dokumen dalam S$. Overseas: penawaran, penjualan & invoice dalam EUR.")
     phone = models.CharField("Nomor telepon", max_length=50, blank=True)
     address = models.TextField("Alamat")
     email = models.EmailField("Email", blank=True)
@@ -38,6 +43,11 @@ class Customer(models.Model):
     def doc_name(self):
         """Nama di surat jalan & invoice (v1.10.64): nama di invoice → nama di surat → nama pelanggan."""
         return (self.billing_name or self.letter_name or self.name).strip()
+
+    @property
+    def currency(self):
+        """Mata uang dokumen baru untuk pelanggan ini: overseas = EUR, lokal = SGD."""
+        return "EUR" if self.market == self.OVERSEAS else "SGD"
 
 
 class CustomerContact(models.Model):
@@ -101,6 +111,10 @@ class Sale(models.Model):
     discount_total = models.DecimalField(max_digits=18, decimal_places=2, default=Decimal("0"))
     shipping_cost = models.DecimalField("Ongkos kirim", max_digits=18, decimal_places=2, default=Decimal("0"),
                                         validators=[MinValueValidator(Decimal("0"))])
+    # Mata uang dokumen (dari jenis pelanggan saat draft disimpan): semua nominal penjualan ini — baris, total,
+    # pembayaran, invoice, termin, retur — dalam mata uang ini. Penjualan EUR wajib punya eur_rate (konversi laporan S$).
+    currency = models.CharField("Mata uang", max_length=3, choices=[("SGD", "SGD"), ("EUR", "EUR")], default="SGD",
+                                db_index=True)
     eur_rate = models.DecimalField("Kurs EUR", max_digits=12, decimal_places=4, null=True, blank=True)
     price_factor = models.DecimalField("Faktor pengali", max_digits=14, decimal_places=8, null=True, blank=True)
     price_level = models.PositiveSmallIntegerField("Level P", null=True, blank=True)  # 0 = faktor manual
@@ -167,6 +181,16 @@ class Sale(models.Model):
     @property
     def balance_due(self):
         return self.total - self.amount_paid
+
+    @property
+    def is_eur(self):
+        return self.currency == "EUR"
+
+    @property
+    def total_sgd(self):
+        """Total dalam S$ (penjualan EUR × kurs dokumen) — untuk laporan gabungan."""
+        from core.money import to_sgd
+        return to_sgd(self.total, self.currency, self.eur_rate)
 
     @property
     def is_draft(self):
@@ -326,6 +350,10 @@ class Payment(models.Model):
     def __str__(self):
         return f"{self.sale.number} {self.date} {self.amount}"
 
+    @property
+    def currency(self):
+        return self.sale.currency
+
 
 class SaleTerm(models.Model):
     """Termin pembayaran Transaksi Project (v1.10.19) dan penjualan barang (DP / pelunasan, v1.10.60, `sales/terms.py`).
@@ -362,6 +390,10 @@ class SaleTerm(models.Model):
 
     def __str__(self):
         return f"{self.sale.number} T{self.position + 1}"
+
+    @property
+    def currency(self):
+        return self.sale.currency
 
     @property
     def total(self):

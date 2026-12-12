@@ -65,3 +65,7 @@ Server belum ada. Skrip di `scripts/` (`install-vps.sh`, `gissmatic-deploy`, `ba
 - Mata uang dasar **SGD**, dua desimal, tampil `S$ 1,234.56` (`core/money.py`: `round_money`, `format_money`, `terbilang` berbahasa Inggris). Jangan membulatkan ke bilangan bulat.
 - Kurs EUR → S$ empat desimal (`CompanySetting.eur_rate`, bawaan 1.45). Price list bermata uang `EUR` atau `SGD`.
 - JavaScript memakai `toLocaleString("en-SG")` dan membulatkan ke sen; tampilan Inggris memakai titik desimal (`config/formats/en/formats.py`).
+- **Mata uang dokumen ikut jenis pelanggan** (`Customer.market`): Lokal = SGD, Overseas = EUR. `Sale.currency` dan `Quotation.currency` diisi dari pelanggan saat disimpan; baris, total, pembayaran, invoice, termin, dan retur penjualan itu memakai mata uang tersebut. Jenis pelanggan terkunci setelah ada penawaran/penjualan.
+- Penjualan EUR wajib punya `eur_rate`. Angka gabungan lintas pelanggan (dashboard, laporan, piutang total, profit, komisi, buku kas) dikonversi ke S$ dengan kurs dokumen: `core.money.sgd_expr()` untuk `Sum` di ORM, `to_sgd()` di Python. Angka per pelanggan (kartu piutang, statement, saldo kredit) tetap dalam mata uang pelanggan.
+- Tampilkan nominal dokumen dengan `{{ x|money:sale.currency }}`; `|money` tanpa argumen = S$. Di form, `{% doc_currency %}` + `ERPCur` (`static/js/app.js`) menentukan simbol dan konversi harga dasar: `core.money.fx()` / `ERPCur.fx()` (EUR→SGD × kurs, SGD→EUR ÷ kurs).
+- Mata uang bawaan baris price list / harga dasar: SGD (dulu EUR); baris baru di form ikut mata uang dokumen.

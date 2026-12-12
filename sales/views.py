@@ -13,7 +13,7 @@ from core.idempotency import new_token, parse_token
 from core.models import CompanySetting, Warehouse
 from core.branchscope import check_sale_branch, sales_branch_filter
 from core.permissions import can, can_delete_sales, capability_required, require, require_delete_sales
-from core.money import format_money, to_decimal
+from core.money import format_money, sgd_expr, to_decimal
 from core.utils import paginate, parse_date
 from pricing import levels
 from inventory.models import Product, StockLevel
@@ -728,7 +728,7 @@ def payment_add(request, pk):
             p, created = services.add_payment(sale.pk, request.user, d["date"], d["amount"], d["method"],
                                               d.get("reference"), d.get("notes"), parse_token(d["token"]))
             if created:
-                messages.success(request, f"Pembayaran {format_money(p.amount)} dicatat.")
+                messages.success(request, f"Pembayaran {format_money(p.amount, currency=sale.currency)} dicatat.")
             else:
                 messages.info(request, "Pembayaran ini sudah tercatat sebelumnya (tidak dicatat ganda).")
             return redirect("sale_detail", pk=pk)
@@ -768,12 +768,12 @@ def payment_list(request):
         qs = qs.filter(method=method)
     if not show_void:
         qs = qs.filter(is_void=False)
-    total = qs.filter(is_void=False).aggregate(s=Sum("amount"))["s"] or 0
+    total = qs.filter(is_void=False).aggregate(s=Sum(sgd_expr("amount", "sale__")))["s"] or 0   # gabungan → S$
     if request.GET.get("export"):
         rows = [(p.date, p.sale.number, p.sale.customer_name, p.sale.branch.name if p.sale.branch else "",
-                 p.get_method_display(), p.reference, p.amount,
+                 p.get_method_display(), p.reference, p.sale.currency, p.amount,
                  "Void" if p.is_void else "Aktif", p.created_by.username if p.created_by else "") for p in qs]
-        return export_table("pembayaran", ["Tanggal", "No. penjualan", "Pelanggan", "Cabang", "Metode", "Referensi", "Nominal",
+        return export_table("pembayaran", ["Tanggal", "No. penjualan", "Pelanggan", "Cabang", "Metode", "Referensi", "Mata uang", "Nominal",
                                            "Status", "Dicatat oleh"], rows, request.GET.get("export"), "Pembayaran")
     return render(request, "sales/payment_list.html", {
         "page": paginate(request, qs), "q": q, "total": total, "method": method, "void": show_void,

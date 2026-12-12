@@ -1,5 +1,7 @@
 from decimal import Decimal
 
+from core.money import sgd_expr
+
 from django.contrib import messages
 from django.db.models import Count, F, Q, Sum
 from django.http import HttpResponse, JsonResponse
@@ -40,10 +42,10 @@ def dashboard(request):
         from .branchscope import sales_scope
         mine = sales_scope(user, Sale.objects.items())   # Sales: hanya cabangnya; tanpa Transaksi Project
         confirmed = mine.filter(status=Sale.CONFIRMED)
-        agg_today = confirmed.filter(date=today).aggregate(t=Sum("total"), n=Count("id"))
-        agg_month = confirmed.filter(date__year=today.year, date__month=today.month).aggregate(t=Sum("total"), n=Count("id"))
+        agg_today = confirmed.filter(date=today).aggregate(t=Sum(sgd_expr("total")), n=Count("id"))
+        agg_month = confirmed.filter(date__year=today.year, date__month=today.month).aggregate(t=Sum(sgd_expr("total")), n=Count("id"))
         recv = confirmed.filter(~Q(payment_status=Sale.PAID)).aggregate(
-            t=Sum(F("total") - F("amount_paid")), n=Count("id"))
+            t=Sum(sgd_expr(F("total") - F("amount_paid"))), n=Count("id"))
         import datetime as dt
 
         from sales.receivables import due_by_due_date

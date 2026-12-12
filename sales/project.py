@@ -157,8 +157,8 @@ def save_project(user, header, lines, terms, sale=None, idempotency_key=None):
             r["unit_price"] = price
         got = sum((round_money(round_qty(r["qty"]) * r["unit_price"]) for r in part), ZERO)
         if part and got != value:
-            warnings.append(f"Nilai {'material' if sec == SaleLine.MATERIAL else 'jasa'} jadi {format_money(got)} (selisih "
-                            f"pembulatan {format_money(value - got)} — tambahkan baris qty 1 supaya pas)")
+            warnings.append(f"Nilai {'material' if sec == SaleLine.MATERIAL else 'jasa'} jadi {format_money(got, currency=header['customer'].currency)} (selisih "
+                            f"pembulatan {format_money(value - got, currency=header['customer'].currency)} — tambahkan baris qty 1 supaya pas)")
     order = sorted(range(len(rows)), key=lambda i: rows[i]["section"] == SaleLine.SERVICE)   # material dulu, lalu jasa
     h = {k: header[k] for k in ("customer", "date", "warehouse", "number", "customer_po", "customer_po_date",
                                 "salesperson", "notes") if header.get(k) is not None}

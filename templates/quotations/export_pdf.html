@@ -21,7 +21,7 @@ tr { page-break-inside: avoid; }
 <p class="sub">{% for k, v in filters %}{{ k|en }}: <b>{{ v|en }}</b> · {% endfor %}<b>{{ n }}</b> quotations · total <b>{{ total|money }}</b></p>
 <table><thead><tr><th style="width:15%">Number</th><th style="width:8%">Valid until</th><th>Customer</th><th style="width:13%">Attn</th><th style="width:5%">Branch</th><th style="width:9%">Created by</th><th style="width:10%">Value</th><th style="width:7%">Status</th><th style="width:10%">Sales No.</th></tr></thead><tbody>
 {% for day in days %}<tr class="day"><td colspan="6">{{ day.label }} — {{ day.n }} quotations</td><td class="n">{{ day.total|money }}</td><td colspan="2"></td></tr>
-{% for x in day.rows %}<tr><td>{{ x.number }}</td><td>{{ x.valid_until|tgl }}</td><td>{{ x.customer_name }}</td><td>{{ x.attn|default:"–" }}</td><td>{{ x.branch.code|default:"–" }}</td><td>{{ x.created_by.get_full_name|default:x.created_by.username }}</td><td class="n">{{ x.subtotal|money }}</td><td>{{ x.get_status_display|en }}</td><td>{{ x.sale.number|default:"" }}</td></tr>{% endfor %}
+{% for x in day.rows %}<tr><td>{{ x.number }}</td><td>{{ x.valid_until|tgl }}</td><td>{{ x.customer_name }}</td><td>{{ x.attn|default:"–" }}</td><td>{{ x.branch.code|default:"–" }}</td><td>{{ x.created_by.get_full_name|default:x.created_by.username }}</td><td class="n">{{ x.subtotal|money:x.currency }}</td><td>{{ x.get_status_display|en }}</td><td>{{ x.sale.number|default:"" }}</td></tr>{% endfor %}
 {% empty %}<tr><td colspan="9" style="text-align:center">No quotations for this filter.</td></tr>{% endfor %}
 {% if days %}<tr class="tot"><td colspan="6">TOTAL — {{ n }} quotations</td><td class="n">{{ total|money }}</td><td colspan="2"></td></tr>{% endif %}
 </tbody></table>

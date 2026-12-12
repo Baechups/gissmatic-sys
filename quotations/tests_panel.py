@@ -170,7 +170,9 @@ class PanelTests(Fixtures, TestCase):
         self.assertContains(r, 'name="panels-1-material_price" value="5000000"')
         self.assertEqual(r.context["blocks"][1]["mat_forms"][0]["description"].value(), "Kabel")
         # panel 1 dihapus (barisnya ikut ditandai hapus oleh form) → sisa satu panel bernama
-        edit = self.post_data(**{"panels-0-DELETE": "on", "lines-0-DELETE": "on", "lines-1-DELETE": "on"})
+        # INITIAL_FORMS = jumlah baris tersimpan, seperti yang dikirim form asli (baris tak berubah tidak boleh hilang)
+        edit = self.post_data(**{"panels-0-DELETE": "on", "lines-0-DELETE": "on", "lines-1-DELETE": "on",
+                                 "lines-INITIAL_FORMS": "3"})
         self.client.post(reverse("project_form", args=[q.pk]), edit)
         q.refresh_from_db()
         self.assertEqual([p["name"] for p in q.panels], ["Mixer 2"])

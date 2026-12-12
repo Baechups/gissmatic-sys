@@ -47,7 +47,7 @@ class QuotationExportTests(Fixtures, TestCase):
         self.assertIn("3 penawaran", vals[2][0])
         day28 = next(row for row in vals if row[0] == "Wednesday, 28 October 2026")
         self.assertEqual(day28[7], 5000)
-        total = next(row for row in vals if row[0] == "TOTAL")
+        total = next(row for row in vals if row[0] == "TOTAL (S$)")
         self.assertEqual(total[7], 6000)
         # daftar biasa tetap tampil normal + tombol export
         self.assertContains(self.client.get(reverse("quotation_list")), 'value="pdf"')

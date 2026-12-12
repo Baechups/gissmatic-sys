@@ -9528,3 +9528,30 @@ msgstr "PAID"
 
 msgid "DIBATALKAN"
 msgstr "CANCELLED"
+
+msgid "Jenis pelanggan"
+msgstr "Customer type"
+
+msgid "Lokal (SGD)"
+msgstr "Local (SGD)"
+
+msgid "Overseas (EUR)"
+msgstr "Overseas (EUR)"
+
+msgid "Lokal: dokumen dalam S$. Overseas: penawaran, penjualan & invoice dalam EUR."
+msgstr "Local: documents in S$. Overseas: quotations, sales & invoices in EUR."
+
+msgid "Jenis pelanggan tidak bisa diganti karena sudah ada penawaran/penjualan dalam mata uang lama. Buat data pelanggan baru untuk mata uang lain."
+msgstr "The customer type cannot be changed because quotations/sales already exist in the old currency. Create a new customer record for the other currency."
+
+msgid "Penawaran ini dalam {}, tetapi jenis pelanggan sekarang memakai {}. Buat revisi penawaran (harga dihitung ulang) lebih dulu."
+msgstr "This quotation is in {0}, but the customer type now uses {1}. Create a quotation revision (prices are recalculated) first."
+
+msgid "Total piutang (S$)"
+msgstr "Total receivable (S$)"
+
+msgid "Total (S$)"
+msgstr "Total (S$)"
+
+msgid "TOTAL (S$)"
+msgstr "TOTAL (S$)"

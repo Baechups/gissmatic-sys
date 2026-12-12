@@ -70,7 +70,7 @@
 {% elif w.key == "transaksi" %}
 <div class="panel"><div class="panel-head"><h2>Transaksi Terbaru</h2><div class="actions"><a class="btn btn-sm" href="{% url 'sale_list' %}">Semua</a></div></div>
 <div class="table-wrap"><table class="table responsive"><thead><tr><th>Tanggal</th><th>Nomor</th><th>{% translate "Pelanggan" context "satu" %}</th><th class="num">Total</th><th>Status</th></tr></thead><tbody>
-{% for s in recent_sales %}<tr><td data-label="Tanggal">{{ s.date|tgl }}</td><td data-label="Nomor"><a href="{% url 'sale_detail' s.pk %}"><b>{{ s.number }}</b></a></td><td data-label="Pelanggan">{{ s.customer_name }}</td><td data-label="Total" class="num"><b>{{ s.total|money }}</b></td><td data-label="Status">{% include "partials/sale_status.html" %} {% include "partials/pay_status.html" %}</td></tr>
+{% for s in recent_sales %}<tr><td data-label="Tanggal">{{ s.date|tgl }}</td><td data-label="Nomor"><a href="{% url 'sale_detail' s.pk %}"><b>{{ s.number }}</b></a></td><td data-label="Pelanggan">{{ s.customer_name }}</td><td data-label="Total" class="num"><b>{{ s.total|money:s.currency }}</b></td><td data-label="Status">{% include "partials/sale_status.html" %} {% include "partials/pay_status.html" %}</td></tr>
 {% empty %}<tr><td colspan="5" class="empty">Belum ada transaksi.</td></tr>{% endfor %}</tbody></table></div></div>
 {% elif w.key == "stok" %}
 <div class="panel"><div class="panel-head"><h2>Stok rendah</h2><span class="badge {% if low_stock_n %}b-err{% else %}b-ok{% endif %}">{{ low_stock_n }}</span><div class="actions"><a class="btn btn-sm" href="{% url 'low_stock' %}">Semua</a></div></div>

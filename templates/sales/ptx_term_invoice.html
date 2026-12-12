@@ -7,9 +7,9 @@
 <tr><td>Transaksi</td><td><b>{{ sale.number }}</b>{% if sale.project_title %} · {{ sale.project_title }}{% endif %}</td></tr>
 <tr><td>Pelanggan</td><td>{{ sale.customer_name|default:sale.customer.name }}</td></tr>
 <tr><td>Termin</td><td>{{ term.percent|floatformat:-2 }}% dari {{ term.get_basis_display|lower }} · {{ term.condition|default:"–" }}</td></tr>
-<tr><td>DPP</td><td class="num">{{ term.dpp|money }}</td></tr>
-{% if sale.tax_enabled %}<tr><td>{{ sale.tax_name|default:"GST" }} {{ sale.tax_rate|floatformat:-2 }}%</td><td class="num">{{ term.tax_amount|money }}</td></tr>{% endif %}
-<tr><td><b>Total ditagih</b></td><td class="num"><b>{{ term.total|money }}</b></td></tr></tbody></table></div>
+<tr><td>DPP</td><td class="num">{{ term.dpp|money:sale.currency }}</td></tr>
+{% if sale.tax_enabled %}<tr><td>{{ sale.tax_name|default:"GST" }} {{ sale.tax_rate|floatformat:-2 }}%</td><td class="num">{{ term.tax_amount|money:sale.currency }}</td></tr>{% endif %}
+<tr><td><b>Total ditagih</b></td><td class="num"><b>{{ term.total|money:sale.currency }}</b></td></tr></tbody></table></div>
 <div class="panel"><h2>Invoice</h2><form method="post">{% csrf_token %}
 <div class="form-grid">
 <div class="field"><label>Tanggal invoice</label><input class="input" type="date" name="invoice_date" value="{{ today|date:'Y-m-d' }}" min="{{ first_date|date:'Y-m-d' }}" required><div class="help">Paling awal {{ first_date|tgl }}{% if first_date < sale.date %} (Tgl PO){% endif %}. Perlu lebih awal? Isi/ubah <b>Tgl PO</b> di halaman transaksi.</div></div>

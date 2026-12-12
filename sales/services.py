@@ -134,7 +134,7 @@ def _write_lines_and_totals(sale, lines):
             gross_amount=gross, discount_amount=disc, line_total=total,
             discount_fixed=l.get("discount_nominal") is not None,
             list_price=l.get("list_price"),
-            list_currency=((l.get("list_currency") or "EUR") if l.get("list_price") else "")[:3],
+            list_currency=((l.get("list_currency") or "SGD") if l.get("list_price") else "")[:3],
             price_factor=l.get("price_factor"), serial_numbers=l.get("serial_numbers") or "",
             price_level=levels.clean_level(l.get("price_level")), price_minus=levels.clean_minus(l.get("price_minus")),
             price_up=levels.clean_up(l.get("price_up")), ship_per_unit=l.get("ship_per_unit") or ZERO,
@@ -205,7 +205,10 @@ def save_draft(user, header, lines, sale=None, idempotency_key=None, terms=None)
     sale.shipping_cost = round_money(header.get("shipping_cost") or 0)
     if sale.shipping_cost < 0:
         raise BusinessError("Ongkos kirim tidak boleh negatif.")
+    sale.currency = customer.currency             # pelanggan lokal = SGD, overseas = EUR (semua nominal ikut)
     sale.eur_rate = header.get("eur_rate") or None
+    if sale.currency == "EUR" and not sale.eur_rate:
+        sale.eur_rate = settings_obj.eur_rate     # wajib ada: konversi laporan ke S$
     sale.price_factor = header.get("price_factor")
     sale.price_level = levels.clean_level(header.get("price_level"))
     sale.price_minus = levels.clean_minus(header.get("price_minus"))
@@ -454,7 +457,7 @@ def add_payment(sale_id, user, date, amount, method, reference="", notes="", ide
         from returns.services import customer_credit
         bal = customer_credit(sale.customer)
         if amount > bal:
-            raise BusinessError(f"Saldo kredit pelanggan hanya {format_money(bal)}.")
+            raise BusinessError(f"Saldo kredit pelanggan hanya {format_money(bal, currency=sale.currency)}.")
     try:
         with transaction.atomic():
             p = Payment.objects.create(

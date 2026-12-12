@@ -8,6 +8,6 @@
 <p class="muted" style="font-size:.8rem">Penjualan = transaksi dikonfirmasi pada bulan ini. Uang masuk = pembayaran pelanggan yang dicatat bulan ini. Piutang = sisa tagihan semua penjualan yang belum lunas.</p></div>
 <div class="panel"><h2>Invoice lewat jatuh tempo</h2>
 <div class="table-wrap"><table class="table responsive"><thead><tr><th>Invoice</th><th>Pelanggan</th><th>Cabang</th><th>Jatuh tempo</th><th class="num">Sisa</th></tr></thead><tbody>
-{% for i in overdue %}<tr><td data-label="Invoice"><a href="{% url 'invoice_detail' i.pk %}">{{ i.number }}</a></td><td data-label="Pelanggan">{{ i.sale.customer_name }}</td><td data-label="Cabang">{% if i.sale.branch %}<span class="badge b-info">{{ i.sale.branch.code }}</span>{% endif %}</td><td data-label="Jatuh tempo">{{ i.due_date|tgl }} <span class="badge b-err">{{ i.sale.days_late }} hari</span></td><td data-label="Sisa" class="num">{{ i.balance_due|money }}</td></tr>
+{% for i in overdue %}<tr><td data-label="Invoice"><a href="{% url 'invoice_detail' i.pk %}">{{ i.number }}</a></td><td data-label="Pelanggan">{{ i.sale.customer_name }}</td><td data-label="Cabang">{% if i.sale.branch %}<span class="badge b-info">{{ i.sale.branch.code }}</span>{% endif %}</td><td data-label="Jatuh tempo">{{ i.due_date|tgl }} <span class="badge b-err">{{ i.sale.days_late }} hari</span></td><td data-label="Sisa" class="num">{{ i.balance_due|money:i.sale.currency }}</td></tr>
 {% empty %}<tr><td colspan="5" class="empty">Tidak ada invoice yang telat.</td></tr>{% endfor %}</tbody></table></div></div>
 {% endblock %}

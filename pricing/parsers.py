@@ -207,7 +207,7 @@ def parse_csv(path, source):
                 continue
             row = {k: (r.get(k) or "").strip() for k in CSV_FIELDS}
             row["price"] = price
-            row["currency"] = (row["currency"] or "EUR").upper()
+            row["currency"] = (row["currency"] or "SGD").upper()
             if row["currency"] not in ("EUR", "SGD"):
                 raise PriceListError(f"Mata uang tidak dikenal untuk {row['sku']}: {row['currency']}")
             row["source"] = row["source"] or source

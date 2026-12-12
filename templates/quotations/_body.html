@@ -18,7 +18,7 @@
 <p class="b" style="margin:0 0 3mm; text-indent:12mm; text-align:justify">{{ intro_text }}</p>
 
 <table class="items">
-  <thead><tr><th style="width:6%">No.</th><th style="width:13%">Type</th><th>Desc</th><th style="width:6%">Qty</th><th style="width:6%">Uom</th><th style="width:13%">@Price/S$</th><th style="width:13%">Total/S$</th><th style="width:9%">Stock</th></tr></thead>
+  <thead><tr><th style="width:6%">No.</th><th style="width:13%">Type</th><th>Desc</th><th style="width:6%">Qty</th><th style="width:6%">Uom</th><th style="width:13%">@Price/{{ q.currency|cur_symbol }}</th><th style="width:13%">Total/{{ q.currency|cur_symbol }}</th><th style="width:9%">Stock</th></tr></thead>
   <tbody>
   {% for l in lines %}<tr><td>{{ forloop.counter }}</td><td>{{ l.type_code|linebreaksbr }}</td><td class="desc">{{ l.description|linebreaksbr }}</td><td>{{ l.qty|qty }}</td><td>{{ l.uom }}</td><td class="num">{{ l.unit_price|angka_koma }}</td><td class="num">{{ l.line_total|angka_koma }}</td><td class="stock">{{ l.stock_note|linebreaksbr }}</td></tr>{% endfor %}
   </tbody>

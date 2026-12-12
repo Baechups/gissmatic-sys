@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% load erp static %}{% block title %}{% if quo %}Ubah {{ quo.number }}{% else %}Penawaran project baru{% endif %}{% endblock %}
-{% block content %}
+{% block content %}{% doc_currency quo %}
 <div class="page-head"><h1>{% if quo %}Ubah penawaran project {{ quo.number }}{% else %}Penawaran project baru{% endif %}</h1>{% if not quo %}<span class="autosave-status"{% if not autosave_id %} hidden{% endif %}>{% if autosave_id %}Melanjutkan draft otomatis{% endif %}</span>{% endif %}
 {% if quo %}<span class="muted">dibuat oleh {{ quo.created_by.display_name|default:"–" }}</span>{% endif %}
 <div class="actions"><a class="btn" href="{% if quo %}{% url 'project_detail' quo.pk %}{% else %}{% url 'project_list' %}{% endif %}">Batal</a></div></div>

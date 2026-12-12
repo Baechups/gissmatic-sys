@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.utils import timezone
 
 from core.branchscope import sales_scope
+from core.money import to_sgd
 from core.permissions import ADMIN, FINANCE, OWNER, user_roles
 
 from .models import Sale
@@ -36,7 +37,7 @@ def due_by_due_date(qs, today, lo=None, hi=None):
     for s in open_sales(qs):
         inv = s.open_invoice
         if inv and (lo is None or inv.due_date >= lo) and (hi is None or inv.due_date <= hi):
-            total += s.total - s.amount_paid
+            total += to_sgd(s.total - s.amount_paid, s.currency, s.eur_rate)      # gabungan lintas mata uang → S$
             n += 1
     return total, n
 
@@ -57,8 +58,9 @@ def item(s, today=None):
         bucket = "d60"
     else:
         bucket = "d90"
+    bal = s.total - s.amount_paid               # dalam mata uang penjualan (S$ / €)
     return {"sale": s, "invoice": inv, "due": due, "days": days, "bucket": bucket,
-            "balance": s.total - s.amount_paid, "remind": remind_today(days)}
+            "balance": bal, "balance_sgd": to_sgd(bal, s.currency, s.eur_rate), "remind": remind_today(days)}
 
 
 def remind_today(days):
@@ -77,11 +79,13 @@ def empty_buckets():
     return {k: ZERO for k, _ in BUCKETS}
 
 
-def summarize(rows):
+def summarize(rows, key="balance_sgd"):
+    """Ringkasan umur piutang. Lintas pelanggan = S$ (key "balance_sgd"); satu pelanggan = mata uang
+    pelanggan itu (key "balance")."""
     b = empty_buckets()
     for r in rows:
-        b[r["bucket"]] += r["balance"]
-    b["total"] = sum((r["balance"] for r in rows), ZERO)
+        b[r["bucket"]] += r[key]
+    b["total"] = sum((r[key] for r in rows), ZERO)
     return b
 
 
@@ -90,12 +94,13 @@ def by_customer(rows):
     out = {}
     for r in rows:
         c = r["sale"].customer
-        d = out.setdefault(c.pk, {"customer": c, **empty_buckets(), "total": ZERO, "n": 0, "late": 0})
-        d[r["bucket"]] += r["balance"]
+        d = out.setdefault(c.pk, {"customer": c, **empty_buckets(), "total": ZERO, "total_sgd": ZERO, "n": 0, "late": 0})
+        d[r["bucket"]] += r["balance"]          # per pelanggan: mata uang pelanggan itu
         d["total"] += r["balance"]
+        d["total_sgd"] += r["balance_sgd"]
         d["n"] += 1
         d["late"] = max(d["late"], r["days"] or 0)
-    return sorted(out.values(), key=lambda d: -d["total"])
+    return sorted(out.values(), key=lambda d: -d["total_sgd"])
 
 
 def reminder_scope(user):
@@ -128,4 +133,4 @@ def reminder_count(user):
 def statement(customer, scope_qs, today=None):
     """Kartu piutang pelanggan: invoice/penjualan yang masih terbuka + ringkasan umur."""
     rows = items(scope_qs.filter(customer=customer), today)
-    return rows, summarize(rows)
+    return rows, summarize(rows, key="balance")

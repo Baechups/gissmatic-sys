@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% load erp static %}{% block title %}{% if sale %}Ubah {{ sale.number }}{% else %}Transaksi project baru{% endif %}{% endblock %}
-{% block content %}
+{% block content %}{% doc_currency sale %}
 <div class="page-head"><h1>{% if sale %}Ubah transaksi project {{ sale.number }}{% else %}Transaksi project baru{% endif %}</h1>
 <div class="actions"><a class="btn" href="{% if sale %}{% url 'ptx_detail' sale.pk %}{% else %}{% url 'ptx_list' %}{% endif %}">Batal</a></div></div>
 {% if not sale %}<div class="panel"><div class="form-grid" style="grid-template-columns:2fr 1fr;align-items:end">

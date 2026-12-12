@@ -80,7 +80,7 @@ def project_list(request):
 def _line_initial(l):
     return {"product": l.product.sku if l.product else "", "type_code": l.type_code, "description": l.description,
             "qty": l.qty, "uom": l.uom, "brand": l.brand, "section": l.section, "stock_note": l.stock_note,
-            "unit_price": l.unit_price, "list_price": _plain_dec(l.list_price), "list_currency": l.list_currency or "EUR",
+            "unit_price": l.unit_price, "list_price": _plain_dec(l.list_price), "list_currency": l.list_currency or "SGD",
             "price_level": "" if l.price_level is None else str(l.price_level),
             "price_factor": _plain_dec(l.price_factor)}
 
@@ -126,7 +126,7 @@ def project_form(request, pk=None):
         h_init["number"] = h_init["number_auto"] = _next_preview(u)
         if request.GET.get("customer"):
             h_init["customer"] = request.GET["customer"]
-        l_init = [{"section": "material", "uom": "PC", "list_currency": "EUR"},
+        l_init = [{"section": "material", "uom": "PC", "list_currency": "SGD"},
                   {"section": "service", "uom": "LOT", "list_currency": "SGD", "price_level": "0", "price_factor": "1"}]
         p_init = [{"name": ""}]
         restored = _restore_autosave(request, Quotation.PROJECT, ProjectHeaderForm, h_init)

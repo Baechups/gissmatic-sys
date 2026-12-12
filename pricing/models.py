@@ -12,7 +12,7 @@ class PriceListItem(models.Model):
     sku = models.CharField("Type / Material ID", max_length=60)
     sku_key = models.CharField(max_length=60, unique=True)  # tanpa spasi/tanda hubung, huruf besar
     brand = models.CharField("Merek", max_length=30, default="SIEMENS", db_index=True)
-    currency = models.CharField("Mata uang", max_length=3, choices=CURRENCY_CHOICES, default=EUR)
+    currency = models.CharField("Mata uang", max_length=3, choices=CURRENCY_CHOICES, default=SGD)
     price = models.DecimalField("Harga P1", max_digits=18, decimal_places=4)
     moq = models.CharField("MOQ", max_length=20, blank=True)
     group_code = models.CharField("Grup", max_length=10, blank=True)

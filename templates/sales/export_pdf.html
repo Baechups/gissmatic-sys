@@ -45,8 +45,8 @@ tr { page-break-inside: avoid; }
 
 <h2>Transactions</h2>
 <table><thead><tr><th>Date</th><th>Sales No.</th><th>Invoice</th><th>Customer</th><th>Branch</th><th>Sales</th><th>Payment status</th><th>Total</th><th>Balance</th><th>Overdue</th></tr></thead><tbody>
-{% for s in d.sales %}<tr><td>{{ s.date|date:"d-m-Y" }}</td><td>{{ s.number }}</td><td>{{ s.x_invoice|default:"–" }}</td><td>{{ s.customer_name }}</td><td>{{ s.x_branch }}</td><td>{{ s.x_sales }}</td><td>{{ s.get_payment_status_display|en }}</td><td class="n">{{ s.total|angka_koma }}</td><td class="n">{{ s.balance_due|angka_koma }}</td><td class="n">{% if s.x_late %}<span class="late">{{ s.x_late }} days</span>{% else %}–{% endif %}</td></tr>
+{% for s in d.sales %}<tr><td>{{ s.date|date:"d-m-Y" }}</td><td>{{ s.number }}</td><td>{{ s.x_invoice|default:"–" }}</td><td>{{ s.customer_name }}</td><td>{{ s.x_branch }}</td><td>{{ s.x_sales }}</td><td>{{ s.get_payment_status_display|en }}</td><td class="n">{% if s.currency == "EUR" %}€ {% endif %}{{ s.total|angka_koma }}</td><td class="n">{% if s.currency == "EUR" %}€ {% endif %}{{ s.balance_due|angka_koma }}</td><td class="n">{% if s.x_late %}<span class="late">{{ s.x_late }} days</span>{% else %}–{% endif %}</td></tr>
 {% empty %}<tr><td colspan="10" style="text-align:center">No confirmed sales in this period.</td></tr>{% endfor %}
-<tr class="tot"><td colspan="7">TOTAL ({{ d.grand.n }} transactions)</td><td class="n">{{ d.grand.total|angka_koma }}</td><td class="n">{{ d.grand.due|angka_koma }}</td><td></td></tr>
+<tr class="tot"><td colspan="7">TOTAL in S$ ({{ d.grand.n }} transactions)</td><td class="n">{{ d.grand.total|angka_koma }}</td><td class="n">{{ d.grand.due|angka_koma }}</td><td></td></tr>
 </tbody></table>
 </body></html>

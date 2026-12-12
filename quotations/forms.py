@@ -76,7 +76,7 @@ class QuotationLineForm(StyledForm):
     set_of = forms.IntegerField(required=False, min_value=0, widget=forms.HiddenInput(attrs={"class": "js-set-of"}))
     stock_note = forms.CharField(label="Stock", max_length=40, required=False)
     list_price = forms.DecimalField(label="P1", max_digits=18, decimal_places=4, min_value=Decimal("0"), required=False)
-    list_currency = forms.ChoiceField(choices=[("EUR", "€"), ("SGD", "S$")], required=False)
+    list_currency = forms.ChoiceField(choices=[("SGD", "S$"), ("EUR", "€")], required=False)
     price_factor = forms.DecimalField(label="Faktor", max_digits=14, decimal_places=8, min_value=Decimal("0"), required=False)
     ship_per_unit = forms.DecimalField(label="Ongkir / pc", max_digits=18, decimal_places=2, min_value=Decimal("0"),
                                        required=False, error_messages={"min_value": "Ongkir tidak boleh minus."})

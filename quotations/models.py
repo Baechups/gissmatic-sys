@@ -75,6 +75,8 @@ class Quotation(models.Model):
 
     subtotal = models.DecimalField(max_digits=18, decimal_places=2, default=Decimal("0"))
     shipping_cost = models.DecimalField("Ongkos kirim", max_digits=18, decimal_places=2, default=Decimal("0"))
+    # Mata uang penawaran (dari jenis pelanggan): lokal = SGD, overseas = EUR. Semua harga penawaran dalam mata uang ini.
+    currency = models.CharField("Mata uang", max_length=3, choices=[("SGD", "SGD"), ("EUR", "EUR")], default="SGD")
     eur_rate = models.DecimalField("Kurs EUR", max_digits=12, decimal_places=4, null=True, blank=True)
     price_factor = models.DecimalField("Faktor pengali", max_digits=14, decimal_places=8, null=True, blank=True)
     price_level = models.PositiveSmallIntegerField("Level P", null=True, blank=True)  # 0 = faktor manual

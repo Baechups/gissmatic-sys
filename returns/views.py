@@ -48,7 +48,7 @@ def return_create(request, sale_pk):
             ret = services.create_return(request.user, sale.pk, {
                 "date": parse_date(post.get("date")) or timezone.localdate(), "warehouse": wh,
                 "reason": post.get("reason"), "settlement": post.get("settlement"), "book": post.get("book")}, lines)
-            messages.success(request, f"Nota kredit {ret.number} dibuat ({format_money(ret.amount)}).")
+            messages.success(request, f"Nota kredit {ret.number} dibuat ({format_money(ret.amount, currency=ret.sale.currency)}).")
             return redirect("return_detail", pk=ret.pk)
         except Warehouse.DoesNotExist:
             messages.error(request, "Pilih gudang tujuan.")

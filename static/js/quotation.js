@@ -95,7 +95,7 @@
     });
     SET.refresh(tbody);
     var ship = shipEl ? (Math.round((num(shipEl.value)) * 100) / 100) : 0;
-    var rp = function (n) { return "S$ " + (n).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    var rp = function (n) { return window.ERPCur.money(n); };
     document.getElementById("q-sub").textContent = rp(tot);
     document.getElementById("q-ship").textContent = rp(ship);
     document.getElementById("q-ship-row").style.display = ship ? "" : "none";

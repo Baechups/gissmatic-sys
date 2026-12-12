@@ -101,7 +101,7 @@ def _write_lines(q, lines):
             description=l.get("description", ""), qty=qty, uom=(l.get("uom") or "PC")[:20],
             unit_price=price, line_total=total, stock_note=(l.get("stock_note") or "")[:40],
             list_price=l.get("list_price"),
-            list_currency=((l.get("list_currency") or "EUR") if l.get("list_price") else "")[:3],
+            list_currency=((l.get("list_currency") or "SGD") if l.get("list_price") else "")[:3],
             price_factor=l.get("price_factor"), price_level=levels.clean_level(l.get("price_level")),
             price_minus=levels.clean_minus(l.get("price_minus")), price_up=levels.clean_up(l.get("price_up")),
             ship_per_unit=round_money(l.get("ship_per_unit") or 0),
@@ -154,6 +154,9 @@ def save_quotation(user, header, lines, quotation=None, sales_code="", idempoten
         maker = q.created_by or user
         q.branch_id = maker.branch_id if maker else None
     q.shipping_cost = round_money(q.shipping_cost or 0)
+    q.currency = q.customer.currency              # pelanggan lokal = SGD, overseas = EUR
+    if q.currency == "EUR" and not q.eur_rate:
+        q.eur_rate = CompanySetting.get().eur_rate
     q.price_level = levels.clean_level(q.price_level)
     q.price_minus = levels.clean_minus(q.price_minus)
     q.price_up = levels.clean_up(q.price_up)
@@ -224,6 +227,9 @@ def convert_to_sale(qid, user, warehouse):
         return q.sale, [], False
     if q.kind == Quotation.PROJECT:
         raise BusinessError("Penawaran project dijadikan Transaksi Project (tombol \"Jadikan transaksi project\"), bukan penjualan biasa.")
+    if q.currency != q.customer.currency:
+        raise BusinessError(f"Penawaran ini dalam {q.currency}, tetapi jenis pelanggan sekarang memakai "
+                            f"{q.customer.currency}. Buat revisi penawaran (harga dihitung ulang) lebih dulu.")
     from inventory.models import Product
     from pricing import services as pricing
     skipped = []
