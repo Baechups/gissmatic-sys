@@ -21,7 +21,7 @@ from pricing import levels
 from . import project, services
 from .forms import ProjectHeaderForm, ProjectLineFormSet, ProjectPanelFormSet
 from .models import Quotation, QuotationAttachment, QuotationLine
-from .views import (_customer_info, _makers, _next_preview, _plain_dec, _restore_autosave, _stamp_allowed,
+from .views import (_customer_info, _logo_url, _makers, _next_preview, _plain_dec, _restore_autosave, _stamp_allowed,
                     _warehouse_codes)
 
 ATTACH_EXT = {"pdf", "jpg", "jpeg", "png", "xlsx", "xls", "doc", "docx"}
@@ -185,6 +185,9 @@ def project_form(request, pk=None):
         "header": header, "lines": lines, "quo": quo, "co": co, "cust_info": _customer_info(),
         "wh_codes": _warehouse_codes(request.user), "panels": panels, "blocks": blocks,
         "autosave_id": request.POST.get("autosave_id") or h_init.get("_autosave_id", ""),
+        "cs": co, "desk_logo": _logo_url(),
+        "recent": sales_scope(request.user, Quotation.objects.filter(kind=Quotation.PROJECT)).only("pk", "number", "customer_name")
+                  .order_by("-created_at", "-id")[:30],
     })
 
 

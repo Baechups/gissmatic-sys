@@ -279,10 +279,12 @@ def ptx_form(request, pk=None):
         from quotations.models import Quotation
         qtts = list(sales_scope(request.user, Quotation.objects.filter(kind=Quotation.PROJECT, sale__isnull=True)
                                 .exclude(status=Quotation.REJECTED)).order_by("-created_at", "-id")[:300])
+    from quotations.views import _logo_url
     return render(request, "sales/ptx_form.html", {
         "header": header, "sale": sale, "quotation": quotation, "qtts": qtts,
         "lines_data": _lines_json(lines), "terms_data": [{**t, "percent": _plain(t["percent"])} for t in terms],
         "presets": presets, "bases": [list(b) for b in SaleTerm.BASIS_CHOICES],
+        "cs": CompanySetting.get(), "desk_logo": _logo_url(),
     })
 
 

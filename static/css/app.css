@@ -1463,3 +1463,13 @@ input[type="date"].input::-webkit-date-and-time-value { text-align: left; min-he
 .sd .qd-side .price-calc { background: none; border: 0; padding: 0; }
 .sd .qd-side .level-pick { grid-template-columns: 1fr; gap: 0; }
 .sd .qd-side .js-level-info { margin-top: .2rem !important; line-height: 1.45; }
+
+/* Form project (penawaran & transaksi) dengan tata letak Desk; isian dan hitungan tetap sistem lama */
+.qd .qd-load .field { margin: 0; }
+.qd .form-grid.qd-4g { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.qd .qd-side .price-calc { background: none; border: 0; padding: 0; margin: 0; }
+.qd .qd-side .level-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.qd .qd-side .level-pick .field label { font-size: .74rem; }
+.qd .qd-actions-row { display: flex; justify-content: flex-end; gap: .6rem; margin-top: .6rem; flex-wrap: wrap; }
+.qd .ptx-bottom { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 900px) { .qd .form-grid.qd-4g { grid-template-columns: 1fr 1fr; } }

@@ -72,7 +72,7 @@ Server belum ada. Skrip di `scripts/` (`install-vps.sh`, `gissmatic-deploy`, `ba
 
 
 ## Penawaran barang ("Quotation Desk")
-- Form `templates/quotations/form.html` + `static/js/quotation.js`: panel Customer, Commercial Terms, Part Numbers, Default Rates. Mengirim penanda `desk=1`; isian surat lama (subject, intro, closing, tanda tangan, dll.) tidak ada di form dan dipertahankan dari nilai tersimpan/bawaan (`LETTER_FIELDS` di `quotations/views.py`). Penawaran project masih memakai form lama.
+- Form `templates/quotations/form.html` + `static/js/quotation.js`: panel Customer, Commercial Terms, Part Numbers, Default Rates. Mengirim penanda `desk=1`; isian surat lama (subject, intro, closing, tanda tangan, dll.) tidak ada di form dan dipertahankan dari nilai tersimpan/bawaan (`LETTER_FIELDS` di `quotations/views.py`). Penawaran project dan transaksi project memakai tata letak Desk (kepala logo, panel `qd-panel`, kolom samping `qd-side`), tetapi isian dan hitungannya tetap sistem lama (`project.js`, `ptx.js`, Up/Level/Minus, SF, nilai PO, termin).
 - Harga jual = harga dasar price list → mata uang penawaran ÷ (1 − margin%) × (1 − diskon tambahan%), dibulatkan ke sen (`quotations.services.margin_price`; di JS `autoPrice`). Unit Price kosong = dihitung saat simpan (`price_lines`); barang di luar price list wajib diisi harganya. Level P/Up/Minus tidak dipakai di form ini (kolomnya masih ada untuk data lama dan penawaran project).
 - `Quotation.gst_on` (Singapore · GST / Overseas · no GST) → cetakan menampilkan GST dan `tax_enabled` penjualan hasil konversi. Pemanggil service tanpa `gst_on`: bawaan `tax_default_on`, pelanggan overseas tanpa GST.
 - Tombol "Save as defaults" menyimpan kurs bawaan (`quotation_save_rates`, hak `pricelist.manage`).
