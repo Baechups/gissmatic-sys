@@ -274,10 +274,18 @@ def quotation_form(request, pk=None):
         "header": header, "lines": lines, "quo": quo, "wh_codes": _warehouse_codes(request.user),
         "cust_info": _customer_info(),
         "cs": CompanySetting.get(), "pay_terms": PAY_TERMS, "incoterms": INCOTERMS,
+        "desk_logo": _logo_url(), "drafts": list(_autosaves(request.user)[:20]),
+        "recent": list(sales_scope(request.user, Quotation.objects.filter(kind=Quotation.ITEM))
+                      .order_by("-updated_at", "-id").only("pk", "number", "customer_name")[:30]),
         "can_save_rates": can(request.user, "pricelist.manage"),
         "next_preview": None if quo else _next_preview(request.user),
         "autosave_id": request.POST.get("autosave_id") or h_init.get("_autosave_id", ""),
     })
+
+
+def _logo_url():
+    co = CompanySetting.get()
+    return co.logo.url if co.logo and co.logo.name else ""
 
 
 PAY_TERMS = ["COD", "7 Days", "14 Days", "30 Days", "45 Days", "60 Days", "90 Days", "Advance Payment",

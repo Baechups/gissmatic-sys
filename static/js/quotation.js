@@ -335,6 +335,10 @@
     box.value = ""; recalc();
   });
 
+  // Requests: buka draft / penawaran yang dipilih
+  var reqSel = document.getElementById("qd-requests");
+  if (reqSel) reqSel.addEventListener("change", function () { if (reqSel.value) window.location.href = reqSel.value; });
+
   // Save as defaults (kurs)
   var saveRates = document.getElementById("save-rates");
   if (saveRates) saveRates.addEventListener("click", function () {

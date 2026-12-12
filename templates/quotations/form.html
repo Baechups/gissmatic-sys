@@ -1,9 +1,15 @@
 {% extends "base.html" %}{% load erp static %}{% block title %}{% if quo %}Ubah {{ quo.number }}{% else %}Penawaran baru{% endif %}{% endblock %}
 {% block content %}{% doc_currency quo %}
-<div class="page-head qd-head"><div><h1>{% if quo %}Quotation {{ quo.number }}{% else %}Quotation Desk{% endif %}</h1>
-<p class="muted qd-sub">{{ cs.name }} · enter the request, save it, print the quotation{% if quo %} · created by {{ quo.created_by.display_name|default:"–" }}{% endif %}</p></div>
-{% if not quo %}<span class="autosave-status"{% if not autosave_id %} hidden{% endif %}>{% if autosave_id %}Melanjutkan draft otomatis{% endif %}</span>{% endif %}
-<div class="actions"><a class="btn" href="{% if quo %}{% url 'quotation_detail' quo.pk %}{% else %}{% url 'quotation_list' %}{% endif %}">Batal</a></div></div>
+<div class="qd-desk">
+<div class="qd-head">
+  <div class="qd-logo">{% if desk_logo %}<img src="{{ desk_logo }}" alt="{{ cs.name }}">{% else %}<b>{{ cs.name }}</b>{% endif %}</div>
+  <div class="qd-head-text"><h1>{% if quo %}Quotation {{ quo.number }}{% else %}Quotation Desk{% endif %}</h1>
+    <p class="qd-sub">{{ cs.name }} · enter the request, save it, print the quotation{% if quo %} · created by {{ quo.created_by.display_name|default:"–" }}{% endif %}</p></div>
+  <div class="qd-head-right">
+    <div class="qd-status"><span class="qd-dot"></span>{% if quo %}Editing saved quotation{% else %}<span class="autosave-status">{% if autosave_id %}Melanjutkan draft otomatis{% else %}Drafts are saved automatically{% endif %}</span>{% endif %}</div>
+    <a class="qd-cancel" href="{% if quo %}{% url 'quotation_detail' quo.pk %}{% else %}{% url 'quotation_list' %}{% endif %}">Batal</a>
+  </div>
+</div>
 <form method="post" novalidate id="q-form" class="qd"{% if not quo %} data-autosave-url="{% url 'quotation_autosave' %}" data-kind="item"{% endif %}>{% csrf_token %}<input type="hidden" name="autosave_id" value="{{ autosave_id }}"><input type="hidden" name="desk" value="1">{% include "partials/form_errors.html" with form=header %}
 {% if lines.non_form_errors %}<div class="form-errors"><ul>{% for e in lines.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
 {{ header.token }}{{ header.new_contacts }}{{ header.number_auto }}
@@ -14,7 +20,7 @@
 <div class="panel qd-panel">
   <div class="qd-title"><h2>Customer</h2><div class="qd-load">{{ header.customer }}{% for e in header.customer.errors %}<div class="err">{{ e }}</div>{% endfor %}<small><a href="{% url 'customer_create' %}?next={{ request.path|urlencode }}">+ New customer</a></small></div></div>
   <div class="qd-row qd-2">
-    <div class="qd-f"><label for="id_customer_name">Company name <span class="req">*</span></label>{{ header.customer_name }}<small class="muted">Name printed on the quotation. Pick a saved customer above to fill these fields.</small></div>
+    <div class="qd-f"><label for="id_customer_name">Company name</label><div class="qd-req-wrap">{{ header.customer_name }}<span class="qd-req-star" aria-hidden="true">*</span></div>{% for e in header.customer_name.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
     <div class="qd-f"><label for="id_address">Address</label>{{ header.address }}</div>
   </div>
   <div class="qd-row qd-4">
@@ -31,7 +37,7 @@
     <div class="qd-f"><label>Customer location</label>
       <div class="qd-seg" id="qd-location">{% for r in header.gst_on %}<label class="qd-seg-opt">{{ r.tag }}<span>{% if forloop.first %}Singapore · {{ cs.tax_rate|floatformat:"-2" }}% {{ cs.tax_name }}{% else %}Overseas · no {{ cs.tax_name }}{% endif %}</span></label>{% endfor %}</div></div>
     <div class="qd-f"><label for="id_currency">Currency</label>{{ header.currency }}</div>
-    <div class="qd-f"><label for="id_payment_term">Payment terms</label>{{ header.payment_term }}<datalist id="pay-terms">{% for t in pay_terms %}<option value="{{ t }}">{% endfor %}</datalist></div>
+    <div class="qd-f"><label for="id_payment_term">Payment terms</label><select class="input" name="payment_term" id="id_payment_term">{% with cur=header.payment_term.value|default:"" %}{% if cur and cur not in pay_terms %}<option value="{{ cur }}" selected>{{ cur }}</option>{% endif %}{% for t in pay_terms %}<option value="{{ t }}"{% if t == cur %} selected{% endif %}>{{ t }}</option>{% endfor %}{% endwith %}</select></div>
   </div>
   <div class="qd-row qd-4">
     <div class="qd-f"><label for="id_incoterms">Incoterms</label>{{ header.incoterms }}<datalist id="incoterms-list">{% for t in incoterms %}<option value="{{ t }}">{% endfor %}</datalist></div>
@@ -78,12 +84,20 @@
 <aside class="qd-side">
 <div class="panel qd-panel">
   <div class="qd-title"><h2>Default rates</h2></div>
-  <p class="muted qd-note">Price-list prices in EUR are converted with these rates; each quotation keeps the rates it was saved with.</p>
+  <p class="qd-note">Siemens partner prices are in EUR. These rates convert them; each quotation keeps the rates it was saved with.</p>
   <div class="qd-row qd-2">
     <div class="qd-f"><label for="id_eur_rate">1 EUR → SGD</label>{{ header.eur_rate }}{% for e in header.eur_rate.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
     <div class="qd-f"><label for="id_usd_rate">1 EUR → USD</label>{{ header.usd_rate }}{% for e in header.usd_rate.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
   </div>
   {% if can_save_rates %}<button class="btn" type="button" id="save-rates" data-url="{% url 'quotation_save_rates' %}">Save as defaults</button> <span class="muted" id="save-rates-msg"></span>{% endif %}
+</div>
+<div class="panel qd-panel">
+  <div class="qd-title"><h2>Requests</h2><span class="qd-req-count">{{ recent|length }} recent{% if drafts %} · <b>{{ drafts|length }} needs input</b>{% endif %}</span></div>
+  <select class="input" id="qd-requests" aria-label="Open a request">
+    <option value="">Select a request…</option>
+    {% if drafts %}<optgroup label="Needs input (unsaved drafts)">{% for d in drafts %}<option value="{% url 'quotation_create' %}?autosave={{ d.pk }}">{{ d.customer_name|default:"(no customer)" }} · {{ d.n_lines }} lines · {{ d.updated_at|date:"d M H:i" }}</option>{% endfor %}</optgroup>{% endif %}
+    {% if recent %}<optgroup label="Recent quotations">{% for r in recent %}<option value="{% url 'quotation_detail' r.pk %}">{{ r.number }} · {{ r.customer_name|truncatechars:28 }}</option>{% endfor %}</optgroup>{% endif %}
+  </select>
 </div>
 <div class="panel qd-panel">
   <div class="qd-title"><h2>Quotation</h2></div>
@@ -98,6 +112,7 @@
 </aside>
 </div>
 </form>
+</div>
 <template id="line-template"><tr class="line">
 <td class="js-pos c-pos" data-label="Pos"></td>
 <td data-label="Part number"><div class="ac">{{ lines.empty_form.product }}{{ lines.empty_form.set_of }}{{ lines.empty_form.type_code }}<div class="ac-list" hidden></div></div>{{ lines.empty_form.description }}<div class="js-base qd-base"></div><div class="qd-line-tools"><button class="btn-link js-desc-toggle" type="button">+ Description</button><button class="btn-link set-add js-set-add" type="button" title="Tambah komponen — barang dijual 1 set">+ Komponen</button></div>
