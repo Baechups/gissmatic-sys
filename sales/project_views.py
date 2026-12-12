@@ -97,7 +97,7 @@ class ProjectHeaderForm(StyledForm):
 
     def __init__(self, *args, allow_salesperson=False, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["customer"].widget.attrs.update({"data-search": "Ketik nama pelanggan…"})
+        self.fields["customer"].widget.attrs.update({"data-search": "Type a customer name…"})
         if allow_salesperson:
             from accounts.models import User
             f = forms.ModelChoiceField(label="Sales", required=False, help_text="Kosongkan = Anda sendiri.",

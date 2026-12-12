@@ -61,7 +61,7 @@ class DeleteProductTests(Fixtures, TestCase):
         r = self.client.get(reverse("product_list"))
         self.assertContains(r, f'value="{self.free1.pk}" form="pdel"')
         self.assertNotContains(r, f'value="{self.product.pk}" form="pdel"')
-        self.assertContains(r, "Tidak bisa dihapus: masih ada stok, riwayat stok")
+        self.assertContains(r, "Cannot be deleted: masih ada stok, riwayat stok")
         self.client.force_login(self.users["karyawan"])
         self.assertEqual(self.client.get(reverse("product_list")).status_code, 403)
 

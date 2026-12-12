@@ -18,7 +18,7 @@ body { background: #e9edf2; }
   <span class="muted" style="font-size:.85rem">Dibuat oleh <b>{{ q.created_by.display_name|default:"–" }}</b>{% if q.branch %} · Cabang <b>{{ q.branch.name }}</b>{% endif %} · {{ q.created_at|tgl }}</span>
   <span style="flex:1"></span>
   {% if caps.sales_manage %}{% if not q.sale %}<a class="btn" href="{% url 'quotation_form' q.pk %}">Ubah</a>{% endif %}
-  <form method="post" action="{% url 'quotation_revise' q.pk %}" data-confirm="Buat revisi R{{ next_rev }} dari penawaran ini? Penawaran asal tetap tersimpan.">{% csrf_token %}<button class="btn" type="submit">Revisi (R{{ next_rev }})</button></form>{% endif %}
+  <form method="post" action="{% url 'quotation_revise' q.pk %}" data-confirm="Create revision R{{ next_rev }} of this quotation? The original quotation is kept.">{% csrf_token %}<button class="btn" type="submit">Revisi (R{{ next_rev }})</button></form>{% endif %}
   {% if not q.sale and caps.sales_manage %}
   <form method="post" action="{% url 'quotation_status' q.pk %}">{% csrf_token %}<select class="input" name="status" onchange="this.form.submit()">{% for v,l in q.STATUS_CHOICES %}<option value="{{ v }}" {% if v == q.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form>
   <form method="post" action="{% url 'quotation_convert' q.pk %}" data-confirm="Buat draft penjualan dari penawaran ini?">{% csrf_token %}

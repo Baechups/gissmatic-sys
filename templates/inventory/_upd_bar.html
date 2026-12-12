@@ -1,5 +1,5 @@
 <p class="muted upd-note" style="font-size:.8rem;margin:.4rem 0">Update stok = koreksi/opname (selisih tercatat dengan alasan).</p>
-<div class="upd-bar"><input class="input" form="upd-form" name="reason" maxlength="200" placeholder="Alasan (mis. hitung ulang gudang {% now 'j M' %})">
+<div class="upd-bar"><input class="input" form="upd-form" name="reason" maxlength="200" placeholder="Reason (e.g. warehouse recount {% now 'j M' %})">
 <a class="btn" href="{{ back_url }}">Batal</a><a class="btn" href="{% url 'stock_import' %}?mode=update">Upload Excel</a><button class="btn btn-primary js-upd-save" type="submit" form="upd-form" disabled>Simpan perubahan</button></div>
 <script>
 (function () {

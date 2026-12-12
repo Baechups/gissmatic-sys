@@ -231,3 +231,58 @@ def asset(path):
         if found:
             url += "?v=%d" % int(os.path.getmtime(found))
     return url
+
+
+# Kode audit ("penjualan.draft_baru") → teks Inggris untuk halaman Audit Log; kode di database tidak berubah.
+_AUDIT_PHRASES = {
+    "draft_baru": "new draft", "draft_ubah": "draft edited", "draft_hapus": "draft deleted", "batal_hapus": "cancelled deleted",
+    "ganti_nomor": "number changed", "non_stok": "non-stock", "stok_awal": "opening stock", "kata_sandi": "password",
+    "surat_jalan": "delivery note", "barang_masuk": "goods received", "barang_keluar": "goods issued",
+    "nota_kredit": "credit note", "invoice_termin": "term invoice", "jatuh_tempo": "due date",
+    "jadi_indent": "became indent",
+}
+_AUDIT_WORDS = {
+    "awal": "opening", "barang": "item", "baris": "lines", "baru": "new", "bast": "handover report", "batal": "cancel",
+    "bayar": "pay", "buat": "create", "catat": "record", "catatan": "note", "dari": "from", "datang": "arrival",
+    "deskripsi": "description", "gagal": "failed", "ganti": "change", "gudang": "warehouse", "hapus": "delete",
+    "impor": "import", "jadi": "to", "jahat": "malicious", "jalan": "note", "jasa": "service", "kas": "cash",
+    "kategori": "category", "ke": "to", "keluar": "out", "klaim": "claim", "komisi": "commission",
+    "konfirmasi": "confirm", "kurs": "rate", "lampiran": "attachment", "lepas": "release", "lokasi": "location",
+    "massal": "bulk", "masuk": "in", "nomor": "number", "opname": "stock count", "pelanggan": "customer",
+    "pembayaran": "payment", "penawaran": "quotation", "pengaturan": "settings", "pengguna": "user",
+    "penjualan": "sale", "perusahaan": "company", "profil": "profile", "rak": "rack", "retur": "return",
+    "revisi": "revision", "salin": "copy", "sandi": "password", "setuju": "approve", "simpan": "save",
+    "sistem": "system", "stempel": "stamp", "stok": "stock", "surat": "letter", "tagihan": "bill", "tarif": "rate",
+    "termin": "term", "tolak": "reject", "ubah": "edit", "unggah": "upload", "nilai": "amount", "pajak": "tax",
+    "sebelum": "before", "sesudah": "after", "total": "total", "judul": "title", "metode": "method",
+    "nominal": "amount", "periode": "period", "jumlah": "count", "cabang": "branch", "sales": "sales",
+    "semua": "all", "lunas": "paid", "alasan": "reason", "harga": "price", "tanggal": "date", "nama": "name",
+    "tanpa": "without", "dengan": "with", "dipakai": "used", "tidak": "not", "ya": "yes",
+}
+
+
+def _audit_part(part):
+    if part in _AUDIT_PHRASES:
+        return _AUDIT_PHRASES[part]
+    return " ".join(_AUDIT_WORDS.get(w, w) for w in part.split("_"))
+
+
+@register.filter
+def audit_en(code):
+    """'penjualan.draft_baru' → 'Sale · new draft'."""
+    special = {"pengguna.masuk": "User · login", "pengguna.keluar": "User · logout",
+               "pengguna.gagal_masuk": "User · failed login"}
+    if code in special:
+        return special[code]
+    text = " · ".join(_audit_part(p) for p in str(code or "").split("."))
+    return text[:1].upper() + text[1:]
+
+
+@register.filter
+def audit_data_en(data):
+    """Kunci data audit (Indonesia) → Inggris, nilai tetap."""
+    if isinstance(data, dict):
+        return {_audit_part(str(k)): audit_data_en(v) for k, v in data.items()}
+    if isinstance(data, list):
+        return [audit_data_en(v) for v in data]
+    return data

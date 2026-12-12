@@ -5,7 +5,7 @@
 <div class="actions">
 {% if sale.is_draft %}{% if caps.sales_manage %}
   <a class="btn" href="{% url 'ptx_form' sale.pk %}">Ubah draft</a>
-  <form method="post" action="{% url 'ptx_delete' sale.pk %}" class="inline" data-confirm="Hapus draft {{ sale.number }}?">{% csrf_token %}<button class="btn btn-danger" type="submit">Hapus draft</button></form>
+  <form method="post" action="{% url 'ptx_delete' sale.pk %}" class="inline" data-confirm="Delete draft {{ sale.number }}?">{% csrf_token %}<button class="btn btn-danger" type="submit">Hapus draft</button></form>
   <form method="post" action="{% url 'sale_confirm' sale.pk %}" class="inline" data-confirm="Konfirmasi transaksi project? Stok material ready langsung berkurang (indent saat surat jalan) dan isian tidak bisa diubah lagi.">{% csrf_token %}<button class="btn btn-success" type="submit">Konfirmasi</button></form>{% endif %}
 {% elif sale.is_confirmed %}
   {% if mat_lines and can_deliver and delivery_status != "done" and delivery_status != "service" %}<a class="btn btn-success" href="{% url 'delivery_create' sale.pk %}">Buat surat jalan</a>{% endif %}

@@ -128,7 +128,7 @@ class BillForm(StyledForm):
     amount = forms.DecimalField(label="Nominal (S$)", max_digits=18, decimal_places=2, min_value=Decimal("0.01"))
     po = forms.ModelChoiceField(label="PO supplier", help_text="Tagihan dari PO dicatat di cabang PO tersebut.",
                                 queryset=SupplierPO.objects.filter(status=SupplierPO.OPEN, approval_status=SupplierPO.APPROVED),
-                                required=False, empty_label="— tanpa PO —")
+                                required=False, empty_label="— no PO —")
     notes = forms.CharField(label="Catatan", required=False, widget=forms.Textarea(attrs={"rows": 2}))
     file = forms.FileField(label="File tagihan (PDF/JPG/PNG)", required=False)
 

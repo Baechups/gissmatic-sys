@@ -9576,3 +9576,108 @@ msgstr "Partner badges on documents"
 
 msgid "Gambar lencana/sertifikat (mis. distributor resmi) di kepala dokumen cetak, di antara logo dan judul."
 msgstr "Badge/certificate image (e.g. authorised distributor) in the header of printed documents, between the logo and the title."
+
+msgid "Riwayat Pergerakan Stok"
+msgstr "Stock Movement History"
+
+msgid "Order No. / Type / Kode / MLFB"
+msgstr "Order No. / Type / Code / MLFB"
+
+msgid "(Category / Merek)."
+msgstr "(Category / Brand)."
+
+msgid "Ongkir lama per penawaran"
+msgstr "Old per-quotation shipping"
+
+msgid "· diskon tambahan"
+msgstr "· additional discount"
+
+msgid "Penawaran (Quotation)"
+msgstr "Quotations"
+
+msgid "Hapus {0} dari {1}?"
+msgstr "Delete {0} of {1}?"
+
+msgid "Kondisi barang untuk tim penjualan, mis. &quot;1 pcs segel buka&quot;, &quot;2 pcs bekas demo&quot;. Tampil saat barang dipilih di Penjualan &amp; Penawaran."
+msgstr "Item condition for the sales team, e.g. &quot;1 pc seal opened&quot;, &quot;2 pcs ex-demo&quot;. Shown when the item is picked in Sales &amp; Quotations."
+
+msgid "Kondisi barang untuk tim penjualan, mis. \"1 pcs segel buka\", \"2 pcs bekas demo\". Tampil saat barang dipilih di Penjualan & Penawaran."
+msgstr "Item condition for the sales team, e.g. \"1 pc seal opened\", \"2 pcs ex-demo\". Shown when the item is picked in Sales & Quotations."
+
+msgid "Dicetak di bawah nama pelanggan, mis. SINGAPORE"
+msgstr "Printed below the customer name, e.g. SINGAPORE"
+
+msgid "Dicetak di penawaran, mis. SINGAPORE"
+msgstr "Printed on the quotation, e.g. SINGAPORE"
+
+msgid "GST — kenakan pajak"
+msgstr "GST — charge tax"
+
+msgid "Pengaturan"
+msgstr "Settings"
+
+msgid "Barang datang tersimpan: {} baris menambah stok{}, {} dicatat sebagai riwayat, {} sudah ada (dilewati)."
+msgstr "Arrivals saved: {0} rows added to stock{1}, {2} recorded as history, {3} already existed (skipped)."
+
+msgid "Barang di luar katalog & price list dilewati: {}"
+msgstr "Items outside the catalogue & price list were skipped: {0}"
+
+msgid "Catat stok awal barang ini melalui tombol 'Stok awal'."
+msgstr "Record this item's opening stock with the 'Opening stock' button."
+
+msgid "Catatan di penawaran (opsional)"
+msgstr "Remarks on quotation (optional)"
+
+msgid "Diskon tambahan (opsional)"
+msgstr "Additional discount (optional)"
+
+msgid "Lokasi pelanggan"
+msgstr "Customer location"
+
+msgid "Margin (atas harga jual)"
+msgstr "Margin (on selling price)"
+
+msgid "Dilewati karena stok berubah sejak dicek, ulangi untuk barang ini: {}"
+msgstr "Skipped because the stock changed since it was checked; repeat for these items: {0}"
+
+msgid "Dilewati karena stok sudah berubah sejak halaman dibuka, cek lalu ulangi: {}"
+msgstr "Skipped because the stock changed since the page was opened; check and repeat: {0}"
+
+msgid "Nota kredit {} dibuat ({})."
+msgstr "Credit note {0} created ({1})."
+
+msgid "PDF PRICE FA (EUR), PDF PRICE LIST CP TERBARU (EUR, kolom P1 terbaru), PDF NET PRICE INOVANCE (Rupiah), Excel PL FA CP, atau CSV."
+msgstr "PDF PRICE FA (EUR), PDF PRICE LIST CP TERBARU (EUR, latest P1 column), PDF NET PRICE INOVANCE (Rupiah), Excel PL FA CP, or CSV."
+
+msgid "PO {} disimpan.{}"
+msgstr "PO {0} saved.{1}"
+
+msgid "Pembayaran {} dicatat."
+msgstr "Payment {0} recorded."
+
+msgid "Periksa isian: {}"
+msgstr "Check the input: {0}"
+
+msgid "Saldo kredit pelanggan hanya {}."
+msgstr "The customer's credit balance is only {0}."
+
+msgid "Tidak dihapus — {}"
+msgstr "Not deleted — {0}"
+
+msgid "Update stok {} selesai: {} stok diganti{}."
+msgstr "Stock update {0} done: {1} stock levels replaced{2}."
+
+msgid "{brand} akan diganti dengan merek di atas."
+msgstr "{brand} is replaced with the brand above."
+
+msgid "{} barang dilewati: {}. Barang yang sudah punya stok/riwayat tidak bisa dihapus — nonaktifkan lewat Ubah data."
+msgstr "{0} items skipped: {1}. Items with stock or history cannot be deleted — deactivate them via Edit."
+
+msgid "Isi part number (SKU) atau pilih barang."
+msgstr "Enter a part number (SKU) or pick an item."
+
+msgid "order list"
+msgstr "order list"
+
+msgid "serial number"
+msgstr "serial number"

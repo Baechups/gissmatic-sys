@@ -24,7 +24,7 @@
 <td data-label="Disetujui" class="num">{% if x.accepted %}<b class="rk-ok">{{ x.accepted|qty }}</b>{% else %}0{% endif %}</td>
 <td data-label="Belum" class="num">{{ x.open|qty }}</td><td data-label="Ditolak" class="num">{{ x.rejected|qty }}</td>
 <td data-label="No. penawaran"><span class="rk-nums">{% for n in x.quotes %}<a href="{% if n.project %}{% url 'project_detail' n.pk %}{% else %}{% url 'quotation_detail' n.pk %}{% endif %}">{{ n.number }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</span></td>
-<td data-label="Stok sekarang" class="num">{% if x.stock is None %}<span class="muted" title="Barang di luar katalog — stok tidak tercatat">–</span>{% else %}<span><span {% if x.low %}class="rk-low" title="Stok kurang dari qty Belum type ini pada saringan sekarang ({{ x.need|qty }})"{% endif %}>{{ x.stock|qty }}</span>{% if x.stock_parts %}<br><small class="muted">{{ x.stock_parts }}</small>{% endif %}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+<td data-label="Stok sekarang" class="num">{% if x.stock is None %}<span class="muted" title="Barang di luar katalog — stok tidak tercatat">–</span>{% else %}<span><span {% if x.low %}class="rk-low" title="Stock is below the open qty of this type for the current filter ({{ x.need|qty }})"{% endif %}>{{ x.stock|qty }}</span>{% if x.stock_parts %}<br><small class="muted">{{ x.stock_parts }}</small>{% endif %}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
 {% empty %}<div class="panel"><p class="empty">Tidak ada barang yang ditawarkan pada rentang dan saringan ini.</p></div>{% endfor %}
 <div class="panel">
 {% else %}
@@ -35,7 +35,7 @@
 <td data-label="Disetujui" class="num">{% if x.accepted %}<b class="rk-ok">{{ x.accepted|qty }}</b>{% else %}0{% endif %}</td>
 <td data-label="Belum" class="num">{{ x.open|qty }}</td><td data-label="Ditolak" class="num">{{ x.rejected|qty }}</td>
 <td data-label="Penawaran" class="num">{{ x.n_quotes }}</td>
-<td data-label="Stok sekarang" class="num">{% if x.stock is None %}<span class="muted" title="Barang di luar katalog — stok tidak tercatat">–</span>{% else %}<span><span {% if x.low %}class="rk-low" title="Stok kurang dari qty Belum ({{ x.need|qty }})"{% endif %}>{{ x.stock|qty }}</span>{% if x.stock_parts %}<br><small class="muted">{{ x.stock_parts }}</small>{% endif %}</span>{% endif %}</td></tr>
+<td data-label="Stok sekarang" class="num">{% if x.stock is None %}<span class="muted" title="Barang di luar katalog — stok tidak tercatat">–</span>{% else %}<span><span {% if x.low %}class="rk-low" title="Stock is below the open qty ({{ x.need|qty }})"{% endif %}>{{ x.stock|qty }}</span>{% if x.stock_parts %}<br><small class="muted">{{ x.stock_parts }}</small>{% endif %}</span>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="7" class="empty">Tidak ada barang yang ditawarkan pada rentang dan saringan ini.</td></tr>{% endfor %}</tbody>
 {% if page.paginator.count %}<tfoot><tr><td><b>Total semua type</b></td><td data-label="Ditawarkan" class="num">{{ totals.offered|qty }}</td><td data-label="Disetujui" class="num">{{ totals.accepted|qty }}</td><td data-label="Belum" class="num">{{ totals.open|qty }}</td><td data-label="Ditolak" class="num">{{ totals.rejected|qty }}</td><td class="rk-pad"></td><td class="rk-pad"></td></tr></tfoot>{% endif %}</table></div>
 {% endif %}

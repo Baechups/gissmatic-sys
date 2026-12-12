@@ -63,7 +63,7 @@ class SaleHeaderForm(StyledForm):
                              help_text="Otomatis GIS(tahun).(bulan)(cabang)-000XXX, urut per bulan — boleh diganti. Nomor ini juga jadi nomor surat jalan.")
     date = forms.DateField(label="Tanggal", widget=DateInput())
     customer = forms.ModelChoiceField(label="Pelanggan", queryset=Customer.objects.filter(is_active=True),
-                                      widget=forms.Select(attrs={"data-search": "Ketik nama pelanggan…"}))
+                                      widget=forms.Select(attrs={"data-search": "Type a customer name…"}))
     warehouse = forms.ModelChoiceField(label="Gudang (sumber stok)", queryset=Warehouse.objects.filter(is_active=True))
     customer_po = forms.CharField(label="No. PO pelanggan", required=False, max_length=60)
     customer_po_date = forms.DateField(label="Tgl PO", required=False, widget=DateInput())
@@ -90,7 +90,7 @@ class SaleHeaderForm(StyledForm):
                                        help_text="Opsional. Pilih QTT → pelanggan & barang terisi otomatis dari penawaran.")
             f.label_from_instance = lambda q: (f"{q.number} · {q.customer_name} · "
                                                f"{'€' if q.currency == 'EUR' else 'S$'} {q.grand_total:,.2f}")
-            f.widget.attrs.update({"data-search": "Ketik no. QTT / nama pelanggan…", "data-nav-param": "qtt"})
+            f.widget.attrs.update({"data-search": "Type a QTT no. / customer name…", "data-nav-param": "qtt"})
             self.fields["quotation"] = f
         if allow_salesperson:
             from accounts.models import User
