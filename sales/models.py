@@ -167,6 +167,12 @@ class Sale(models.Model):
                                        default=PARTIAL_SHIP)
     project_title = models.CharField("Judul project", max_length=200, blank=True)
     attn = models.CharField("Attn", max_length=255, blank=True)
+    # Commercial terms (form gaya Quotation Desk)
+    payment_term = models.CharField("Payment terms", max_length=100, blank=True)
+    incoterms = models.CharField("Incoterms", max_length=60, blank=True)
+    margin_percent = models.DecimalField("Margin (%)", max_digits=5, decimal_places=2, null=True, blank=True)
+    discount_percent = models.DecimalField("Diskon tambahan (%)", max_digits=5, decimal_places=2, null=True, blank=True)
+    prepared_by = models.CharField("Prepared by", max_length=100, blank=True)
 
     objects = SaleQuerySet.as_manager()
 
@@ -312,6 +318,7 @@ class SaleLine(models.Model):
     READY, INDENT = "ready", "indent"
     SUPPLY_CHOICES = [(READY, "Ready stock"), (INDENT, "Indent")]
     supply = models.CharField("Status barang", max_length=10, choices=SUPPLY_CHOICES, blank=True)
+    delivery_note = models.CharField("Estimated delivery time", max_length=60, blank=True)
     deadline = models.DateField("Deadline", null=True, blank=True)
     indent_po_line = models.ForeignKey("purchasing.PurchaseOrderLine", null=True, blank=True, on_delete=models.SET_NULL,
                                        related_name="sale_lines", verbose_name="Order indent")

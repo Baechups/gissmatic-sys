@@ -31,8 +31,8 @@ class SaleShipPerUnitTests(Fixtures, TestCase):
     def test_ship_per_unit_saved_in_price_and_header_ship_hidden(self):
         self.client.login(username="sales", password=PASSWORD)
         r = self.client.get(reverse("sale_create"))
-        self.assertFalse(r.context["show_header_ship"])
-        self.assertContains(r, "js-ship")                       # kotak "+ ongkir/pc" di tiap barang
+        self.assertContains(r, 'name="shipping_cost" value="0"')
+        self.assertContains(r, "-ship_per_unit")                # ongkir/pc tersimpan per barang (tersembunyi)
         self.assertNotContains(r, "Ditambahkan ke total")
         self.assertEqual(self.client.post(reverse("sale_create"), self.data()).status_code, 302)
         s = Sale.objects.get()
@@ -52,7 +52,7 @@ class SaleShipPerUnitTests(Fixtures, TestCase):
                                    [{"product": self.product, "qty": Decimal("1"), "unit_price": Decimal("1000")}])
         self.client.login(username="sales", password=PASSWORD)
         r = self.client.get(reverse("sale_form", args=[s.pk]))
-        self.assertTrue(r.context["show_header_ship"])
+        self.assertContains(r, 'name="shipping_cost" value="50000"')      # ongkir lama tetap tersimpan
 
 
 class QuotationToSaleShipTests(Fixtures, TestCase):

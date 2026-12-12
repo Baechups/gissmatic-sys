@@ -214,6 +214,111 @@ class SaleLineForm(StyledForm):
         return p
 
 
+class SaleDeskHeaderForm(SaleHeaderForm):
+    """Form penjualan gaya Quotation Desk: isian & commercial terms sama dengan form penawaran barang."""
+    customer_name = forms.CharField(label="Company name", max_length=200)
+    address = forms.CharField(label="Address", required=False, widget=forms.Textarea(attrs={
+        "rows": 3, "placeholder": "Street, building\nPostal code, country"}))
+    attn = forms.CharField(label="Contact person", max_length=255, required=False)
+    email = forms.CharField(label="Email", max_length=254, required=False)
+    phone = forms.CharField(label="Phone", max_length=50, required=False)
+    gst_on = forms.TypedChoiceField(label="Customer location", required=False, coerce=lambda v: v == "1", empty_value=None,
+                                    choices=[("1", "Singapore"), ("0", "Overseas")], widget=forms.RadioSelect)
+    currency = forms.ChoiceField(label="Currency", choices=[("SGD", "SGD"), ("EUR", "EUR"), ("USD", "USD")])
+    usd_rate = forms.DecimalField(label="1 EUR → USD", max_digits=12, decimal_places=4, min_value=Decimal("0.0001"),
+                                  required=False)
+    payment_term = forms.CharField(label="Payment terms", max_length=100, required=False)
+    incoterms = forms.CharField(label="Incoterms", max_length=60, required=False)
+    margin_percent = forms.DecimalField(label="Margin (on selling price)", max_digits=5, decimal_places=2,
+                                        min_value=Decimal("0"), max_value=Decimal("99.99"), required=False)
+    discount_percent = forms.DecimalField(label="Additional Discount (optional)", max_digits=5, decimal_places=2,
+                                          min_value=Decimal("0"), max_value=Decimal("100"), required=False)
+    prepared_by = forms.CharField(label="Prepared by", max_length=100, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        f = self.fields
+        f["customer"].widget.attrs["data-search"] = "Load saved customer…"
+        f["notes"].label = "Remarks (optional)"
+        f["notes"].widget.attrs["rows"] = 3
+        f["customer_po"].label = "Customer PO / reference no."
+        for name, cls in (("usd_rate", "num"), ("margin_percent", "num js-margin"), ("discount_percent", "num js-disc")):
+            f[name].widget.attrs["class"] = "input " + cls
+        f["usd_rate"].widget.attrs["step"] = "0.0001"
+        f["discount_percent"].widget.attrs["placeholder"] = "0"
+        f["incoterms"].widget.attrs["list"] = "incoterms-list"
+        f["eur_rate"].label = "1 EUR → SGD"
+
+    def clean(self):
+        d = super().clean()
+        d["tax_enabled"] = bool(d.get("gst_on"))
+        if d.get("discount_percent") is None:
+            d["discount_percent"] = Decimal("0")
+        if d.get("margin_percent") is None:
+            d["margin_percent"] = Decimal("0")
+        return d
+
+
+class SaleDeskLineForm(StyledForm):
+    """Baris gaya Quotation Desk (nama isian sama dengan form penawaran → static/js/quotation.js)."""
+    product = forms.CharField(required=False)
+    type_code = forms.CharField(label="Part number", max_length=60,
+                                error_messages={"required": "Isi part number (SKU) atau pilih barang."})
+    description = forms.CharField(label="Description", required=False, widget=forms.Textarea(attrs={"rows": 3}))
+    qty = forms.DecimalField(label="Qty", max_digits=14, decimal_places=2, min_value=Decimal("0.01"),
+                             error_messages={"min_value": "Qty harus lebih dari 0."})
+    uom = forms.CharField(max_length=20, required=False, initial="PC")
+    unit_price = forms.DecimalField(label="Unit price", max_digits=18, decimal_places=2, min_value=Decimal("0"), required=False)
+    set_of = forms.IntegerField(required=False, min_value=0, widget=forms.HiddenInput(attrs={"class": "js-set-of"}))
+    stock_note = forms.CharField(label="Estimated delivery time", max_length=60, required=False)
+    list_price = forms.DecimalField(max_digits=18, decimal_places=4, min_value=Decimal("0"), required=False)
+    list_currency = forms.ChoiceField(choices=[("", "-"), ("SGD", "S$"), ("EUR", "€"), ("USD", "US$")], required=False)
+    price_factor = forms.DecimalField(max_digits=14, decimal_places=8, min_value=Decimal("0"), required=False)
+    ship_per_unit = forms.DecimalField(max_digits=18, decimal_places=2, min_value=Decimal("0"), required=False)
+
+    def __init__(self, *args, extra_products=None, **kwargs):
+        self.extra_products = set(extra_products or [])
+        super().__init__(*args, **kwargs)
+        f = self.fields
+        f["product"].widget = forms.HiddenInput(attrs={"class": "js-qp"})
+        f["type_code"].widget.attrs.update({"class": "input js-type", "autocomplete": "off", "placeholder": "Part number (MLFB)"})
+        f["description"].widget.attrs.update({"class": "input js-desc", "rows": 2, "placeholder": "Description"})
+        f["qty"].widget.attrs.update({"class": "input num js-qty", "step": "0.01"})
+        f["uom"].widget.attrs.update({"class": "input js-uom"})
+        f["unit_price"].widget.attrs.update({"class": "input num js-price", "step": "0.01", "placeholder": "auto"})
+        f["stock_note"].widget.attrs.update({"class": "input js-stock", "placeholder": "from stock"})
+        from pricing import levels
+        levels.line_fields(self)
+
+    def clean(self):
+        d = super().clean()
+        sku = (d.get("type_code") or "").strip()
+        if not sku or d.get("DELETE"):
+            return d
+        try:
+            p = SaleLineForm.clean_product(self._as_line(sku))
+        except forms.ValidationError as e:
+            self.add_error("type_code", e)
+            return d
+        desc = (d.get("description") or "").strip()
+        if p.pk is None:
+            if desc:
+                p.name = desc[:500]
+            if getattr(p, "free", False):
+                from .services import looks_like_service
+                p.track_stock = not looks_like_service(p.sku, p.name)
+        d["product_obj"] = p
+        return d
+
+    def _as_line(self, sku):
+        class _L:  # cukup untuk SaleLineForm.clean_product
+            pass
+        o = _L()
+        o.cleaned_data = {"product": sku}
+        o.extra_products = self.extra_products
+        return o
+
+
 def clean_serials(text):
     """Rapikan daftar SN: satu per baris (koma/titik koma juga dipisah), tanpa duplikat."""
     import re
@@ -235,6 +340,7 @@ class BaseLineFormSet(BaseFormSet):
 
 
 SaleLineFormSet = formset_factory(SaleLineForm, formset=BaseLineFormSet, extra=0, can_delete=True, min_num=0)
+SaleDeskLineFormSet = formset_factory(SaleDeskLineForm, formset=BaseLineFormSet, extra=0, can_delete=True, min_num=0)
 
 
 class PaymentForm(StyledModelForm):

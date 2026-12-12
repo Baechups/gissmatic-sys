@@ -70,8 +70,7 @@ class POIndentTests(SaleMixin, TestCase):
         # lewat form web
         self.client.login(username="sales", password=PASSWORD)
         r = self.client.get(reverse("sale_create"))
-        self.assertContains(r, 'id="indent-box"')
-        self.assertContains(r, "js-supply")
+        self.assertContains(r, "js-stock")                     # kolom Delivery: Ex-stock / Indent dari stok gudang
 
     # ------------------------------------------------------------------ v1.10.40: indent tidak mengurangi stok
     def test_indent_does_not_reduce_stock_and_arrivals_go_to_old_indent_first(self):

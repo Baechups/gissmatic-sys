@@ -194,11 +194,10 @@ class SaleFlowTests(SaleMixin, TestCase):
         self.assertEqual((s.subtotal, s.discount_total, s.total), (Decimal("4350000"), Decimal("100000"), Decimal("4250000")))
         self.assertEqual((l.discount_fixed, l.discount_amount, l.discount_percent, l.line_total),
                          (True, Decimal("100000"), Decimal("2.30"), Decimal("4250000")))    # 2,3% biasa = 100.050
-        # form ubah menampilkan lagi pilihan S$ dan angkanya; detail menampilkan rupiahnya
+        # form ubah (gaya Quotation Desk, tanpa diskon per baris) menampilkan harga bersihnya; detail menampilkan rupiahnya
         page = self.client.get(reverse("sale_form", args=[s.pk]))
         f = page.context["lines"].forms[0]
-        self.assertEqual((f.initial["discount_type"], str(f.initial["discount_nominal"])), ("amt", "100000"))
-        self.assertContains(page, '<option value="amt" selected>S$</option>', html=True)
+        self.assertEqual(f.initial["unit_price"] * f.initial["qty"], Decimal("4250000"))
         self.assertContains(self.client.get(reverse("sale_detail", args=[s.pk])), "S$ 100,000.00")
         # qty berubah: diskon rupiah tetap (per baris, bukan per pcs)
         data.update({"lines-0-qty": "2", "token": str(uuid.uuid4())})

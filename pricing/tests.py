@@ -183,9 +183,7 @@ class PriceInSalesTests(Fixtures, TestCase):
     def test_sale_form_shows_price_calc_only_for_pricelist_roles(self):
         self.client.login(username="sales", password=PASSWORD)
         r = self.client.get(reverse("sale_create"))
-        self.assertContains(r, "P1 · Harga")
-        self.assertContains(r, "js-lvl-state")
-        self.assertContains(r, 'id="id_price_level"')
+        self.assertContains(r, 'name="margin_percent"')         # harga = price list + margin (gaya Quotation Desk)
         self.assertContains(r, 'id="id_eur_rate"')
 
 

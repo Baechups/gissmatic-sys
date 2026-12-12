@@ -17,11 +17,12 @@ from .models import Payment, Sale, SaleLine
 ZERO = Decimal("0")
 
 
-def _snapshot_customer(sale, customer):
-    sale.customer_name = customer.doc_name[:200]
-    sale.customer_phone = customer.phone
-    sale.customer_address = customer.address
-    sale.customer_email = customer.email or ""
+def _snapshot_customer(sale, customer, only_blank=False):
+    """Salin nama/telp/alamat/email pelanggan ke penjualan. only_blank: isian yang diketik di form tidak ditimpa."""
+    for attr, val in (("customer_name", customer.doc_name[:200]), ("customer_phone", customer.phone),
+                      ("customer_address", customer.address), ("customer_email", customer.email or "")):
+        if not (only_blank and getattr(sale, attr)):
+            setattr(sale, attr, val)
 
 
 def sync_doc_name(customer):
@@ -62,7 +63,7 @@ def _validate_lines(lines):
         c = {"product": p, "qty": qty, "unit_price": price, "discount_percent": disc, "discount_nominal": nominal,
              "ship_per_unit": max(round_money(l.get("ship_per_unit") or 0), ZERO)}
         for k in ("list_price", "list_currency", "price_factor", "serial_numbers", "price_level", "price_minus", "price_up",
-                  "section", "calc_price", "brand", "name", "unit", "supply", "deadline"):      # 5 terakhir: Transaksi Project (v1.10.19)
+                  "section", "calc_price", "brand", "name", "unit", "supply", "deadline", "delivery_note"):      # 5 terakhir: Transaksi Project (v1.10.19)
             c[k] = l.get(k)
         c["per_set"] = l.get("per_set") or None
         clean.append(c)
@@ -138,6 +139,7 @@ def _write_lines_and_totals(sale, lines):
             price_factor=l.get("price_factor"), serial_numbers=l.get("serial_numbers") or "",
             price_level=levels.clean_level(l.get("price_level")), price_minus=levels.clean_minus(l.get("price_minus")),
             price_up=levels.clean_up(l.get("price_up")), ship_per_unit=l.get("ship_per_unit") or ZERO,
+            delivery_note=(l.get("delivery_note") or "")[:60],
             supply=sup, deadline=l.get("deadline") or (getattr(sale, "_indent_deadline", None) if sup == "indent" else None),
         )
         if not is_part:
@@ -239,6 +241,18 @@ def save_draft(user, header, lines, sale=None, idempotency_key=None, terms=None)
         sale.number = (suggest_number(sale.branch_id, sale.date, getattr(sale.salesperson, "sales_code", ""))
                        or DocumentSequence.next_number("SO", sale.date))
     _snapshot_customer(sale, customer)
+    # Form gaya Quotation Desk: nama/alamat/kontak boleh diketik, plus commercial terms
+    for key, attr, size in (("customer_name", "customer_name", 200), ("address", "customer_address", None),
+                            ("phone", "customer_phone", 50), ("email", "customer_email", 254)):
+        if (header.get(key) or "").strip():
+            v = header[key].strip()
+            setattr(sale, attr, v[:size] if size else v)
+    for key in ("attn", "payment_term", "incoterms", "prepared_by"):
+        if key in header:
+            setattr(sale, key, (header.get(key) or "").strip())
+    for key in ("margin_percent", "discount_percent"):
+        if key in header:
+            setattr(sale, key, header.get(key))
     try:
         with transaction.atomic():
             sale.save()
@@ -332,7 +346,7 @@ def confirm_sale(sale_id, user):
         raise BusinessError("Penjualan tidak memiliki barang.")
     if not sale.customer.is_active:
         raise BusinessError("Pelanggan tidak aktif.")
-    _snapshot_customer(sale, sale.customer)
+    _snapshot_customer(sale, sale.customer, only_blank=bool(sale.prepared_by or sale.payment_term))
     from delivery.indent import indent_demand
     from inventory.models import StockLevel
     stocked = [l for l in lines if l.product.track_stock]

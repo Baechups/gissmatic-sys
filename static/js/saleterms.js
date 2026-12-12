@@ -25,7 +25,7 @@
     document.querySelectorAll("#term-chips .term-chip").forEach(function (c) { c.classList.toggle("on", c.dataset.k === active); });
   }
   function recalc() {
-    var total = rupiah((document.getElementById("t-dpp") || {}).textContent), sum = 0;
+    var total = rupiah((document.getElementById("t-dpp") || document.getElementById("q-sub") || {}).textContent), sum = 0;
     body.querySelectorAll("tr.line").forEach(function (tr) {
       var p = pct(tr.querySelector("[name='t_pct']").value);
       sum += p;
@@ -55,7 +55,7 @@
   });
   body.addEventListener("input", recalc);
   TERMS.forEach(function (t) { body.appendChild(row(t)); });
-  var tot = document.getElementById("t-dpp");
+  var tot = document.getElementById("t-dpp") || document.getElementById("q-sub");
   if (tot && window.MutationObserver) new MutationObserver(recalc).observe(tot, {childList: true, characterData: true, subtree: true});
   recalc();
 })();

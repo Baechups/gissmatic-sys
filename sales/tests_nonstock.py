@@ -84,7 +84,7 @@ class NonStockSaleTests(Fixtures, TestCase):
             self.line(product=None, type_code="JASA-X", description="Jasa troubleshooting")])
         r = self.client.get(reverse("sale_create"), {"qtt": q2.pk})
         f = r.context["lines"].forms[0]
-        self.assertEqual((f["product"].value(), f["free_name"].value()), ("JASA-X", "Jasa troubleshooting"))
+        self.assertEqual((f["type_code"].value(), f["description"].value()), ("JASA-X", "Jasa troubleshooting"))
         # salin draft tetap memakai barang non-stok yang sama (tidak dibuat ulang)
         new = services.copy_to_draft(sale.pk, self.users["sales"])
         self.assertEqual(Product.objects.filter(sku="PANEL-KHUSUS").count(), 1)

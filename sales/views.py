@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Count, F, OuterRef, Q, Subquery, Sum
@@ -356,6 +358,159 @@ def _default_warehouse(user):
 
 @capability_required("sales.manage")
 def sale_form(request, pk=None):
+    """Form penjualan barang gaya Quotation Desk. POST tanpa penanda desk=1 (klien/tes lama) → form lama."""
+    if request.method == "POST" and request.POST.get("desk") != "1":
+        return _legacy_sale_form(request, pk)
+    sale = get_object_or_404(Sale, pk=pk) if pk else None
+    if sale:
+        check_sale_branch(request.user, sale)
+    if sale and sale.kind == Sale.PROJECT:
+        return redirect("ptx_form", pk=sale.pk)
+    if sale and not sale.is_draft:
+        messages.error(request, "Penjualan yang sudah dikonfirmasi/dibatalkan tidak bisa diedit.")
+        return redirect("sale_detail", pk=sale.pk)
+    from .forms import SaleDeskHeaderForm, SaleDeskLineFormSet
+    co = CompanySetting.get()
+    extra_ids = list(sale.lines.values_list("product_id", flat=True)) if sale else []
+    h_initial, l_initial = _desk_initial(request, sale, co)
+    header = SaleDeskHeaderForm(request.POST or None, initial=h_initial, current_customer=sale.customer if sale else None,
+                                allow_salesperson=can(request.user, "users.manage"),
+                                quotation_qs=None if sale else _qtt_queryset(request.user))
+    lines = SaleDeskLineFormSet(request.POST or None, initial=l_initial, prefix="lines",
+                                form_kwargs={"extra_products": extra_ids})
+    from .project_views import _posted_terms
+    posted_terms = _posted_terms(request.POST) if request.method == "POST" else None
+    if request.method == "POST":
+        if header.is_valid() and lines.is_valid():
+            h = dict(header.cleaned_data)
+            src_q = h.pop("quotation", None)
+            if src_q is not None and "salesperson" not in h:
+                h["salesperson"] = src_q.created_by
+            rows = []
+            for i, f in enumerate(lines.forms):
+                d = f.cleaned_data
+                if not d or d.get("DELETE") or not d.get("product_obj"):
+                    continue
+                desc = (d.get("description") or "").strip()
+                rows.append((i, {"product": d["product_obj"], "type_code": d.get("type_code"), "qty": d["qty"],
+                                 "unit_price": d.get("unit_price"), "discount_percent": Decimal("0"),
+                                 "list_price": d.get("list_price"), "list_currency": d.get("list_currency") or "",
+                                 "name": desc[:500] or None, "delivery_note": d.get("stock_note") or "",
+                                 "set_of": d.get("set_of"), "ship_per_unit": d.get("ship_per_unit")}))
+            line_data = sets.group(rows)
+            try:
+                from types import SimpleNamespace
+                from django.db import transaction
+                from quotations.services import price_lines
+                price_lines(SimpleNamespace(currency=h["currency"], margin_percent=h["margin_percent"],
+                                            discount_percent=h["discount_percent"],
+                                            eur_rate=h.get("eur_rate") or co.eur_rate,
+                                            usd_rate=h.get("usd_rate") or co.usd_rate), line_data)
+                with transaction.atomic():
+                    saved, _ = services.save_draft(request.user, h, line_data, sale=sale,
+                                                   idempotency_key=parse_token(h.get("token")) if not sale else None,
+                                                   terms=posted_terms)
+                    if src_q is not None:
+                        from quotations import services as qsv
+                        qsv.link_sale(src_q.pk, saved, request.user)
+                if request.POST.get("action") == "confirm":
+                    require(request.user, "sales.manage")
+                    try:
+                        saved, _ = services.confirm_sale(saved.pk, request.user)
+                        messages.success(request, f"Pesanan {saved.number} dikonfirmasi. {services.confirm_note(saved)}")
+                    except BusinessError as e:
+                        messages.error(request, f"Draft {saved.number} tersimpan, tetapi belum bisa dikonfirmasi: {e.message}")
+                else:
+                    messages.success(request, f"Draft {saved.number} disimpan. Stok belum berubah sampai dikonfirmasi.")
+                return redirect("sale_detail", pk=saved.pk)
+            except BusinessError as e:
+                header.add_error(None, e.message)
+        else:
+            messages.error(request, "Periksa kembali isian yang ditandai merah.")
+    from quotations.views import INCOTERMS, PAY_TERMS, _customer_info, _warehouse_codes
+    from . import terms as item_terms
+    return render(request, "sales/sale_form.html", {
+        "header": header, "lines": lines, "sale": sale, "cs": co, "settings": co,
+        "wh_codes": _warehouse_codes(request.user), "cust_info": _customer_info(),
+        "pay_terms": PAY_TERMS, "incoterms": INCOTERMS, "can_save_rates": can(request.user, "pricelist.manage"),
+        "desk_logo": co.logo.url if co.logo and co.logo.name else "",
+        "drafts": list(sales_scope(request.user, Sale.objects.filter(status=Sale.DRAFT, kind=Sale.ITEM))
+                       .order_by("-id").only("pk", "number", "customer_name")[:15]),
+        "recent": list(sales_scope(request.user, Sale.objects.filter(kind=Sale.ITEM).exclude(status=Sale.DRAFT))
+                       .order_by("-id").only("pk", "number", "customer_name")[:20]),
+        "terms_data": posted_terms if posted_terms is not None else (
+            [{"label": t.label, "percent": t.percent, "condition": t.condition, "due_days": t.due_days}
+             for t in sale.terms.all()] if sale else []),
+        "term_presets": item_terms.presets(co.payment_terms_days), "term_conditions": item_terms.CONDITIONS,
+    })
+
+
+def _desk_initial(request, sale, co):
+    """Isian awal form penjualan gaya Quotation Desk → (header, baris)."""
+    user = request.user
+    if sale:
+        h = {"number": sale.number, "date": sale.date, "customer": sale.customer, "warehouse": sale.warehouse,
+             "customer_name": sale.customer_name, "address": sale.customer_address, "attn": sale.attn,
+             "email": sale.customer_email, "phone": sale.customer_phone, "customer_po": sale.customer_po,
+             "customer_po_date": sale.customer_po_date, "service_only": sale.service_only, "notes": sale.notes,
+             "gst_on": "1" if sale.tax_enabled else "0", "currency": sale.currency,
+             "eur_rate": _plain_dec(sale.eur_rate or co.eur_rate), "usd_rate": _plain_dec(sale.usd_rate or co.usd_rate),
+             "payment_term": sale.payment_term, "incoterms": sale.incoterms,
+             "margin_percent": _plain_dec(sale.margin_percent) if sale.margin_percent is not None else "",
+             "discount_percent": _plain_dec(sale.discount_percent) if sale.discount_percent else "",
+             "prepared_by": sale.prepared_by, "salesperson": sale.salesperson_id,
+             "shipping_cost": _plain_dec(sale.shipping_cost or 0)}
+        s_lines = list(sale.lines.all())
+        rows = []
+        for l in s_lines:
+            price = l.unit_price
+            if l.discount_amount and l.qty:      # diskon per baris (form lama) → harga bersih
+                price = round(l.line_total / l.qty, 2)
+            rows.append({"product": l.product.sku, "type_code": l.product_sku, "description": l.product_name,
+                         "qty": l.qty, "unit_price": price, "stock_note": l.delivery_note,
+                         "list_price": l.list_price, "list_currency": l.list_currency,
+                         "ship_per_unit": _plain_dec(l.ship_per_unit) if l.ship_per_unit else ""})
+        return h, sets.initial(s_lines, rows)
+    h = {"number": services.suggest_number(getattr(user, "branch_id", None), code=getattr(user, "sales_code", "")),
+         "date": timezone.localdate(), "token": new_token(), "warehouse": _default_warehouse(user),
+         "gst_on": "1", "currency": "SGD",
+         "eur_rate": _plain_dec(co.eur_rate), "usd_rate": _plain_dec(co.usd_rate), "payment_term": "COD",
+         "incoterms": "DAP Singapore", "margin_percent": "20", "prepared_by": user.full_name or user.username,
+         "shipping_cost": 0, "price_factor": _plain_dec(co.price_factor), "price_level": co.default_price_level,
+         "price_minus": _plain_dec(co.default_price_minus), "price_up": _plain_dec(levels.user_up(user, co))}
+    if request.GET.get("customer"):
+        h["customer"] = request.GET["customer"]
+    rows = [{}]
+    qtt = request.GET.get("qtt", "")
+    if qtt.isdigit() and request.method != "POST":
+        q = _qtt_queryset(user).filter(pk=int(qtt)).first()
+        if q is None:
+            messages.error(request, "Penawaran tidak ditemukan, sudah dijadikan penjualan, atau bukan cabang Anda.")
+        else:
+            from quotations.services import marketing_code
+            h.update({"customer": q.customer_id, "quotation": q.pk, "salesperson": q.created_by_id,
+                      "number": services.suggest_number(getattr(q.created_by, "branch_id", None) or q.branch_id,
+                                                        code=marketing_code(q.number) or getattr(q.created_by, "sales_code", "")),
+                      "customer_name": q.customer_name, "address": q.address, "attn": q.attn, "email": q.email,
+                      "phone": q.phone, "customer_po": q.customer_ref, "gst_on": "1" if q.gst_on else "0",
+                      "currency": q.currency, "eur_rate": _plain_dec(q.eur_rate or co.eur_rate),
+                      "usd_rate": _plain_dec(q.usd_rate or co.usd_rate), "payment_term": q.payment_term,
+                      "incoterms": q.incoterms, "prepared_by": q.prepared_by or h["prepared_by"],
+                      "margin_percent": _plain_dec(q.margin_percent) if q.margin_percent is not None else "",
+                      "discount_percent": _plain_dec(q.discount_percent) if q.discount_percent else "",
+                      "notes": q.remarks or f"Dari penawaran {q.number}"})
+            q_lines = list(q.lines.select_related("product"))
+            rows = sets.initial(q_lines, [{"product": l.product.sku if l.product else "", "type_code": l.type_code,
+                                           "description": l.description, "qty": l.qty, "unit_price": l.unit_price,
+                                           "stock_note": l.stock_note, "list_price": l.list_price,
+                                           "list_currency": l.list_currency,
+                                           "ship_per_unit": _plain_dec(l.ship_per_unit) if l.ship_per_unit else ""}
+                                          for l in q_lines]) or [{}]
+            messages.info(request, f"Isian diambil dari penawaran {q.number}. Periksa lalu simpan.")
+    return h, rows
+
+
+def _legacy_sale_form(request, pk=None):
     sale = get_object_or_404(Sale, pk=pk) if pk else None
     if sale:
         check_sale_branch(request.user, sale)
