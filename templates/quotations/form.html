@@ -52,7 +52,7 @@
   <tbody>
   {% for f in lines %}<tr class="line">
   <td class="js-pos c-pos" data-label="Pos">{{ forloop.counter }}</td>
-  <td data-label="Part number"><div class="ac">{{ f.product }}{{ f.set_of }}{{ f.type_code }}<div class="ac-list" hidden></div></div>{{ f.description }}<div class="js-base qd-base"></div><button class="btn-link set-add js-set-add" type="button" title="Tambah komponen — barang dijual 1 set">+ Komponen</button>{% for e in f.type_code.errors %}<div class="err">{{ e }}</div>{% endfor %}
+  <td data-label="Part number"><div class="ac">{{ f.product }}{{ f.set_of }}{{ f.type_code }}<div class="ac-list" hidden></div></div>{{ f.description }}<div class="js-base qd-base"></div><div class="qd-line-tools"><button class="btn-link js-desc-toggle" type="button">+ Description</button><button class="btn-link set-add js-set-add" type="button" title="Tambah komponen — barang dijual 1 set">+ Komponen</button></div>{% for e in f.type_code.errors %}<div class="err">{{ e }}</div>{% endfor %}
     <span hidden>{{ f.uom }}{{ f.list_price.as_hidden }}{{ f.list_currency.as_hidden }}{{ f.price_factor.as_hidden }}{{ f.price_level.as_hidden }}{{ f.price_minus.as_hidden }}{{ f.price_up.as_hidden }}{{ f.ship_per_unit.as_hidden }}</span></td>
   <td data-label="Qty">{{ f.qty }}{% for e in f.qty.errors %}<div class="err">{{ e }}</div>{% endfor %}</td>
   <td data-label="Unit price">{{ f.unit_price }}{% for e in f.unit_price.errors %}<div class="err">{{ e }}</div>{% endfor %}</td>
@@ -100,7 +100,7 @@
 </form>
 <template id="line-template"><tr class="line">
 <td class="js-pos c-pos" data-label="Pos"></td>
-<td data-label="Part number"><div class="ac">{{ lines.empty_form.product }}{{ lines.empty_form.set_of }}{{ lines.empty_form.type_code }}<div class="ac-list" hidden></div></div>{{ lines.empty_form.description }}<div class="js-base qd-base"></div><button class="btn-link set-add js-set-add" type="button" title="Tambah komponen — barang dijual 1 set">+ Komponen</button>
+<td data-label="Part number"><div class="ac">{{ lines.empty_form.product }}{{ lines.empty_form.set_of }}{{ lines.empty_form.type_code }}<div class="ac-list" hidden></div></div>{{ lines.empty_form.description }}<div class="js-base qd-base"></div><div class="qd-line-tools"><button class="btn-link js-desc-toggle" type="button">+ Description</button><button class="btn-link set-add js-set-add" type="button" title="Tambah komponen — barang dijual 1 set">+ Komponen</button></div>
   <span hidden>{{ lines.empty_form.uom }}{{ lines.empty_form.list_price.as_hidden }}{{ lines.empty_form.list_currency.as_hidden }}{{ lines.empty_form.price_factor.as_hidden }}{{ lines.empty_form.price_level.as_hidden }}{{ lines.empty_form.price_minus.as_hidden }}{{ lines.empty_form.price_up.as_hidden }}{{ lines.empty_form.ship_per_unit.as_hidden }}</span></td>
 <td data-label="Qty">{{ lines.empty_form.qty }}</td>
 <td data-label="Unit price">{{ lines.empty_form.unit_price }}</td>

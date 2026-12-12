@@ -37,7 +37,7 @@
       var v = autoPrice(tr);
       inp.value = v == null ? "" : v.toFixed(2);
       inp.classList.toggle("is-auto", v != null);
-      inp.placeholder = num(tr.querySelector("input[name$='-list_price']").value) ? "from price list" : "price on request";
+      inp.placeholder = num(tr.querySelector("input[name$='-list_price']").value) ? "auto" : "on request";
     } else inp.classList.remove("is-auto");
     baseLabel(tr);
   }
@@ -159,6 +159,7 @@
       inp.value = it.sku; hid.value = it.new ? "" : it.sku;
       tr.dataset.chosen = window.ERPPrice.norm(it.sku);
       var d = tr.querySelector(".js-desc"); if (!d.value.trim()) d.value = it.name;
+      if (tr._syncDesc) tr._syncDesc();
       var u = tr.querySelector(".js-uom"); if (!u.value.trim() || u.value === "PC") u.value = (it.unit === "pcs" || it.unit === "unit") ? "PC" : it.unit.toUpperCase();
       var q = tr.querySelector(".js-qty"); if (!q.value) q.value = 1;
       delete tr.dataset.stockManual;
@@ -207,6 +208,24 @@
       var el = e.target.closest(".ac-item"); if (el) { e.preventDefault(); choose(items[parseInt(el.dataset.i, 10)]); }
     });
     inp.addEventListener("blur", function () { setTimeout(close, 150); });
+    // Deskripsi: ringkas (2 baris, abu-abu) — klik ringkasan / "Edit description" untuk membuka kotak isian
+    var descEl = tr.querySelector(".js-desc"), descBtn = tr.querySelector(".js-desc-toggle");
+    var prev = document.createElement("div"); prev.className = "qd-desc-preview"; prev.title = "Click to edit";
+    descEl.insertAdjacentElement("afterend", prev);
+    function syncDesc() {
+      var open = tr.dataset.descOpen === "1", txt = descEl.value.trim();
+      tr.classList.toggle("has-desc", open);
+      prev.textContent = open ? "" : txt;
+      if (descBtn) descBtn.textContent = open ? "Done" : (txt ? "Edit description" : "+ Description");
+    }
+    function toggleDesc() {
+      tr.dataset.descOpen = tr.dataset.descOpen === "1" ? "0" : "1"; syncDesc();
+      if (tr.dataset.descOpen === "1") descEl.focus();
+    }
+    if (descBtn) descBtn.addEventListener("click", toggleDesc);
+    prev.addEventListener("click", toggleDesc);
+    descEl.addEventListener("input", syncDesc);
+    tr._syncDesc = syncDesc; syncDesc();
     // Unit price diketik → manual; dikosongkan → kembali dihitung dari price list
     tr.querySelector(".js-price").addEventListener("input", function () {
       if (this.value.trim() === "") delete tr.dataset.manual; else tr.dataset.manual = "1";

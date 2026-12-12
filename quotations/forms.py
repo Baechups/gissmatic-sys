@@ -131,7 +131,7 @@ class QuotationLineForm(StyledForm):
         f["description"].widget.attrs.update({"class": "input js-desc", "rows": 2, "placeholder": "Description"})
         f["qty"].widget.attrs.update({"class": "input num js-qty", "step": "0.01"})
         f["uom"].widget.attrs.update({"class": "input js-uom"})
-        f["unit_price"].widget.attrs.update({"class": "input num js-price", "step": "0.01", "placeholder": "from price list"})
+        f["unit_price"].widget.attrs.update({"class": "input num js-price", "step": "0.01", "placeholder": "auto"})
         f["stock_note"].widget.attrs.update({"class": "input js-stock", "placeholder": "from stock"})
         f["list_price"].widget.attrs.update({"class": "input num js-p1", "step": "any", "placeholder": "P1"})
         f["list_currency"].widget.attrs.update({"class": "input js-cur"})
