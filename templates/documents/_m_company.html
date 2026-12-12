@@ -1,0 +1,4 @@
+<div class="m-co-name">{{ doc_co.name }}</div>
+{% if doc_co.address %}<div>{{ doc_co.address|linebreaksbr }}</div>{% endif %}
+{% if doc_co.phone or doc_co.email %}<div>{% if doc_co.phone %}Tel: {{ doc_co.phone }}{% endif %}{% if doc_co.phone and doc_co.email %} &nbsp;|&nbsp; {% endif %}{{ doc_co.email }}</div>{% endif %}
+{% if doc_co.uen or doc_co.gst_reg_no %}<div>{% if doc_co.uen and doc_co.gst_reg_no and doc_co.uen == doc_co.gst_reg_no %}Co. Reg. / GST Reg. No.: {{ doc_co.uen }}{% else %}{% if doc_co.uen %}Co. Reg. No.: {{ doc_co.uen }}{% endif %}{% if doc_co.uen and doc_co.gst_reg_no %} &nbsp;|&nbsp; {% endif %}{% if doc_co.gst_reg_no %}GST Reg. No.: {{ doc_co.gst_reg_no }}{% endif %}{% endif %}</div>{% endif %}

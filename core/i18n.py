@@ -37,7 +37,7 @@ DEFAULT = "id"          # bahasa teks sumber (tanpa terjemahan)
 # Dokumen untuk pelanggan/supplier & ekspor PDF: SELALU bahasa Indonesia, tidak pernah diterjemahkan.
 # (core/tests_i18n.py memastikan daftar ini lengkap dan isi dokumen sama persis di kedua bahasa.)
 DOCUMENTS = frozenset((
-    "documents/_doc_css.html",
+    "documents/_doc_css.html", "documents/_m_top.html", "documents/_m_company.html",
     "quotations/document.html", "quotations/project_document.html", "quotations/export_pdf.html",
     "quotations/_body.html", "quotations/_project_body.html", "quotations/_project_panels.html",
     "invoicing/invoice_document.html", "invoicing/_invoice_body.html",

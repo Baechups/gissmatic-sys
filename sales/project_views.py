@@ -61,7 +61,7 @@ def ptx_list(request):
     for s in qs.filter(status=Sale.CONFIRMED).prefetch_related("terms"):
         sm = project.summary(s)
         totals["n"] += 1
-        sgd = lambda v: to_sgd(v, s.currency, s.eur_rate)      # noqa: E731 — kartu ringkasan gabungan dalam S$
+        sgd = lambda v: to_sgd(v, s.currency, s.sgd_rate)      # noqa: E731 — kartu ringkasan gabungan dalam S$
         totals["contract"] += sgd(s.total)
         totals["not_invoiced"] += sgd(sm["not_invoiced"])
         totals["unpaid"] += sgd(sm["unpaid_invoiced"])

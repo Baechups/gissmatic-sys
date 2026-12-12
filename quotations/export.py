@@ -16,7 +16,7 @@ from . import followup
 def _sgd(q):
     """Nilai penawaran dalam S$ (penawaran EUR × kursnya) — untuk total gabungan."""
     from core.money import to_sgd
-    return to_sgd(q.subtotal, q.currency, q.eur_rate)
+    return to_sgd(q.subtotal, q.currency, q.sgd_rate)
 
 
 def _tgl(d):

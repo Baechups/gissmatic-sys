@@ -11,8 +11,8 @@
 .ba .u { text-decoration: underline; }
 </style></head>
 <body>{% load erp %}<div class="doc ba">
-<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
-<div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>
+{% include "documents/_m_top.html" with title="COMPLETION CERTIFICATE" ref=ba_number %}
+<table class="m-head"><tr><td class="m-co">{% include "documents/_m_company.html" %}</td></tr></table>
 <div class="ba-title">COMPLETION CERTIFICATE</div>
 <div class="ba-no">No. : {{ ba_number }}</div>
 <p>The work <b>"{{ sale.project_title }}"</b> under the purchase order of <b>{{ sale.customer_name|upper }}</b>{% if sale.customer_po %}, <b>PO No.: {{ sale.customer_po }}</b>,{% endif %} has been completed.</p>

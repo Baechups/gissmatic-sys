@@ -205,10 +205,22 @@ def save_draft(user, header, lines, sale=None, idempotency_key=None, terms=None)
     sale.shipping_cost = round_money(header.get("shipping_cost") or 0)
     if sale.shipping_cost < 0:
         raise BusinessError("Ongkos kirim tidak boleh negatif.")
-    sale.currency = customer.currency             # pelanggan lokal = SGD, overseas = EUR (semua nominal ikut)
+    # Mata uang dokumen: dari penawaran asalnya (header["currency"]); tanpa itu ikut jenis pelanggan
+    # (lokal = SGD, overseas = EUR). Draft yang sudah ada mempertahankan mata uangnya selama pelanggannya sama.
+    from core.money import sgd_rate as _sgd_rate
+    old = Sale.objects.filter(pk=sale.pk).values_list("customer_id", "currency").first() if sale.pk else None
+    if header.get("currency"):
+        sale.currency = header["currency"]
+    elif not (old and old[0] == customer.pk):
+        sale.currency = customer.currency
     sale.eur_rate = header.get("eur_rate") or None
-    if sale.currency == "EUR" and not sale.eur_rate:
+    if header.get("usd_rate"):
+        sale.usd_rate = header["usd_rate"]
+    if sale.currency != "SGD" and not sale.eur_rate:
         sale.eur_rate = settings_obj.eur_rate     # wajib ada: konversi laporan ke S$
+    if sale.currency == "USD" and not sale.usd_rate:
+        sale.usd_rate = settings_obj.usd_rate
+    sale.sgd_rate = None if sale.currency == "SGD" else _sgd_rate(sale.currency, sale.eur_rate, sale.usd_rate)
     sale.price_factor = header.get("price_factor")
     sale.price_level = levels.clean_level(header.get("price_level"))
     sale.price_minus = levels.clean_minus(header.get("price_minus"))

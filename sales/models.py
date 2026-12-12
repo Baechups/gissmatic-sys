@@ -113,9 +113,12 @@ class Sale(models.Model):
                                         validators=[MinValueValidator(Decimal("0"))])
     # Mata uang dokumen (dari jenis pelanggan saat draft disimpan): semua nominal penjualan ini — baris, total,
     # pembayaran, invoice, termin, retur — dalam mata uang ini. Penjualan EUR wajib punya eur_rate (konversi laporan S$).
-    currency = models.CharField("Mata uang", max_length=3, choices=[("SGD", "SGD"), ("EUR", "EUR")], default="SGD",
-                                db_index=True)
+    currency = models.CharField("Mata uang", max_length=3, choices=[("SGD", "SGD"), ("EUR", "EUR"), ("USD", "USD")],
+                                default="SGD", db_index=True)
     eur_rate = models.DecimalField("Kurs EUR", max_digits=12, decimal_places=4, null=True, blank=True)
+    usd_rate = models.DecimalField("Kurs EUR → USD", max_digits=12, decimal_places=4, null=True, blank=True)
+    # S$ per 1 unit mata uang dokumen (EUR: eur_rate; USD: eur_rate ÷ usd_rate) — konversi laporan gabungan ke S$
+    sgd_rate = models.DecimalField("Kurs ke S$", max_digits=14, decimal_places=6, null=True, blank=True)
     price_factor = models.DecimalField("Faktor pengali", max_digits=14, decimal_places=8, null=True, blank=True)
     price_level = models.PositiveSmallIntegerField("Level P", null=True, blank=True)  # 0 = faktor manual
     price_minus = models.DecimalField("Minus (%)", max_digits=5, decimal_places=2, null=True, blank=True)
@@ -187,10 +190,20 @@ class Sale(models.Model):
         return self.currency == "EUR"
 
     @property
+    def is_foreign(self):
+        """Bukan S$ → dokumen mencetak padanan S$."""
+        return self.currency != "SGD"
+
+    @property
+    def currency_fixed(self):
+        """Penjualan dari penawaran: mata uang ikut penawarannya, tidak berganti saat pelanggan diganti di form."""
+        return hasattr(self, "quotation")
+
+    @property
     def total_sgd(self):
         """Total dalam S$ (penjualan EUR × kurs dokumen) — untuk laporan gabungan."""
         from core.money import to_sgd
-        return to_sgd(self.total, self.currency, self.eur_rate)
+        return to_sgd(self.total, self.currency, self.sgd_rate)
 
     @property
     def is_draft(self):

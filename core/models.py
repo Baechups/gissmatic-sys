@@ -65,11 +65,16 @@ class CompanySetting(models.Model):
     letterhead_header = models.ImageField("Kop surat (gambar atas)", upload_to="company/", blank=True,
                                          help_text="Kosongkan untuk memakai kop bawaan Gissmatic.")
     letterhead_footer = models.ImageField("Footer surat (gambar bawah)", upload_to="company/", blank=True)
+    doc_badges = models.ImageField("Lencana partner di dokumen", upload_to="company/", blank=True,
+                                   help_text="Gambar lencana/sertifikat (mis. distributor resmi) di kepala dokumen cetak, "
+                                             "di antara logo dan judul.")
     quotation_next_number = models.PositiveIntegerField("Nomor penawaran berikutnya", default=1)
     quotation_city = models.CharField("Kota di surat", max_length=50, default="Singapore")
     stamp_data = models.TextField("Stempel perusahaan", blank=True)
     eur_rate = models.DecimalField("Kurs EUR (S$)", max_digits=12, decimal_places=4, default=Decimal("1.45"),
                                    help_text="Default kurs saat membuat penawaran/penjualan; bisa diubah per dokumen.")
+    usd_rate = models.DecimalField("Kurs EUR → USD", max_digits=12, decimal_places=4, default=Decimal("1.15"),
+                                   help_text="US$ per 1 EUR; dipakai penawaran bermata uang USD.")
     eur_rate_updated_at = models.DateTimeField("Kurs terakhir diubah", null=True, blank=True)
     eur_rate_updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                             related_name="+", verbose_name="Kurs diubah oleh")

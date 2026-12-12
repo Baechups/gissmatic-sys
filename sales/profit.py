@@ -57,8 +57,8 @@ def line_rows(sales, costs=None):
             if q <= 0:
                 continue
             rev = l.line_total / l.qty * q
-            if s.currency == "EUR":             # laba & komisi dihitung dalam S$ (HPP dari PO supplier = S$)
-                rev = rev * (s.eur_rate or ZERO)
+            if s.currency != "SGD":             # laba & komisi dihitung dalam S$ (HPP dari PO supplier = S$)
+                rev = rev * (s.sgd_rate or ZERO)
             if not l.product.track_stock:
                 cost = ZERO
             else:
@@ -147,11 +147,11 @@ def commission(start, end, exclude_late_days=90):
         if inv and inv.due_date:
             late = (p.date - inv.due_date).days
         if exclude_late_days and late is not None and late > exclude_late_days:
-            d["excluded"] += to_sgd(p.amount, s.currency, s.eur_rate)
+            d["excluded"] += to_sgd(p.amount, s.currency, s.sgd_rate)
             continue
         frac = p.amount / s.total if s.total else ZERO
         t = per_sale[s.pk]
-        d["paid"] += to_sgd(p.amount, s.currency, s.eur_rate)
+        d["paid"] += to_sgd(p.amount, s.currency, s.sgd_rate)
         d["revenue"] += t["revenue"] * frac
         d["profit"] += t["profit"] * frac
         d["missing"] += t["missing"] * frac

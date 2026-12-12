@@ -27,7 +27,7 @@ ZERO = Decimal("0")
 
 def _sgd(sale, value):
     from core.money import to_sgd
-    return to_sgd(value, sale.currency, sale.eur_rate)
+    return to_sgd(value, sale.currency, sale.sgd_rate)
 
 
 def is_manager(user):

@@ -37,7 +37,7 @@ def due_by_due_date(qs, today, lo=None, hi=None):
     for s in open_sales(qs):
         inv = s.open_invoice
         if inv and (lo is None or inv.due_date >= lo) and (hi is None or inv.due_date <= hi):
-            total += to_sgd(s.total - s.amount_paid, s.currency, s.eur_rate)      # gabungan lintas mata uang → S$
+            total += to_sgd(s.total - s.amount_paid, s.currency, s.sgd_rate)      # gabungan lintas mata uang → S$
             n += 1
     return total, n
 
@@ -60,7 +60,7 @@ def item(s, today=None):
         bucket = "d90"
     bal = s.total - s.amount_paid               # dalam mata uang penjualan (S$ / €)
     return {"sale": s, "invoice": inv, "due": due, "days": days, "bucket": bucket,
-            "balance": bal, "balance_sgd": to_sgd(bal, s.currency, s.eur_rate), "remind": remind_today(days)}
+            "balance": bal, "balance_sgd": to_sgd(bal, s.currency, s.sgd_rate), "remind": remind_today(days)}
 
 
 def remind_today(days):

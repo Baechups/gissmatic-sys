@@ -120,6 +120,7 @@ urlpatterns = [
     path("penawaran/<int:pk>/booking/", quo.quotation_booking, name="quotation_booking"),
     path("penawaran/<int:pk>/booking/lepas/", quo.quotation_booking_release, name="quotation_booking_release"),
     path("penawaran/draft-otomatis/", quo.autosave_save, name="quotation_autosave"),
+    path("penawaran/kurs-bawaan/", quo.save_rates, name="quotation_save_rates"),
     path("penawaran/draft-otomatis/<int:pk>/buang/", quo.autosave_discard, name="quotation_autosave_discard"),
     path("penawaran/<int:pk>/", quo.quotation_detail, name="quotation_detail"),
     path("penawaran/<int:pk>/ubah/", quo.quotation_form, name="quotation_form"),

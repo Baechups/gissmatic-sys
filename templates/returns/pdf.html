@@ -1,9 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Credit Note {{ ret.number }}</title>{% include "documents/_doc_css.html" %}</head>
 <body>{% load erp %}<div class="doc">
-<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
-<div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>
-<div class="right" style="margin:1mm 0 2mm">{{ co.quotation_city }}, {{ ret.date|tgl_doc }}</div>
-<div class="title">CREDIT NOTE</div>
+{% include "documents/_m_top.html" with title="CREDIT NOTE" ref=ret.number %}
+<table class="m-head"><tr><td class="m-co">{% include "documents/_m_company.html" %}</td></tr></table>
 <table class="head-grid"><tr><td style="width:50%"><table>
 <tr><td style="width:30mm">Credit Note No.</td><td class="colon">:</td><td class="b">{{ ret.number }}</td></tr>
 <tr><td>Date</td><td>:</td><td>{{ ret.date|tgl_doc }}</td></tr>

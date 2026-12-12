@@ -33,6 +33,7 @@ body { background: #e9edf2; }
 {% if ship_lines or q.shipping_cost %}<div class="msgs"><div class="msg info"><b>Internal (tidak dicetak):</b>
 {% if ship_lines %}@Price sudah termasuk ongkir per pc —{% for l in ship_lines %} {{ l.type_code }}: {{ q.currency|cur_symbol }} {{ l.ship_per_unit|angka_koma }}/pc{% if l.qty != 1 %} × {{ l.qty|qty }}{% endif %}{% if not forloop.last %};{% endif %}{% endfor %}.{% endif %}
 {% if q.shipping_cost %}Ongkir lama per penawaran {{ q.currency|cur_symbol }} {{ q.shipping_cost|angka_koma }} dibagi ke harga barang di dokumen.{% endif %}</div></div>{% endif %}
+{% if q.margin_percent is not None %}<div class="msgs"><div class="msg info"><b>Internal (tidak dicetak):</b> margin {{ q.margin_percent|floatformat:-2 }}%{% if q.discount_percent %} · diskon tambahan {{ q.discount_percent|floatformat:-2 }}%{% endif %}{% if q.eur_rate %} · 1 EUR = S$ {{ q.eur_rate|kurs }}{% endif %}{% if q.currency == "USD" and q.usd_rate %} · 1 EUR = US$ {{ q.usd_rate|kurs }}{% endif %}</div></div>{% endif %}
 <div class="sheet">{% include "quotations/_body.html" %}</div>
 <script src="{% static 'js/app.js' %}"></script>
 </body></html>

@@ -1,10 +1,7 @@
 {% load erp %}<div class="doc">
-<div class="kop{% if screen %} kop-screen{% endif %}">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
-{% if not screen %}<div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
+{% if rate %}{% include "documents/_m_top.html" with title="TAX INVOICE" ref=term.number %}{% else %}{% include "documents/_m_top.html" with title="INVOICE" ref=term.number %}{% endif %}
+<table class="m-head"><tr><td class="m-co">{% include "documents/_m_company.html" %}</td></tr></table>
 
-<div class="right" style="margin:1mm 0 2mm">{{ city }}, {{ term.invoice_date|tgl_doc }}</div>
-<div class="title">{% if rate %}TAX INVOICE{% else %}INVOICE{% endif %}</div>
-{% if co.uen or co.gst_reg_no %}<div class="small" style="text-align:center;margin:-2mm 0 3mm">{% if co.uen %}UEN: {{ co.uen }}{% endif %}{% if co.uen and co.gst_reg_no %} &middot; {% endif %}{% if co.gst_reg_no %}GST Reg. No.: {{ co.gst_reg_no }}{% endif %}</div>{% endif %}
 <div style="text-align:center;margin:-2mm 0 4mm">Term {{ term.position|add:1 }} of {{ terms|length }}</div>
 
 <table class="head-grid">
@@ -37,7 +34,7 @@
   <tr class="grand"><td>TOTAL ({{ sale.currency|cur_symbol }})</td><td class="v">{{ term.total|angka_koma }}</td></tr>
 </table>
 <p style="margin:2mm 0 4mm"><i>Amount in words: {{ term.total|terbilang:sale.currency }}</i></p>
-{% if rate and sale.currency == "EUR" %}<p style="margin:0 0 4mm"><small>SGD equivalent (1 EUR = S$ {{ sale.eur_rate|kurs }}): total excl. {{ sale.tax_name|default:"GST" }} {{ term.dpp|to_sgd:sale|money }} · {{ sale.tax_name|default:"GST" }} {{ term.tax_amount|to_sgd:sale|money }} · total {{ term.total|to_sgd:sale|money }}</small></p>{% endif %}
+{% if rate and sale.is_foreign %}<p style="margin:0 0 4mm"><small>SGD equivalent (1 {{ sale.currency }} = S$ {{ sale.sgd_rate|kurs }}): total excl. {{ sale.tax_name|default:"GST" }} {{ term.dpp|to_sgd:sale|money }} · {{ sale.tax_name|default:"GST" }} {{ term.tax_amount|to_sgd:sale|money }} · total {{ term.total|to_sgd:sale|money }}</small></p>{% endif %}
 
 <p class="small" style="margin:0 0 1mm"><b>Payment schedule</b> ({% if sale.project_title %}contract{% else %}PO{% endif %} value {{ sale.currency|cur_symbol }} {{ sale.taxable_amount|angka_koma }}{% if rate %} + {{ sale.tax_name|default:"GST" }}{% endif %}):</p>
 <table class="items" style="font-size:8.5pt"><thead><tr><th style="width:9%">Term</th><th>Description</th><th>Condition</th><th style="width:20%">Amount ({{ sale.currency|cur_symbol }})</th><th style="width:16%">Invoice</th></tr></thead><tbody>
@@ -53,5 +50,4 @@
 </div>
 
 <table class="sign"><tr><td></td><td class="box">Yours faithfully,{% if signer_title %}<br>{{ signer_title }}{% endif %}<div class="space">{% if signature %}<img class="sig" src="{{ signature }}" alt="">{% endif %}</div><b>{{ signer_name }}</b></td></tr></table>
-{% if screen %}<div class="foot" style="margin-top:10mm">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
 </div>

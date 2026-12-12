@@ -1,6 +1,6 @@
 {% load erp %}<div class="podoc{% if screen %} screen{% endif %}"{% if screen and not po.is_approved %} style="position:relative"{% endif %}>
 {% if screen and not po.is_approved %}<div class="po-wm">NOT YET APPROVED</div>{% endif %}
-<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
+<div class="kop"><table style="width:100%"><tr><td style="vertical-align:middle">{% if doc_logo %}<img src="{{ doc_logo }}" alt="{{ doc_co.name }}" style="height:14mm;width:auto">{% else %}<b style="font-size:14pt">{{ doc_co.name }}</b>{% endif %}</td><td style="text-align:right;font-size:8pt;line-height:1.5;vertical-align:middle"><b>{{ doc_co.name }}</b>{% if doc_co.address %}<br>{{ doc_co.address|linebreaksbr }}{% endif %}{% if doc_co.phone %}<br>Tel: {{ doc_co.phone }}{% endif %}{% if doc_co.email %} | {{ doc_co.email }}{% endif %}</td></tr></table></div>
 <div class="body">
 <table class="kv">
   <tr><td class="k">To</td><td>: {{ po.supplier }}</td></tr>

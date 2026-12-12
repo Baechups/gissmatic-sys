@@ -1,43 +1,53 @@
 {% load erp %}<div class="doc">
-<div class="kop{% if screen %} kop-screen{% endif %}">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
-{% if not screen %}<div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
+{% include "documents/_m_top.html" with title="QUOTATION" ref=q.number %}
+<table class="m-head"><tr>
+  <td class="m-co">{% include "documents/_m_company.html" %}</td>
+  <td class="m-meta"><table class="m-kv">
+    <tr><td class="k">Quotation No.</td><td class="v">{{ q.number }}</td></tr>
+    <tr><td class="k">Date</td><td class="v">{{ q.date|tgl_short }}</td></tr>
+    {% if q.valid_until_date %}<tr><td class="k">Valid Until</td><td class="v">{{ q.valid_until_date|tgl_short }}</td></tr>{% endif %}
+    <tr><td class="k">Customer Ref.</td><td class="v">{{ q.customer_ref|default:"-" }}</td></tr>
+    <tr><td class="k">Prepared by</td><td class="v">{{ q.prepared_by|default:q.signer_name }}</td></tr>
+  </table></td>
+</tr></table>
 
-<table class="qhead">
-  <tr><td></td><td class="r">{{ q.city }}, {{ q.date|tgl_doc }}</td></tr>
-  <tr><td class="l"><table class="kv">
-      <tr><td class="k">NO</td><td class="c">:</td><td class="b">{{ q.number }}</td></tr>
-      <tr><td class="k">Encl.</td><td class="c">:</td><td>{{ q.lamp|default:"-" }}</td></tr>
-      <tr><td class="k">Re</td><td class="c">:</td><td>{{ q.subject }}</td></tr>
-      <tr><td class="k">Tel</td><td class="c">:</td><td>{{ q.phone|default:"-" }}</td></tr>
-      <tr><td class="k">Email</td><td class="c">:</td><td class="blue">{{ q.email|default:"-" }}</td></tr>
+<table class="m-parties"><tr>
+  <td><div class="m-label">Quotation for</div>
+    <div class="m-name">{{ q.customer_name }}</div>
+    {% for a in q.address_lines %}<div>{{ a }}</div>{% empty %}{% if q.location %}<div>{{ q.location }}</div>{% endif %}{% endfor %}
+    {% if q.attn %}<div>Attn: {{ q.attn }}</div>{% endif %}
+    {% if q.email %}<div class="m-mute">{{ q.email }}</div>{% endif %}
+    {% if q.phone %}<div class="m-mute">{{ q.phone }}</div>{% endif %}</td>
+  <td class="m-terms"><div class="m-label">Commercial terms</div>
+    <table class="m-tkv">
+      {% if q.payment_term %}<tr><td class="k">Payment Terms</td><td>{{ q.payment_term }}</td></tr>{% endif %}
+      {% if q.incoterms %}<tr><td class="k">Incoterms</td><td>{{ q.incoterms }}</td></tr>{% elif q.price_term %}<tr><td class="k">Price</td><td>{{ q.price_term }}</td></tr>{% endif %}
+      <tr><td class="k">Currency</td><td>{{ q.currency }}</td></tr>
+      {% if q.validity_days %}<tr><td class="k">Validity</td><td>{{ q.validity_days }} days</td></tr>{% elif q.validity %}<tr><td class="k">Validity</td><td>{{ q.validity }}</td></tr>{% endif %}
+      {% if q.delivery_term and not q.validity_days %}<tr><td class="k">Delivery</td><td>{{ q.delivery_term }}</td></tr>{% endif %}
     </table></td>
-    <td class="r">To:<br>{{ q.customer_name }}{% if q.attn %}<br>Attn: {{ q.attn }}{% endif %}{% if q.location %}<br>{{ q.location }}{% endif %}</td></tr>
-</table>
-
-<p style="margin:0 0 3mm 3mm">Dear Sir/Madam,</p>
-<p class="b" style="margin:0 0 3mm; text-indent:12mm; text-align:justify">{{ intro_text }}</p>
+</tr></table>
 
 <table class="items">
-  <thead><tr><th style="width:6%">No.</th><th style="width:13%">Type</th><th>Desc</th><th style="width:6%">Qty</th><th style="width:6%">Uom</th><th style="width:13%">@Price/{{ q.currency|cur_symbol }}</th><th style="width:13%">Total/{{ q.currency|cur_symbol }}</th><th style="width:9%">Stock</th></tr></thead>
+  <thead><tr><th class="c" style="width:5%">Pos</th><th style="width:19%">Part Number</th><th>Description</th><th style="width:12%">Delivery</th><th class="c" style="width:5%">Qty</th><th class="num" style="width:14%">Unit Price ({{ q.currency }})</th><th class="num" style="width:13%">Amount ({{ q.currency }})</th></tr></thead>
   <tbody>
-  {% for l in lines %}<tr><td>{{ forloop.counter }}</td><td>{{ l.type_code|linebreaksbr }}</td><td class="desc">{{ l.description|linebreaksbr }}</td><td>{{ l.qty|qty }}</td><td>{{ l.uom }}</td><td class="num">{{ l.unit_price|angka_koma }}</td><td class="num">{{ l.line_total|angka_koma }}</td><td class="stock">{{ l.stock_note|linebreaksbr }}</td></tr>{% endfor %}
+  {% for l in lines %}<tr><td class="c">{{ forloop.counter }}</td><td class="pn">{{ l.type_code|linebreaksbr }}</td><td>{{ l.description|linebreaksbr }}</td><td>{{ l.stock_note|linebreaksbr }}</td><td class="c">{{ l.qty|qty }}</td><td class="num">{{ l.unit_price|angka_koma }}</td><td class="num">{{ l.line_total|angka_koma }}</td></tr>{% endfor %}
   </tbody>
-  {% if q.show_grand_total and lines|length > 1 %}<tfoot><tr><td colspan="6" style="text-align:right">TOTAL</td><td class="num">{{ doc_total|angka_koma }}</td><td></td></tr></tfoot>{% endif %}
+</table>
+<table class="totals">
+  <tr><td>Subtotal ({{ q.currency }})</td><td class="v">{{ doc_total|angka_koma }}</td></tr>
+  {% if q.gst_on %}<tr><td>GST {{ q.tax_rate|floatformat:-2 }}% ({{ q.currency }})</td><td class="v">{{ q.tax_amount|angka_koma }}</td></tr>{% endif %}
+  <tr class="grand"><td>GRAND TOTAL ({{ q.currency }})</td><td class="v">{{ q.total_incl_tax|angka_koma }}</td></tr>
 </table>
 
 <div class="terms">
-  <h4>Terms and Conditions:</h4>
-  <ul>
-    {% if q.price_term %}<li><span class="k">Price</span>: <b>{{ q.price_term }}</b></li>{% endif %}
-    {% if q.payment_term %}<li><span class="k b">Payment</span>: <b>{{ q.payment_term }}</b>{% if q.payment_note %}<br><span class="k"></span>&nbsp; {{ q.payment_note }}{% endif %}</li>{% endif %}
-    {% if q.delivery_term %}<li><span class="k">Delivery</span>: {{ q.delivery_term }}</li>{% endif %}
-    {% for t in q.extra_terms_list %}<li>{{ t }}</li>{% endfor %}
-    {% if q.validity %}<li><span class="k">Validity</span>: {{ q.validity }}</li>{% endif %}
-  </ul>
+  <h4>Terms &amp; Conditions</h4>
+  <ol>
+    {% for t in doc_terms %}<li>{{ t }}</li>{% endfor %}
+  </ol>
 </div>
 
-{% if q.closing %}<p style="text-align:justify;margin:0 0 2mm">{{ q.closing }}</p>{% endif %}
-
-<table class="sign"><tr><td></td><td class="box">Yours faithfully,{% if q.signer_title %}<br>{{ q.signer_title }}{% endif %}<div class="space{% if q.stamp_data %} has-stamp{% endif %}">{% if q.stamp_data %}<img class="co-stamp" src="{{ q.stamp_data }}" alt="">{% endif %}{% if q.signature_data %}<img class="sig" src="{{ q.signature_data }}" alt="">{% endif %}</div>{{ q.signer_name }}</td></tr></table>
-{% if screen %}<div class="foot" style="margin-top:10mm">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
+<div class="m-thanks">{% if doc_co.email or doc_co.phone %}If you have any questions concerning this quotation, please contact us{% if doc_co.email %} at {{ doc_co.email }}{% endif %}{% if doc_co.phone %}{% if doc_co.email %} or{% else %} at{% endif %} {{ doc_co.phone }}{% endif %}.{% endif %}
+  <b>Thank you for your business!</b></div>
+{% if q.signature_data or q.stamp_data %}<table class="sign"><tr><td></td><td class="box">Yours faithfully,{% if q.signer_title %}<br>{{ q.signer_title }}{% endif %}<div class="space{% if q.stamp_data %} has-stamp{% endif %}">{% if q.stamp_data %}<img class="co-stamp" src="{{ q.stamp_data }}" alt="">{% endif %}{% if q.signature_data %}<img class="sig" src="{{ q.signature_data }}" alt="">{% endif %}</div>{{ q.signer_name }}</td></tr></table>{% endif %}
 </div>

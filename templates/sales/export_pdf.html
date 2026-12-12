@@ -3,16 +3,16 @@
 @page { size: 330mm 215mm; margin: 12mm 12mm 14mm 12mm;
   @bottom-left { content: "Printed {{ printed_at|date:'d-m-Y H:i' }} by {{ printed_by }} · confirmed sales only"; font: 7.5pt "Liberation Sans", sans-serif; color: #777; }
   @bottom-right { content: "Page " counter(page) " / " counter(pages); font: 7.5pt "Liberation Sans", sans-serif; color: #777; } }
-body { font-family: Carlito, Calibri, "Liberation Sans", sans-serif; font-size: 9.5pt; color: #000; }
-.kop img { width: 100%; max-width: 230mm; display: block; margin: 0 auto 3mm; }
+body { font-family: "Liberation Sans", Arial, sans-serif; font-size: 9.5pt; color: #000; }
+.kop img { height: 13mm; display: block; margin: 0 0 3mm; }
 h1 { font-size: 15pt; margin: 0 0 1mm; }
 .sub { color: #444; margin: 0 0 4mm; }
 h2 { font-size: 11pt; margin: 4mm 0 1.5mm; }
 table { border-collapse: collapse; width: 100%; }
-th { background: #33cccc; border: 1px solid #000; padding: 3px 4px; text-align: center; }
-td { border: 1px solid #000; padding: 2.5px 4px; vertical-align: top; }
+th { background: #1b2a4a; color: #fff; border: 1px solid #1b2a4a; padding: 3px 4px; text-align: center; }
+td { border: 1px solid #c9ced8; padding: 2.5px 4px; vertical-align: top; }
 td.n { text-align: right; white-space: nowrap; }
-tr.tot td { font-weight: bold; background: #eef8f8; }
+tr.tot td { font-weight: bold; background: #f3f5f9; }
 tr { page-break-inside: avoid; }
 .grid { display: table; width: 100%; table-layout: fixed; border-spacing: 5mm 0; margin: 0 -5mm; }
 .grid > div { display: table-cell; vertical-align: top; }
@@ -21,7 +21,7 @@ tr { page-break-inside: avoid; }
 .card b { font-size: 12pt; display: block; }
 .late { color: #b42318; font-weight: bold; }
 </style></head><body>
-<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="">{% endif %}</div>
+<div class="kop">{% if doc_logo %}<img src="{{ doc_logo }}" alt="">{% endif %}</div>
 <h1>Sales Report — {{ f.label }}{% if f.branch_label %} · Branch {{ f.branch_label }}{% endif %}</h1>
 <p class="sub">Sales: <b>{{ f.who_label|en }}</b> · period {{ f.start|date:"d-m-Y" }}{% if f.end != f.start %} to {{ f.end|date:"d-m-Y" }}{% endif %}</p>
 

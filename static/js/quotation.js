@@ -11,11 +11,43 @@
   var info = {};  // sku -> info barang
   var shipEl = document.getElementById("id_shipping_cost");
   var SET = window.ERPSet;             // barang 1 set (v1.10.56)
-  var pricer = window.ERPPrice.bind({ root: tbody, rowSel: "tr.line", rateEl: document.getElementById("id_eur_rate"),
-    levelEl: document.getElementById("id_price_level"), minusEl: document.getElementById("id_price_minus"),
-    upEl: document.getElementById("id_price_up"),
-    factorEl: document.getElementById("id_price_factor"), step: (document.getElementById("price-calc") || {dataset: {}}).dataset.step || 5,
-    roundTo: ed.dataset.round, onChange: function () { recalc(); } });
+  // Harga jual = harga dasar (price list) → mata uang penawaran ÷ (1 − margin%) × (1 − diskon tambahan%).
+  // Baris "auto" (Unit price tidak diketik) dihitung ulang tiap margin / mata uang / kurs berubah.
+  var rateEl = document.getElementById("id_eur_rate"), marginEl = document.getElementById("id_margin_percent"),
+      discEl = document.getElementById("id_discount_percent");
+  function autoPrice(tr) {
+    var p1 = num(tr.querySelector("input[name$='-list_price']").value);
+    if (!p1) return null;
+    var cur = tr.querySelector("input[name$='-list_currency']").value || "SGD";
+    var m = num(marginEl && marginEl.value), d = num(discEl && discEl.value);
+    if (m >= 100) return null;
+    var v = p1 * window.ERPCur.fx(cur, rateEl ? rateEl.value : 0) / (1 - m / 100) * (1 - d / 100);
+    return v > 0 ? Math.round(v * 100 + 1e-7) / 100 : null;
+  }
+  function baseLabel(tr) {
+    var el = tr.querySelector(".js-base"); if (!el) return;
+    var p1 = num(tr.querySelector("input[name$='-list_price']").value);
+    var cur = tr.querySelector("input[name$='-list_currency']").value || "SGD";
+    el.textContent = p1 ? "List " + cur + " " + fmt(p1) + (tr.dataset.manual ? " · price typed manually" : "") : "";
+  }
+  function repriceRow(tr) {
+    if (SET.isPart(tr)) return;
+    var inp = tr.querySelector(".js-price");
+    if (!tr.dataset.manual) {
+      var v = autoPrice(tr);
+      inp.value = v == null ? "" : v.toFixed(2);
+      inp.classList.toggle("is-auto", v != null);
+      inp.placeholder = num(tr.querySelector("input[name$='-list_price']").value) ? "from price list" : "price on request";
+    } else inp.classList.remove("is-auto");
+    baseLabel(tr);
+  }
+  function reprice() { tbody.querySelectorAll("tr.line").forEach(repriceRow); recalc(); }
+  function setBase(tr, pl) {
+    tr.querySelector("input[name$='-list_price']").value = pl && pl.p1 ? pl.p1 : "";
+    tr.querySelector("input[name$='-list_currency']").value = pl && pl.p1 ? (pl.cur || "SGD") : "";
+    delete tr.dataset.manual;
+    repriceRow(tr);
+  }
 
   function num(v) { var x = parseFloat(String(v || "").replace(",", ".")); return isNaN(x) ? 0 : x; }
   function fmt(n) { return n.toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -34,7 +66,7 @@
       var s = freeQty(it, wid);
       if (s >= (qty || 1) && (!best || s > best.s)) best = { s: s, code: w.code };
     });
-    return best ? ("READY " + best.code).trim() : "INDENT";
+    return best ? "Ex-stock" : "Indent";
   }
 
   // Rincian stok per gudang untuk marketing (TIDAK dicetak di penawaran)
@@ -94,13 +126,28 @@
         st.value = "INDENT";
     });
     SET.refresh(tbody);
+    var n = 0, units = 0, pos = 0;
+    tbody.querySelectorAll("tr.line").forEach(function (tr) {
+      if (tr.style.display === "none") return;
+      var p = tr.querySelector(".js-pos");
+      if (SET.isPart(tr)) { if (p) p.textContent = ""; return; }
+      pos += 1; if (p) p.textContent = pos;
+      if (tr.querySelector(".js-type").value.trim()) { n += 1; units += num(tr.querySelector(".js-qty").value); }
+    });
     var ship = shipEl ? (Math.round((num(shipEl.value)) * 100) / 100) : 0;
-    var rp = function (n) { return window.ERPCur.money(n); };
-    document.getElementById("q-sub").textContent = rp(tot);
-    document.getElementById("q-ship").textContent = rp(ship);
-    document.getElementById("q-ship-row").style.display = ship ? "" : "none";
-    document.getElementById("q-ship-row2").style.display = ship ? "" : "none";
-    document.getElementById("q-total").textContent = rp(tot + ship);
+    var gstOn = !!document.querySelector("#qd-location input[value='1']:checked");
+    var rate = num(ed.dataset.tax), taxName = ed.dataset.taxName || "GST";
+    var sub = Math.round((tot + ship) * 100) / 100, tax = gstOn ? Math.round(sub * rate + 1e-7) / 100 : 0;
+    var code = window.ERPCur.code();
+    document.getElementById("q-sub").textContent = code + " " + fmt(sub);
+    document.getElementById("q-tax-label").textContent = taxName + " " + rate + "%";
+    document.getElementById("q-tax").textContent = code + " " + fmt(tax);
+    document.getElementById("q-tax-row").style.display = gstOn ? "" : "none";
+    document.getElementById("q-total").textContent = code + " " + fmt(sub + tax);
+    var m = num(marginEl && marginEl.value);
+    document.getElementById("q-summary").innerHTML = "<b>" + n + "</b> lines · <b>" + fmtQty(units) + "</b> units · " + code +
+      (gstOn ? " + " + rate + "% " + esc(taxName) : " · no " + esc(taxName)) + " · margin <b>" + m + "%</b>";
+    document.querySelectorAll("#qd-location .qd-seg-opt").forEach(function (l) { l.classList.toggle("on", l.querySelector("input").checked); });
   }
 
   function bindRow(tr) {
@@ -119,9 +166,9 @@
       setHint(tr, it);
       close();
       if (SET.isPart(tr)) { recalc(); return; }      // komponen set: tanpa harga
-      pricer.apply(tr, it.pl || null);
+      setBase(tr, it.pl || null);
       recalc();
-      tr.querySelector(".js-price").focus();
+      tr.querySelector(".js-qty").focus();
     }
     function render() {
       if (!items.length) { list.innerHTML = '<div class="ac-empty">' + t("Tidak ada di katalog — boleh diketik bebas") + '</div>'; list.hidden = false; return; }
@@ -146,7 +193,7 @@
       if (!key || key === tr.dataset.chosen) return;
       window.ERPPrice.exact(searchUrl, inp.value, function (it) {
         if (window.ERPPrice.norm(inp.value) !== key) return;
-        if (it) choose(it); else { tr.dataset.chosen = key; setHint(tr, null); pricer.apply(tr, null); recalc(); }
+        if (it) choose(it); else { tr.dataset.chosen = key; setHint(tr, null); setBase(tr, null); recalc(); }
       });
     });
     inp.addEventListener("keydown", function (e) {
@@ -160,6 +207,12 @@
       var el = e.target.closest(".ac-item"); if (el) { e.preventDefault(); choose(items[parseInt(el.dataset.i, 10)]); }
     });
     inp.addEventListener("blur", function () { setTimeout(close, 150); });
+    // Unit price diketik → manual; dikosongkan → kembali dihitung dari price list
+    tr.querySelector(".js-price").addEventListener("input", function () {
+      if (this.value.trim() === "") delete tr.dataset.manual; else tr.dataset.manual = "1";
+      this.classList.remove("is-auto"); baseLabel(tr);
+    });
+    tr.querySelector(".js-price").addEventListener("change", function () { if (!tr.dataset.manual) { repriceRow(tr); recalc(); } });
     // STOCK diketik sendiri → tidak ditimpa label otomatis sampai barang/qty baris ini diganti
     tr.querySelector(".js-stock").addEventListener("input", function () { tr.dataset.stockManual = "1"; });
     tr.querySelector(".js-qty").addEventListener("change", function () {
@@ -183,7 +236,7 @@
     var tr = tmp.firstElementChild;
     tbody.appendChild(tr); totalForms.value = idx + 1;
     tr.querySelector(".js-uom").value = "PC";
-    bindRow(tr); pricer.init(tr);
+    bindRow(tr); repriceRow(tr);
     return tr;
   }
   document.getElementById("add-line").addEventListener("click", function (e) {
@@ -192,42 +245,15 @@
   });
   SET.bind({ tbody: tbody, add: newRow, change: recalc });
 
-  // "Franco ..." mengikuti kota pelanggan
-  var loc = document.getElementById("id_location"), price = document.getElementById("id_price_term");
-  if (loc && price) {
-    var lastLoc = loc.value.trim();
-    loc.addEventListener("input", function () {
-      var v = loc.value.trim().toUpperCase();
-      var cur = price.value;
-      if (/Franco \.\.\./.test(cur)) price.value = cur.replace("Franco ...", "Franco " + v);
-      else if (lastLoc && cur.indexOf("Franco " + lastLoc.toUpperCase()) >= 0) price.value = cur.replace("Franco " + lastLoc.toUpperCase(), "Franco " + v);
-      lastLoc = v;
-    });
-  }
-  // Nama di surat & telp/email terisi dari data pelanggan bila kosong (dari teks pilihan)
+  // Pelanggan tersimpan dipilih → isi nama, alamat, kontak
   var cust = document.getElementById("id_customer"), cname = document.getElementById("id_customer_name");
   var custInfo = JSON.parse((document.getElementById("cust-info") || {}).textContent || "{}");
   function applyCustomer() {
     var c = custInfo[cust.value] || {};
     cname.value = c.name || "";
-    [["id_phone", "phone"], ["id_email", "email"], ["id_attn", "attn"]].forEach(function (p) {
+    [["id_phone", "phone"], ["id_email", "email"], ["id_attn", "attn"], ["id_address", "address"]].forEach(function (p) {
       var el = document.getElementById(p[0]); if (el) el.value = c[p[1]] || "";
     });
-    // Syarat penawaran diingat per PT: ambil dari penawaran terakhir pelanggan ini
-    if (c.terms) {
-      Object.keys(c.terms).forEach(function (f) {
-        var el = document.getElementById("id_" + f);
-        if (el && f !== "location") el.value = c.terms[f];
-      });
-      var locEl = document.getElementById("id_location");
-      if (locEl) {
-        locEl.value = c.terms.location || "";
-        if (c.terms.location) locEl.dispatchEvent(new Event("input"));
-      }
-    }
-    // Angka hari di "Pembayaran" mengikuti termin pembayaran di data pelanggan
-    var pay = document.getElementById("id_payment_term");
-    if (pay && c.days && /\d+\s*hari/i.test(pay.value)) pay.value = pay.value.replace(/\d+(\s*hari)/i, c.days + "$1");
   }
   if (cust && cname) {
     cust.addEventListener("change", applyCustomer);
@@ -245,7 +271,62 @@
     numEl.value = numAuto.value = c ? base + "/" + c : base;
   });
 
+  // Baris tersimpan: harga sama dengan hitungan otomatis (atau kosong) = auto, selain itu = diketik manual
+  tbody.querySelectorAll("tr.line").forEach(function (tr) {
+    var inp = tr.querySelector(".js-price"), a = autoPrice(tr);
+    if (inp.value.trim() !== "" && !(a != null && Math.abs(a - num(inp.value)) < 0.006)) tr.dataset.manual = "1";
+  });
   tbody.querySelectorAll("tr.line").forEach(bindRow);
+  tbody.querySelectorAll("tr.line").forEach(repriceRow);
+  [rateEl, document.getElementById("id_usd_rate"), marginEl, discEl].forEach(function (el) {
+    if (el) el.addEventListener("input", reprice);
+  });
+  document.querySelectorAll("#qd-location input").forEach(function (r) { r.addEventListener("change", recalc); });
+  window.ERPCur.watch(reprice);
+
+  // Clear all lines / paste list
+  var clearBtn = document.getElementById("clear-lines");
+  if (clearBtn) clearBtn.addEventListener("click", function () {
+    if (!window.confirm("Clear all lines?")) return;
+    tbody.querySelectorAll("tr.line").forEach(function (tr) {
+      var del = tr.querySelector("input[name$='-DELETE']");
+      if (del) { del.checked = true; tr.style.display = "none"; } else tr.remove();
+    });
+    newRow(); recalc();
+  });
+  function emptyRow() {
+    var out = null;
+    tbody.querySelectorAll("tr.line").forEach(function (tr) {
+      if (!out && tr.style.display !== "none" && !tr.querySelector(".js-type").value.trim()) out = tr;
+    });
+    return out || newRow();
+  }
+  var pasteBtn = document.getElementById("paste-add");
+  if (pasteBtn) pasteBtn.addEventListener("click", function () {
+    var box = document.getElementById("paste-box");
+    box.value.split(/\r?\n/).forEach(function (line) {
+      var parts = line.split(/\t|;|,|\s{2,}|\s+(?=\d+(?:[.,]\d+)?\s*(?:pcs?|pc|ea|unit|nos)?\s*$)/i).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (!parts.length) return;
+      var qty = 1;
+      for (var i = 1; i < parts.length; i++) { var m = /^(\d+(?:[.,]\d+)?)\s*(?:pcs?|pc|ea|unit|nos)?$/i.exec(parts[i]); if (m) { qty = num(m[1]) || 1; break; } }
+      var tr = emptyRow(), inp = tr.querySelector(".js-type");
+      inp.value = parts[0]; tr.querySelector(".js-qty").value = qty;
+      inp.dispatchEvent(new Event("change"));
+    });
+    box.value = ""; recalc();
+  });
+
+  // Save as defaults (kurs)
+  var saveRates = document.getElementById("save-rates");
+  if (saveRates) saveRates.addEventListener("click", function () {
+    var msg = document.getElementById("save-rates-msg"), fd = new FormData();
+    fd.append("eur_rate", rateEl.value); fd.append("usd_rate", document.getElementById("id_usd_rate").value);
+    fd.append("csrfmiddlewaretoken", document.querySelector("#q-form input[name=csrfmiddlewaretoken]").value);
+    fetch(saveRates.dataset.url, { method: "POST", body: fd, credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { msg.textContent = d.ok ? "Saved" : (d.error || "Not saved"); })
+      .catch(function () { msg.textContent = "Not saved"; });
+  });
   tbody.querySelectorAll("tr.line").forEach(function (tr) {
     if (tr.querySelector(".js-stock").value.trim()) tr.dataset.stockManual = "1";   // STOCK tersimpan dihormati
     var inp = tr.querySelector(".js-type");

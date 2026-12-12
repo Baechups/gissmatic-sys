@@ -11,10 +11,11 @@ CURRENCY_CODE = "SGD"
 CURRENCY_SYMBOL = "S$"
 # Mata uang dokumen: pelanggan lokal = SGD, pelanggan overseas = EUR. Nominal dokumen disimpan dalam mata uangnya
 # sendiri; laporan gabungan dikonversi ke S$ memakai kurs dokumen (Sale.eur_rate), lihat sgd_expr().
-SGD, EUR = "SGD", "EUR"
-CURRENCY_CHOICES = [(SGD, "SGD"), (EUR, "EUR")]
-CURRENCY_SYMBOLS = {SGD: "S$", EUR: "€"}
-CURRENCY_NAMES = {SGD: ("Singapore dollar", "Singapore dollars", "cent", "cents"), EUR: ("euro", "euros", "cent", "cents")}
+SGD, EUR, USD = "SGD", "EUR", "USD"
+CURRENCY_CHOICES = [(SGD, "SGD"), (EUR, "EUR"), (USD, "USD")]
+CURRENCY_SYMBOLS = {SGD: "S$", EUR: "€", USD: "US$"}
+CURRENCY_NAMES = {SGD: ("Singapore dollar", "Singapore dollars", "cent", "cents"), EUR: ("euro", "euros", "cent", "cents"),
+                  USD: ("US dollar", "US dollars", "cent", "cents")}
 CENT = Decimal("0.01")
 QTY_STEP = Decimal("0.01")
 ZERO = Decimal("0")
@@ -42,24 +43,29 @@ def symbol(currency=None):
     return CURRENCY_SYMBOLS.get(currency or SGD, CURRENCY_SYMBOL)
 
 
-def fx(list_currency, doc_currency, eur_rate):
-    """Pengali harga dasar (mata uang price list) → mata uang dokumen. Kurs = S$ per 1 EUR.
-    EUR→SGD × kurs, SGD→EUR ÷ kurs, sama = 1."""
+def fx(list_currency, doc_currency, eur_rate, usd_rate=None):
+    """Pengali harga dasar (mata uang price list) → mata uang dokumen, lewat EUR.
+    eur_rate = S$ per 1 EUR, usd_rate = US$ per 1 EUR. Mata uang sama = 1; kurs yang dibutuhkan kosong = 0."""
     a, b = list_currency or SGD, doc_currency or SGD
     if a == b:
         return Decimal(1)
-    rate = Decimal(eur_rate or 0)
-    if a == EUR:
-        return rate
-    return (Decimal(1) / rate) if rate else ZERO
+    per_eur = {EUR: Decimal(1), SGD: Decimal(eur_rate or 0), USD: Decimal(usd_rate or 0)}
+    if not per_eur.get(a) or not per_eur.get(b):
+        return ZERO
+    return per_eur[b] / per_eur[a]
 
 
-def to_sgd(value, currency=None, eur_rate=None):
-    """Nominal dokumen → S$: dokumen EUR dikali kurs dokumennya, dokumen SGD apa adanya."""
+def sgd_rate(currency, eur_rate, usd_rate=None):
+    """S$ per 1 unit mata uang dokumen: SGD = 1, EUR = kurs EUR, USD = kurs EUR ÷ kurs USD."""
+    return fx(currency, SGD, eur_rate, usd_rate)
+
+
+def to_sgd(value, currency=None, rate=None):
+    """Nominal dokumen → S$. rate = S$ per 1 unit mata uang dokumen (Sale.sgd_rate); dokumen SGD apa adanya."""
     if value is None:
         return None
-    if currency == EUR:
-        return round_money(Decimal(value) * Decimal(eur_rate or 0))
+    if currency and currency != SGD:
+        return round_money(Decimal(value) * Decimal(rate or 0))
     return value
 
 
@@ -69,9 +75,8 @@ def sgd_expr(field, prefix=""):
     from django.db.models import Case, DecimalField, ExpressionWrapper, F, When
     out = DecimalField(max_digits=20, decimal_places=2)
     expr = field if hasattr(field, "resolve_expression") else F(field)
-    return Case(When(**{prefix + "currency": EUR},
-                     then=ExpressionWrapper(expr * F(prefix + "eur_rate"), output_field=out)),
-                default=ExpressionWrapper(expr, output_field=out), output_field=out)
+    return Case(When(**{prefix + "currency": SGD}, then=ExpressionWrapper(expr, output_field=out)),
+                default=ExpressionWrapper(expr * F(prefix + "sgd_rate"), output_field=out), output_field=out)
 
 
 def format_money(value, prefix=None, currency=None):

@@ -49,11 +49,20 @@ class TimeInput(forms.TimeInput):
 
 
 class CompanySettingForm(StyledModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if "usd_rate" in self.fields:
+            self.fields["usd_rate"].required = False
+
+    def clean_usd_rate(self):
+        """Kurs EUR → USD kosong = tetap nilai tersimpan."""
+        return self.cleaned_data.get("usd_rate") or self.instance.usd_rate
+
     class Meta:
         model = CompanySetting
         fields = ["name", "address", "phone", "email", "website", "uen", "gst_reg_no", "logo", "bank_info",
-                  "payment_notes", "letterhead_header", "letterhead_footer", "quotation_next_number",
-                  "quotation_city", "eur_rate", "price_level_step", "default_price_up", "default_price_level", "default_price_minus",
+                  "payment_notes", "letterhead_header", "letterhead_footer", "doc_badges", "quotation_next_number",
+                  "quotation_city", "eur_rate", "usd_rate", "price_level_step", "default_price_up", "default_price_level", "default_price_minus",
                   "price_factor", "price_round_to", "warranty_months",
                   "receipt_stock_cutoff"]
         widgets = {

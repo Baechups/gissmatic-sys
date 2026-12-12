@@ -35,4 +35,9 @@ def letterhead(for_pdf=False):
             out[key] = Path(path).as_uri() if path and Path(path).exists() else ""
         else:
             out[key] = static(default)
+    # Kepala dokumen gaya baru (documents/_m_top.html): logo + lencana partner + data perusahaan
+    for key, f in (("doc_logo", co.logo), ("doc_badges", co.doc_badges)):
+        ok = f and f.name and (Path(settings.MEDIA_ROOT) / f.name).exists()
+        out[key] = "" if not ok else ((Path(settings.MEDIA_ROOT) / f.name).as_uri() if for_pdf else settings.MEDIA_URL + f.name)
+    out["doc_co"] = co
     return out

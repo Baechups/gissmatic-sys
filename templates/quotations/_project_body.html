@@ -1,6 +1,6 @@
 {% load erp %}<div class="doc">
-<div class="kop{% if screen %} kop-screen{% endif %}">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
-{% if not screen %}<div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
+{% include "documents/_m_top.html" with title="QUOTATION" ref=q.number %}
+<table class="m-head"><tr><td class="m-co">{% include "documents/_m_company.html" %}</td></tr></table>
 
 <table class="qhead">
   <tr><td></td><td class="r">{{ q.city }}, {{ q.date|tgl_doc }}</td></tr>
@@ -55,5 +55,4 @@
 {% if q.closing %}<p style="text-align:justify;margin:0 0 2mm;text-indent:12mm">{{ q.closing }}</p>{% endif %}
 
 <table class="sign"><tr><td></td><td class="box">Yours faithfully,{% if q.signer_title %}<br>{{ q.signer_title }}{% endif %}<div class="space{% if q.stamp_data %} has-stamp{% endif %}">{% if q.stamp_data %}<img class="co-stamp" src="{{ q.stamp_data }}" alt="">{% endif %}{% if q.signature_data %}<img class="sig" src="{{ q.signature_data }}" alt="">{% endif %}</div>({{ q.signer_name }})</td></tr></table>
-{% if screen %}<div class="foot" style="margin-top:10mm">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
 </div>

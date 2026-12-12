@@ -92,27 +92,43 @@ window.tf = function (s) {
       try { cfg = el ? JSON.parse(el.textContent) : {}; } catch (e) { cfg = {}; }
       (cfg.eur || []).forEach(function (id) { eur[String(id)] = 1; });
     }
+    var SYM = { SGD: "S$", EUR: "€", USD: "US$" };
+    function f(v) { return parseFloat(String(v == null ? "" : v).replace(",", ".")) || 0; }
     var api = {
+      // Urutan: pilihan mata uang di form (#id_currency, penawaran) → dokumen bermata uang tetap (penjualan dari
+      // penawaran) → penawaran yang dipilih di form penjualan → jenis pelanggan → mata uang dokumen tersimpan
       code: function () {
         load();
+        var sel = document.getElementById("id_currency");
+        if (sel && sel.value) return sel.value;
+        if (cfg.fixed) return cfg.cur || "SGD";
+        var q = document.getElementById("id_quotation");
+        if (q && q.value && cfg.q && cfg.q[q.value]) return cfg.q[q.value];
         var c = document.getElementById("id_customer");
-        if (c && c.value) return eur[c.value] ? "EUR" : "SGD";
+        if (c && c.value && !sel) return eur[c.value] ? "EUR" : "SGD";
         return cfg.cur || "SGD";
       },
-      sym: function () { return api.code() === "EUR" ? "€" : "S$"; },
-      // Pengali harga dasar (mata uang price list) → mata uang dokumen
+      sym: function () { return SYM[api.code()] || "S$"; },
+      usd: function () { var u = document.getElementById("id_usd_rate"); return (u && f(u.value)) || f(cfg.usd); },
+      // Pengali harga dasar (mata uang price list) → mata uang dokumen, lewat EUR.
+      // rate = S$ per 1 EUR; kurs US$ per 1 EUR dari #id_usd_rate / dokumen.
       fx: function (listCur, rate) {
-        var d = api.code(), r = parseFloat(String(rate == null ? "" : rate).replace(",", ".")) || 0;
+        var d = api.code(), per = { EUR: 1, SGD: f(rate), USD: api.usd() };
         listCur = listCur || "SGD";
         if (listCur === d) return 1;
-        return listCur === "EUR" ? r : (r ? 1 / r : 0);
+        return per[listCur] && per[d] ? per[d] / per[listCur] : 0;
       },
       money: function (n) { return api.sym() + " " + (n).toLocaleString("en-SG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); },
-      paint: function () { document.querySelectorAll(".js-cur-sym").forEach(function (e) { e.textContent = api.sym(); }); },
-      // fn dipanggil saat pelanggan (= mata uang dokumen) berganti
+      paint: function () {
+        document.querySelectorAll(".js-cur-sym").forEach(function (e) { e.textContent = api.sym(); });
+        document.querySelectorAll(".js-cur-code").forEach(function (e) { e.textContent = api.code(); });
+      },
+      // fn dipanggil saat mata uang dokumen berganti (pelanggan / pilihan mata uang / penawaran asal)
       watch: function (fn) {
-        var c = document.getElementById("id_customer");
-        if (c) c.addEventListener("change", function () { api.paint(); if (fn) fn(); });
+        ["id_customer", "id_currency", "id_quotation"].forEach(function (id) {
+          var c = document.getElementById(id);
+          if (c) c.addEventListener("change", function () { api.paint(); if (fn) fn(); });
+        });
         api.paint();
       }
     };

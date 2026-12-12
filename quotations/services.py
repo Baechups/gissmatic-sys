@@ -99,7 +99,7 @@ def _write_lines(q, lines):
             parent=parent if is_part else None, per_set=l["per_set"] if is_part else None,
             quotation=q, position=pos, product=l.get("product"), type_code=l["type_code"][:60],
             description=l.get("description", ""), qty=qty, uom=(l.get("uom") or "PC")[:20],
-            unit_price=price, line_total=total, stock_note=(l.get("stock_note") or "")[:40],
+            unit_price=price, line_total=total, stock_note=(l.get("stock_note") or "")[:60],
             list_price=l.get("list_price"),
             list_currency=((l.get("list_currency") or "SGD") if l.get("list_price") else "")[:3],
             price_factor=l.get("price_factor"), price_level=levels.clean_level(l.get("price_level")),
@@ -113,10 +113,42 @@ def _write_lines(q, lines):
     q.save(update_fields=["subtotal", "updated_at"])
 
 
+def margin_price(base, list_currency, q, round_to=None):
+    """Harga jual per unit dari harga dasar (price list): dikonversi ke mata uang penawaran, lalu
+    ÷ (1 − margin%) — margin dihitung atas harga jual — lalu × (1 − diskon tambahan%). Dibulatkan ke sen."""
+    from core.money import fx
+    m = Decimal(q.margin_percent or 0)
+    d = Decimal(q.discount_percent or 0)
+    if m >= 100:
+        raise BusinessError("Margin harus di bawah 100%.")
+    price = Decimal(base) * fx(list_currency or "SGD", q.currency, q.eur_rate, q.usd_rate)
+    return round_money(price / (1 - m / 100) * (1 - d / 100))
+
+
+def price_lines(q, lines):
+    """Baris tanpa Unit Price → dihitung dari harga dasar (price list) + margin penawaran."""
+    from pricing import services as pricing
+    for pos, l in enumerate(lines):
+        if l.get("unit_price") is not None or l.get("per_set") not in (None, ""):
+            continue
+        base, cur = l.get("list_price"), l.get("list_currency")
+        if base is None:
+            pl = pricing.get((l.get("type_code") or "").strip())
+            if pl is not None:
+                base, cur = pl.price, pl.currency
+                l["list_price"], l["list_currency"] = base, cur
+        if base is None:
+            raise BusinessError(f"Baris {pos + 1} ({l.get('type_code') or '-'}): tidak ada di price list — isi Unit Price.")
+        l["unit_price"] = margin_price(base, cur, q)
+
+
 HEADER_FIELDS = ["date", "customer", "customer_name", "attn", "phone", "email", "location", "lamp", "subject",
                  "brand", "intro", "price_term", "payment_term", "payment_note", "delivery_term", "extra_terms",
                  "validity", "closing", "show_grand_total", "city", "signer_name", "signer_title",
                  "shipping_cost", "eur_rate", "price_factor", "price_level", "price_minus", "price_up",
+                 # commercial terms (form Quotation Desk)
+                 "currency", "usd_rate", "gst_on", "margin_percent", "discount_percent", "incoterms", "validity_days",
+                 "customer_ref", "prepared_by", "remarks", "address",
                  # penawaran project
                  "kind", "project_title", "cc", "sf_percent", "round_to", "material_price", "service_price",
                  "print_line_prices", "scope", "notes", "panels"]
@@ -154,9 +186,20 @@ def save_quotation(user, header, lines, quotation=None, sales_code="", idempoten
         maker = q.created_by or user
         q.branch_id = maker.branch_id if maker else None
     q.shipping_cost = round_money(q.shipping_cost or 0)
-    q.currency = q.customer.currency              # pelanggan lokal = SGD, overseas = EUR
-    if q.currency == "EUR" and not q.eur_rate:
-        q.eur_rate = CompanySetting.get().eur_rate
+    co = CompanySetting.get()
+    if not header.get("currency"):                # tidak dipilih di form → ikut jenis pelanggan (lokal SGD, overseas EUR)
+        q.currency = q.customer.currency
+    if "gst_on" not in header and created:
+        # tidak dipilih (bukan dari form penawaran) → bawaan pajak perusahaan; pelanggan overseas tanpa GST
+        q.gst_on = bool(co.tax_default_on) and q.customer.market != q.customer.OVERSEAS
+    q.tax_rate = co.tax_rate
+    q.discount_percent = q.discount_percent or 0
+    if q.currency != "SGD" and not q.eur_rate:
+        q.eur_rate = co.eur_rate
+    if q.currency == "USD" and not q.usd_rate:
+        q.usd_rate = co.usd_rate
+    if q.kind == Quotation.ITEM:
+        price_lines(q, lines)
     q.price_level = levels.clean_level(q.price_level)
     q.price_minus = levels.clean_minus(q.price_minus)
     q.price_up = levels.clean_up(q.price_up)
@@ -227,9 +270,6 @@ def convert_to_sale(qid, user, warehouse):
         return q.sale, [], False
     if q.kind == Quotation.PROJECT:
         raise BusinessError("Penawaran project dijadikan Transaksi Project (tombol \"Jadikan transaksi project\"), bukan penjualan biasa.")
-    if q.currency != q.customer.currency:
-        raise BusinessError(f"Penawaran ini dalam {q.currency}, tetapi jenis pelanggan sekarang memakai "
-                            f"{q.customer.currency}. Buat revisi penawaran (harga dihitung ulang) lebih dulu.")
     from inventory.models import Product
     from pricing import services as pricing
     skipped = []
@@ -262,6 +302,7 @@ def convert_to_sale(qid, user, warehouse):
     header = {"date": q.date if q.date else None, "customer": q.customer, "warehouse": warehouse,
               "customer_po": "", "notes": f"Dari penawaran {q.number}", "shipping_cost": q.shipping_cost,
               "eur_rate": q.eur_rate, "price_factor": q.price_factor, "price_level": q.price_level,
+              "currency": q.currency, "usd_rate": q.usd_rate, "tax_enabled": q.gst_on,
               "salesperson": q.created_by, "branch": q.branch,
               # nomor: usulan cabang (melanjutkan format yang diketik user), kosong = nomor otomatis
               "number": sales_services.suggest_number(getattr(q.created_by, "branch_id", None) or q.branch_id,

@@ -120,7 +120,7 @@ def create_return(user, sale_id, header, lines):
                                          "description": f"Refund retur {ret.number} — {sale.customer_name}",
                                          "category": "lain", "reference": ret.number,
                                          # buku kas dalam S$: refund penjualan EUR dicatat setara S$ (kurs penjualan)
-                                         "amount_out": to_sgd(total, sale.currency, sale.eur_rate)})
+                                         "amount_out": to_sgd(total, sale.currency, sale.sgd_rate)})
     ret.save(update_fields=["payment", "cash_entry"])
     audit.log(user, "retur.buat", ret, data={"penjualan": sale.number, "nilai": total, "penyelesaian": settlement})
     return ret

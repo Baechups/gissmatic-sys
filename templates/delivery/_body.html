@@ -1,9 +1,7 @@
 {% load erp %}<div class="doc">
 {% if d.is_void %}<div class="watermark">CANCELLED</div>{% endif %}
-<div class="kop{% if screen %} kop-screen{% endif %}">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
-{% if not screen %}<div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
-<div class="right" style="margin:1mm 0 2mm">{{ co.quotation_city }}, {{ d.date|tgl_doc }}</div>
-<div class="title">DELIVERY ORDER</div>
+{% include "documents/_m_top.html" with title="DELIVERY ORDER" ref=d.number %}
+<table class="m-head"><tr><td class="m-co">{% include "documents/_m_company.html" %}</td></tr></table>
 <table class="head-grid"><tr>
 <td style="width:50%"><table>
 <tr><td style="width:30mm">DO No.</td><td class="colon">:</td><td class="b">{{ d.number }}</td></tr>
@@ -25,5 +23,4 @@
 <td class="box">Delivered by,<div class="space"></div>( ............................ )</td>
 <td class="box">Yours faithfully,<div class="space"></div>{{ d.created_by.full_name|default:d.created_by.username|default:"" }}</td>
 </tr></table>
-{% if screen %}<div class="foot" style="margin-top:10mm">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>{% endif %}
 </div>

@@ -24,8 +24,13 @@ def doc_currency(doc=None):
     from sales.models import Customer
     ids = list(Customer.objects.filter(market=Customer.OVERSEAS).values_list("pk", flat=True))
     cur = getattr(doc, "currency", None) or "SGD"
+    from quotations.models import Quotation
+    qmap = {str(pk): c for pk, c in Quotation.objects.filter(sale__isnull=True).exclude(status=Quotation.REJECTED)
+            .values_list("pk", "currency")}
     return mark_safe('<script id="doc-cur" type="application/json">%s</script>'
-                     % json.dumps({"eur": ids, "cur": cur if cur in ("SGD", "EUR") else "SGD"}))
+                     % json.dumps({"eur": ids, "q": qmap, "cur": cur if cur in ("SGD", "EUR", "USD") else "SGD",
+                                   "fixed": bool(getattr(doc, "pk", None)) and bool(getattr(doc, "currency_fixed", False)),
+                                   "usd": float(getattr(doc, "usd_rate", None) or 0)}))
 
 
 @register.filter
@@ -36,9 +41,9 @@ def cur_symbol(currency):
 
 @register.filter
 def to_sgd(value, doc):
-    """Nominal dokumen → S$ memakai kurs dokumen (doc punya .currency & .eur_rate)."""
+    """Nominal dokumen → S$ memakai kurs dokumen (doc punya .currency & .sgd_rate)."""
     from core.money import to_sgd as conv
-    return conv(value, getattr(doc, "currency", None), getattr(doc, "eur_rate", None))
+    return conv(value, getattr(doc, "currency", None), getattr(doc, "sgd_rate", None))
 
 
 @register.filter
@@ -100,6 +105,15 @@ def tgl_doc(value):
     """Tanggal di dokumen cetak: selalu Inggris ("7 December 2026"), apa pun bahasa tampilan."""
     from core.utils import long_date
     return long_date(value)
+
+
+@register.filter
+def tgl_short(value):
+    """Tanggal pendek di dokumen cetak: selalu Inggris ("10 Dec 2026"), apa pun bahasa tampilan."""
+    if not value:
+        return ""
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    return f"{value.day:02d} {months[value.month - 1]} {value.year}"
 
 
 @register.filter

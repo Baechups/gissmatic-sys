@@ -427,6 +427,8 @@ def sale_form(request, pk=None):
         if header.is_valid() and lines.is_valid():
             h = dict(header.cleaned_data)
             src_q = h.pop("quotation", None)
+            if src_q is not None:                    # penjualan ikut mata uang penawarannya
+                h["currency"], h["usd_rate"] = src_q.currency, src_q.usd_rate
             if src_q is not None and "salesperson" not in h:
                 h["salesperson"] = src_q.created_by   # sama seperti 'Jadikan penjualan': Sales = pembuat QTT
             line_data = sets.group([(i, f.cleaned_data) for i, f in enumerate(lines.forms)
@@ -490,7 +492,8 @@ def _prefill_from_quotation(q, settings_obj):
          "price_minus": _plain_dec(q.price_minus if q.price_minus is not None else settings_obj.default_price_minus),
          "price_up": _plain_dec(q.price_up if q.price_up is not None else settings_obj.default_price_up),
          "price_factor": _plain_dec(q.price_factor if q.price_factor is not None else settings_obj.price_factor),
-         "shipping_cost": _plain_dec(q.shipping_cost or 0), "notes": f"Dari penawaran {q.number}"}
+         "shipping_cost": _plain_dec(q.shipping_cost or 0), "notes": f"Dari penawaran {q.number}",
+         "tax_enabled": q.gst_on}
     lines, skipped, kept = [], [], []
     for l in q.lines.select_related("product"):
         sku = l.product.sku if l.product else None

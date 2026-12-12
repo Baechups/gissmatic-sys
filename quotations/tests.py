@@ -60,7 +60,7 @@ class QuotationTests(Fixtures, TestCase):
         r = self.client.get(reverse("quotation_detail", args=[q.pk]))
         self.assertContains(r, "43,054,000")
         self.assertContains(r, "Ibu Titik")
-        self.assertContains(r, "kop-header")
+        self.assertContains(r, "m-top")                  # kepala dokumen: logo · lencana · QUOTATION
         r = self.client.get(reverse("quotation_pdf", args=[q.pk]))
         self.assertEqual(r.content[:4], b"%PDF")
         self.assertIn("PT. Sinar Kertas Contoh 2", r["Content-Disposition"])
@@ -89,7 +89,7 @@ class QuotationTests(Fixtures, TestCase):
         self.assertEqual(self.client.get(reverse("quotation_create")).status_code, 403)
         self.client.logout(); self.client.login(username="sales", password=PASSWORD)
         r = self.client.get(reverse("quotation_create"))
-        self.assertContains(r, "/QTT/X/")
+        self.assertContains(r, "/QTT/")              # nomor otomatis terisi di form
         data = {"token": str(uuid.uuid4()), "date": "2026-10-22", "customer": self.customer.pk, "customer_name": "",
                 "attn": "Ibu Titik", "phone": "", "email": "", "location": "PATI", "lamp": "-", "subject": "Quotation",
                 "brand": "SIEMENS", "intro": "Penawaran {brand}", "price_term": "netto", "payment_term": "", "payment_note": "",

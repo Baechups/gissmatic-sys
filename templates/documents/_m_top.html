@@ -1,0 +1,7 @@
+{# Kepala dokumen: logo | lencana partner | judul. Pakai: {% include "documents/_m_top.html" with title="QUOTATION" ref=q.number %} #}
+<div class="m-ref">{{ doc_co.name }} &nbsp;|&nbsp; {{ ref }}</div>
+<table class="m-top"><tr>
+  <td class="m-logo">{% if doc_logo %}<img src="{{ doc_logo }}" alt="{{ doc_co.name }}">{% else %}<span class="m-logo-text">{{ doc_co.name }}</span>{% endif %}</td>
+  <td class="m-badges">{% if doc_badges %}<img src="{{ doc_badges }}" alt="">{% endif %}</td>
+  <td class="m-title">{{ title }}</td>
+</tr></table>

@@ -76,8 +76,21 @@ class Quotation(models.Model):
     subtotal = models.DecimalField(max_digits=18, decimal_places=2, default=Decimal("0"))
     shipping_cost = models.DecimalField("Ongkos kirim", max_digits=18, decimal_places=2, default=Decimal("0"))
     # Mata uang penawaran (dari jenis pelanggan): lokal = SGD, overseas = EUR. Semua harga penawaran dalam mata uang ini.
-    currency = models.CharField("Mata uang", max_length=3, choices=[("SGD", "SGD"), ("EUR", "EUR")], default="SGD")
+    currency = models.CharField("Mata uang", max_length=3, choices=[("SGD", "SGD"), ("EUR", "EUR"), ("USD", "USD")],
+                                default="SGD")
     eur_rate = models.DecimalField("Kurs EUR", max_digits=12, decimal_places=4, null=True, blank=True)
+    usd_rate = models.DecimalField("Kurs EUR → USD", max_digits=12, decimal_places=4, null=True, blank=True)
+    # Commercial terms (form "Quotation Desk"): lokasi pelanggan menentukan GST; harga jual = harga dasar ÷ (1 − margin)
+    gst_on = models.BooleanField("Kenakan GST (pelanggan Singapore)", default=True)
+    tax_rate = models.DecimalField("Tarif GST (%)", max_digits=5, decimal_places=2, default=Decimal("9"))
+    margin_percent = models.DecimalField("Margin (%)", max_digits=5, decimal_places=2, null=True, blank=True)
+    discount_percent = models.DecimalField("Diskon tambahan (%)", max_digits=5, decimal_places=2, default=Decimal("0"))
+    incoterms = models.CharField("Incoterms", max_length=60, blank=True)
+    validity_days = models.PositiveSmallIntegerField("Validity (hari)", null=True, blank=True)
+    customer_ref = models.CharField("Customer reference / RFQ no.", max_length=80, blank=True)
+    prepared_by = models.CharField("Prepared by", max_length=100, blank=True)
+    remarks = models.TextField("Remarks", blank=True)
+    address = models.TextField("Alamat pelanggan di surat", blank=True)
     price_factor = models.DecimalField("Faktor pengali", max_digits=14, decimal_places=8, null=True, blank=True)
     price_level = models.PositiveSmallIntegerField("Level P", null=True, blank=True)  # 0 = faktor manual
     price_minus = models.DecimalField("Minus (%)", max_digits=5, decimal_places=2, null=True, blank=True)
@@ -101,6 +114,33 @@ class Quotation(models.Model):
     @property
     def grand_total(self):
         return self.subtotal + self.shipping_cost
+
+    @property
+    def sgd_rate(self):
+        from core.money import sgd_rate
+        return sgd_rate(self.currency, self.eur_rate, self.usd_rate)
+
+    @property
+    def tax_amount(self):
+        from core.money import round_money
+        return round_money(self.grand_total * self.tax_rate / 100) if self.gst_on else Decimal("0")
+
+    @property
+    def total_incl_tax(self):
+        return self.grand_total + self.tax_amount
+
+    @property
+    def valid_until_date(self):
+        import datetime as dt
+        return self.date + dt.timedelta(days=self.validity_days) if self.validity_days and self.date else None
+
+    @property
+    def address_lines(self):
+        return [t.strip() for t in (self.address or "").splitlines() if t.strip()]
+
+    @property
+    def remarks_list(self):
+        return [t.strip() for t in (self.remarks or "").splitlines() if t.strip()]
 
     @property
     def extra_terms_list(self):
@@ -143,7 +183,7 @@ class QuotationLine(models.Model):
     uom = models.CharField("Uom", max_length=20, default="PC")
     unit_price = models.DecimalField("@Price", max_digits=18, decimal_places=2)
     line_total = models.DecimalField(max_digits=18, decimal_places=2, default=Decimal("0"))
-    stock_note = models.CharField("Stock", max_length=40, blank=True)
+    stock_note = models.CharField("Stock / delivery", max_length=60, blank=True)
     list_price = models.DecimalField("P1", max_digits=18, decimal_places=4, null=True, blank=True)
     list_currency = models.CharField(max_length=3, blank=True)
     price_factor = models.DecimalField("Faktor", max_digits=14, decimal_places=8, null=True, blank=True)

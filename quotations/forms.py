@@ -14,7 +14,8 @@ class QuotationHeaderForm(StyledForm):
     number_auto = forms.CharField(widget=forms.HiddenInput, required=False)
     date = forms.DateField(label="Tanggal", widget=DateInput())
     customer = forms.ModelChoiceField(label="Pelanggan", queryset=Customer.objects.filter(is_active=True),
-                                      widget=forms.Select(attrs={"data-search": "Ketik nama pelanggan…"}))
+                                      widget=forms.Select(attrs={"data-search": "Load saved customer…"}),
+                                      empty_label="Load saved customer…")
     customer_name = forms.CharField(label="Nama di surat", max_length=200, required=False,
                                     help_text="Kosongkan untuk memakai nama pelanggan.")
     attn = forms.CharField(label="Attn", max_length=255, required=False)
@@ -42,6 +43,26 @@ class QuotationHeaderForm(StyledForm):
     sales_code = forms.CharField(label="Kode sales (akhiran nomor otomatis)", max_length=5, required=False)
     use_signature = forms.BooleanField(label="Bubuhkan tanda tangan", required=False)
     use_stamp = forms.BooleanField(label="Bubuhkan stempel perusahaan", required=False)
+    # ---- Commercial terms (form "Quotation Desk") ----
+    address = forms.CharField(label="Alamat", required=False, widget=forms.Textarea(attrs={
+        "rows": 3, "placeholder": "Street, building\nPostal code, country"}))
+    customer_ref = forms.CharField(label="Customer reference / RFQ no.", max_length=80, required=False)
+    gst_on = forms.TypedChoiceField(label="Lokasi pelanggan", required=False, coerce=lambda v: v == "1", empty_value=None,
+                                    choices=[("1", "Singapore · GST"), ("0", "Overseas · no GST")],
+                                    widget=forms.RadioSelect)
+    currency = forms.ChoiceField(label="Mata uang", required=False,
+                                 choices=[("", "—"), ("SGD", "SGD"), ("EUR", "EUR"), ("USD", "USD")])
+    usd_rate = forms.DecimalField(label="1 EUR → USD", max_digits=12, decimal_places=4, min_value=Decimal("0.0001"),
+                                  required=False)
+    incoterms = forms.CharField(label="Incoterms", max_length=60, required=False)
+    validity_days = forms.IntegerField(label="Validity", min_value=1, max_value=365, required=False)
+    margin_percent = forms.DecimalField(label="Margin (atas harga jual)", max_digits=5, decimal_places=2,
+                                        min_value=Decimal("0"), max_value=Decimal("99.99"), required=False)
+    discount_percent = forms.DecimalField(label="Diskon tambahan (opsional)", max_digits=5, decimal_places=2,
+                                          min_value=Decimal("0"), max_value=Decimal("100"), required=False)
+    prepared_by = forms.CharField(label="Prepared by", max_length=100, required=False)
+    remarks = forms.CharField(label="Catatan di penawaran (opsional)", required=False,
+                              widget=forms.Textarea(attrs={"rows": 3}))
     eur_rate = forms.DecimalField(label="Kurs EUR (S$)", max_digits=12, decimal_places=4, min_value=Decimal("0.0001"), required=False)
     price_factor = forms.DecimalField(label="Faktor pengali", max_digits=14, decimal_places=8, min_value=Decimal("0"),
                                       required=False, help_text="Dipakai bila level harga = Manual.")
@@ -59,6 +80,26 @@ class QuotationHeaderForm(StyledForm):
         self.fields["shipping_cost"].widget.attrs.update({"class": "input num", "step": "0.01", "id": "id_shipping_cost"})
         if editing:
             del self.fields["sales_code"]
+        for f, cls in (("usd_rate", "num"), ("margin_percent", "num js-margin"), ("discount_percent", "num js-disc"),
+                       ("validity_days", "num")):
+            self.fields[f].widget.attrs.update({"class": "input " + cls, "step": "any"})
+        self.fields["usd_rate"].widget.attrs["step"] = "0.0001"
+        self.fields["validity_days"].widget.attrs["step"] = "1"
+        self.fields["discount_percent"].widget.attrs["placeholder"] = "0"
+        self.fields["payment_term"].widget.attrs["list"] = "pay-terms"
+        self.fields["incoterms"].widget.attrs["list"] = "incoterms-list"
+        # isian surat lama: tidak ada di form baru, tetap disimpan dengan nilai bawaan
+        for f in ("subject", "brand", "intro", "city", "signer_name"):
+            self.fields[f].required = False
+
+    def clean(self):
+        d = super().clean()
+        for f in ("gst_on", "currency", "usd_rate", "margin_percent", "validity_days"):
+            if d.get(f) in (None, ""):
+                d.pop(f, None)          # tidak diisi → service memakai bawaan (jenis pelanggan / nilai tersimpan)
+        if d.get("discount_percent") is None:
+            d["discount_percent"] = Decimal("0")
+        return d
 
 
 class QuotationLineForm(StyledForm):
@@ -70,11 +111,11 @@ class QuotationLineForm(StyledForm):
     qty = forms.DecimalField(label="Qty", max_digits=14, decimal_places=2, min_value=Decimal("0.01"),
                              error_messages={"min_value": "Qty harus lebih dari 0."})
     uom = forms.CharField(label="Uom", max_length=20, initial="PC")
-    unit_price = forms.DecimalField(label="@Price", max_digits=18, decimal_places=2, min_value=Decimal("0"),
+    unit_price = forms.DecimalField(label="Unit Price", max_digits=18, decimal_places=2, min_value=Decimal("0"),
                                     required=False)
     # Barang 1 set (v1.10.56): indeks form baris set → baris ini komponen (qty = per set, harga ikut set)
     set_of = forms.IntegerField(required=False, min_value=0, widget=forms.HiddenInput(attrs={"class": "js-set-of"}))
-    stock_note = forms.CharField(label="Stock", max_length=40, required=False)
+    stock_note = forms.CharField(label="Estimated delivery time", max_length=60, required=False)
     list_price = forms.DecimalField(label="P1", max_digits=18, decimal_places=4, min_value=Decimal("0"), required=False)
     list_currency = forms.ChoiceField(choices=[("SGD", "S$"), ("EUR", "€")], required=False)
     price_factor = forms.DecimalField(label="Faktor", max_digits=14, decimal_places=8, min_value=Decimal("0"), required=False)
@@ -86,12 +127,12 @@ class QuotationLineForm(StyledForm):
         f = self.fields
         f["product"].widget = forms.HiddenInput(attrs={"class": "js-qp"})
         f["type_code"].widget.attrs.update({"class": "input js-type", "autocomplete": "off",
-                                            "placeholder": "Ketik SKU / nama barang"})
-        f["description"].widget.attrs.update({"class": "input js-desc"})
+                                            "placeholder": "Part number (MLFB)"})
+        f["description"].widget.attrs.update({"class": "input js-desc", "rows": 2, "placeholder": "Description"})
         f["qty"].widget.attrs.update({"class": "input num js-qty", "step": "0.01"})
         f["uom"].widget.attrs.update({"class": "input js-uom"})
-        f["unit_price"].widget.attrs.update({"class": "input num js-price", "step": "0.01", "placeholder": "Isi harga"})
-        f["stock_note"].widget.attrs.update({"class": "input js-stock"})
+        f["unit_price"].widget.attrs.update({"class": "input num js-price", "step": "0.01", "placeholder": "from price list"})
+        f["stock_note"].widget.attrs.update({"class": "input js-stock", "placeholder": "from stock"})
         f["list_price"].widget.attrs.update({"class": "input num js-p1", "step": "any", "placeholder": "P1"})
         f["list_currency"].widget.attrs.update({"class": "input js-cur"})
         f["price_factor"].widget.attrs.update({"class": "input js-factor num", "step": "any", "placeholder": "faktor"})
@@ -105,8 +146,7 @@ class QuotationLineForm(StyledForm):
 
     def clean(self):
         d = super().clean()
-        if self.price_required and d.get("set_of") is None and d.get("unit_price") is None and not d.get("DELETE"):
-            self.add_error("unit_price", "Harga wajib diisi.")
+        # Unit Price kosong → dihitung dari price list + margin saat disimpan (quotations.services.price_lines)
         # Bila Type cocok dengan SKU di katalog, hubungkan otomatis
         if not d.get("product") and d.get("type_code"):
             from inventory.catalog import pick
@@ -149,6 +189,8 @@ class ProjectHeaderForm(QuotationHeaderForm):
         from .project import ROUND_CHOICES
         for f in ("brand", "lamp", "show_grand_total", "shipping_cost", "price_factor"):
             self.fields.pop(f, None)
+        for f in ("subject", "intro", "city", "signer_name"):
+            self.fields[f].required = True
         self.fields["round_to"].choices = ROUND_CHOICES
         self.fields["intro"].help_text = ""
         self.fields["location"].help_text = "Dicetak di bawah nama pelanggan, mis. SINGAPORE"

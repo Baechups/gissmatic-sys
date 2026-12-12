@@ -9555,3 +9555,24 @@ msgstr "Total (S$)"
 
 msgid "TOTAL (S$)"
 msgstr "TOTAL (S$)"
+
+msgid "Margin harus di bawah 100%."
+msgstr "Margin must be below 100%."
+
+msgid "Baris {} ({}): tidak ada di price list — isi Unit Price."
+msgstr "Line {0} ({1}): not in the price list — enter a Unit Price."
+
+msgid "Kurs harus lebih dari 0."
+msgstr "Rates must be greater than 0."
+
+msgid "Kurs EUR → USD"
+msgstr "EUR → USD rate"
+
+msgid "US$ per 1 EUR; dipakai penawaran bermata uang USD."
+msgstr "US$ per 1 EUR; used by quotations in USD."
+
+msgid "Lencana partner di dokumen"
+msgstr "Partner badges on documents"
+
+msgid "Gambar lencana/sertifikat (mis. distributor resmi) di kepala dokumen cetak, di antara logo dan judul."
+msgstr "Badge/certificate image (e.g. authorised distributor) in the header of printed documents, between the logo and the title."

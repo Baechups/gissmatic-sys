@@ -1,9 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Statement {{ c.name }}</title>{% include "documents/_doc_css.html" %}</head>
 <body>{% load erp %}<div class="doc">
-<div class="kop">{% if kop_header %}<img src="{{ kop_header }}" alt="Letterhead">{% endif %}</div>
-<div class="foot">{% if kop_footer %}<img src="{{ kop_footer }}" alt="">{% endif %}</div>
-<div class="right" style="margin:1mm 0 2mm">{{ co.quotation_city }}, {{ today|tgl_doc }}</div>
-<div class="title">STATEMENT OF ACCOUNT</div>
+{% include "documents/_m_top.html" with title="STATEMENT OF ACCOUNT" ref=c.name %}
+<table class="m-head"><tr><td class="m-co">{% include "documents/_m_company.html" %}</td></tr></table>
 <table class="head-grid"><tr><td style="width:55%">To:<br><b>{{ c.letter_name|default:c.name }}</b><br>{{ c.address|linebreaksbr }}</td>
 <td><table><tr><td style="width:30mm">As at</td><td class="colon">:</td><td class="b">{{ today|tgl_doc }}</td></tr>
 <tr><td>Total outstanding</td><td>:</td><td class="b">{{ tot.total|money:c.currency }}</td></tr></table></td></tr></table>
