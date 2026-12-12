@@ -11,7 +11,7 @@ from core.exceptions import BusinessError
 from core.export import export_table
 from core.idempotency import new_token, parse_token
 from core.models import CompanySetting, Warehouse
-from core.branchscope import check_sale_branch, sales_branch_filter
+from core.branchscope import check_sale_branch, sales_branch_filter, sales_scope
 from core.permissions import can, can_delete_sales, capability_required, require, require_delete_sales
 from core.money import format_money, sgd_expr, to_decimal
 from core.utils import paginate, parse_date
@@ -460,6 +460,11 @@ def sale_form(request, pk=None):
         "header": header, "lines": lines, "sale": sale, "products_data": _product_info(_line_products(request, sale, [l.get("product") for l in l_initial if isinstance(l.get("product"), str)]),
                                       can(request.user, "pricelist.view")),
         "settings": settings_obj,
+        "desk_logo": settings_obj.logo.url if settings_obj.logo and settings_obj.logo.name else "",
+        "drafts": list(sales_scope(request.user, Sale.objects.filter(status=Sale.DRAFT, kind=Sale.ITEM))
+                       .order_by("-id").only("pk", "number", "customer_name")[:15]),
+        "recent": list(sales_scope(request.user, Sale.objects.filter(kind=Sale.ITEM).exclude(status=Sale.DRAFT))
+                       .order_by("-id").only("pk", "number", "customer_name")[:20]),
         # Ongkir per transaksi (lama) hanya tampil bila masih terisi; selebihnya ongkir diisi per barang
         "show_header_ship": bool(to_decimal(header["shipping_cost"].value())),
         # termin pembayaran DP / pelunasan (v1.10.60)

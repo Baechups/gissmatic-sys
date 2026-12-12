@@ -1,21 +1,40 @@
 {% extends "base.html" %}{% load erp static %}{% block title %}{% if sale %}Ubah draft {{ sale.number }}{% else %}Penjualan baru{% endif %}{% endblock %}
 {% block content %}{% doc_currency sale %}
-<div class="page-head"><h1>{% if sale %}Ubah draft {{ sale.number }}{% else %}Penjualan baru{% endif %}</h1><div class="actions"><a class="btn" href="{% if sale %}{% url 'sale_detail' sale.pk %}{% else %}{% url 'sale_list' %}{% endif %}">Batal</a></div></div>
-<form method="post" novalidate>{% csrf_token %}{% include "partials/form_errors.html" with form=header %}
+<div class="qd-desk">
+<div class="qd-head">
+  <div class="qd-logo">{% if desk_logo %}<img src="{{ desk_logo }}" alt="{{ settings.name }}">{% else %}<b>{{ settings.name }}</b>{% endif %}</div>
+  <div class="qd-head-text"><h1>{% if sale %}Ubah draft {{ sale.number }}{% else %}Sales Transaction{% endif %}</h1>
+    <p class="qd-sub">{{ settings.name }} · enter the order, save it as a draft, confirm it to reserve stock</p></div>
+  <div class="qd-head-right">
+    <div class="qd-status"><span class="qd-dot"></span>{% if sale %}Editing draft{% else %}New sales order{% endif %}</div>
+    <a class="qd-cancel" href="{% if sale %}{% url 'sale_detail' sale.pk %}{% else %}{% url 'sale_list' %}{% endif %}">Batal</a>
+  </div>
+</div>
+<form method="post" novalidate class="qd sd">{% csrf_token %}{% include "partials/form_errors.html" with form=header %}
 {% if lines.non_form_errors %}<div class="form-errors"><ul>{% for e in lines.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
 {{ header.token }}
-{% if header.quotation %}<div class="panel qtt-pick">{% field header.quotation %}</div>{% endif %}
-<div class="panel"><div class="form-grid">
-<div>{% field header.customer %}<small><a href="{% url 'customer_create' %}?next={{ request.path|urlencode }}">+ Pelanggan baru</a></small></div>{% field header.number %}{% field header.date %}
-{% field header.warehouse help="Stok barang ready di gudang ini langsung berkurang saat penjualan dikonfirmasi; barang indent berkurang saat surat jalan." %}{% field header.customer_po %}{% field header.customer_po_date %}{% field header.service_only %}{% if header.salesperson %}{% field header.salesperson %}{% endif %}
-<div class="callout" style="margin:0 0 .8rem">GST dan jatuh tempo diisi saat <b>membuat invoice</b>.</div>
-{% field header.notes %}</div></div>
-
-<div class="panel" id="sale-editor" data-tax-rate="{{ settings.tax_rate }}" data-search-url="{% url 'product_search' %}" data-round="{{ settings.price_round_to }}">
-<div class="panel-head"><h2>Barang</h2></div>
-{% if caps.pricelist_view %}<div class="form-grid price-calc" id="price-calc" data-step="{{ settings.price_level_step|stringformat:"s" }}">{% field header.eur_rate %}<div class="level-pick"><div>{% field header.price_up %}</div><div>{% field header.price_level %}</div><div>{% field header.price_minus %}</div></div><div id="manual-factor-box" hidden>{% field header.price_factor %}</div>{% if show_header_ship %}{% field header.shipping_cost help="Ongkir lama per transaksi — ditambahkan ke total. Sebaiknya kosongkan dan isi Ongkir / pc di tiap barang." %}{% else %}{{ header.shipping_cost.as_hidden }}{% endif %}</div>
-<p class="muted js-level-info" style="font-size:.8rem;margin-top:-.3rem"></p>
-{% else %}{% if show_header_ship %}<div class="form-grid">{% field header.shipping_cost %}</div>{% else %}{{ header.shipping_cost.as_hidden }}{% endif %}{{ header.eur_rate.as_hidden }}{{ header.price_factor.as_hidden }}{{ header.price_level.as_hidden }}{{ header.price_minus.as_hidden }}{{ header.price_up.as_hidden }}{% endif %}
+<div class="qd-grid">
+<div class="qd-main">
+<div class="panel qd-panel">
+  <div class="qd-title"><h2>Customer</h2>{% if header.quotation %}<div class="qd-load qtt-pick">{{ header.quotation }}<small class="muted">Take customer and items from a quotation</small></div>{% endif %}</div>
+  <div class="qd-row qd-2">
+    <div class="qd-f"><label for="id_customer">{{ header.customer.label }} <span class="req">*</span></label>{{ header.customer }}{% for e in header.customer.errors %}<div class="err">{{ e }}</div>{% endfor %}<small><a href="{% url 'customer_create' %}?next={{ request.path|urlencode }}">+ Pelanggan baru</a></small></div>
+    <div class="qd-row qd-2">
+      <div class="qd-f"><label for="id_customer_po">{{ header.customer_po.label }}</label>{{ header.customer_po }}{% for e in header.customer_po.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
+      <div class="qd-f"><label for="id_customer_po_date">{{ header.customer_po_date.label }}</label>{{ header.customer_po_date }}{% for e in header.customer_po_date.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
+    </div>
+  </div>
+</div>
+<div class="panel qd-panel">
+  <div class="qd-title"><h2>Order terms</h2><span class="muted qd-hint">GST dan jatuh tempo diisi saat <b>membuat invoice</b>.</span></div>
+  <div class="qd-row qd-2">
+    <div class="qd-f"><label for="id_warehouse">{{ header.warehouse.label }}</label>{{ header.warehouse }}{% for e in header.warehouse.errors %}<div class="err">{{ e }}</div>{% endfor %}<small class="muted">Stok barang ready di gudang ini langsung berkurang saat penjualan dikonfirmasi; barang indent berkurang saat surat jalan.</small></div>
+    <div class="qd-f"><label for="id_notes">{{ header.notes.label }}</label>{{ header.notes }}{% for e in header.notes.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
+  </div>
+  <label class="check-row qd-check">{{ header.service_only }} <span>{{ header.service_only.label }}</span></label>
+</div>
+<div class="panel qd-panel" id="sale-editor" data-tax-rate="{{ settings.tax_rate }}" data-search-url="{% url 'product_search' %}" data-round="{{ settings.price_round_to }}">
+<div class="qd-title"><h2>Items</h2><span class="muted qd-hint">Type a part number or name to pick from the catalogue and price list</span></div>
 {{ lines.management_form }}
 <div class="table-wrap lines-wrap"><table class="table lines-table"><thead><tr><th class="c-item">Barang</th><th class="c-qty">Qty</th><th class="c-uom">Satuan</th>{% if caps.pricelist_view %}<th class="c-p1">P1 · Harga</th>{% endif %}<th class="num c-price">Harga satuan</th><th class="num c-disc">Diskon</th><th class="num c-total">Total</th><th class="c-x"></th></tr></thead>
 <tbody>
@@ -27,9 +46,17 @@
 <td data-label="Diskon" class="disc-cell"><div class="disc-in">{{ f.discount_type }}{{ f.discount_percent }}{{ f.discount_nominal }}</div><small class="muted js-disc-hint"></small>{% for e in f.discount_percent.errors %}<div class="err" style="color:var(--danger)">{{ e }}</div>{% endfor %}{% for e in f.discount_nominal.errors %}<div class="err" style="color:var(--danger)">{{ e }}</div>{% endfor %}</td>
 <td class="num js-line-total" data-label="Total">S$ 0.00</td><td><span style="display:none">{{ f.DELETE }}</span><button class="btn btn-sm btn-danger js-remove" type="button" title="Hapus baris">✕</button></td></tr>{% endfor %}
 </tbody></table></div>
-<button class="btn" id="add-line" type="button">+ Tambah barang</button>
+<div class="qd-line-btns"><button class="btn" id="add-line" type="button">+ Tambah barang</button></div>
 <div class="indent-box" id="indent-box" hidden><div class="form-grid"><div class="field full"><label>{{ header.delivery_method.label }}</label><div class="radio-row">{% for r in header.delivery_method %}<label>{{ r.tag }} {{ r.choice_label }}</label>{% endfor %}</div><div class="help">Pesanan ini berisi barang <b>indent</b>. Barang yang belum dikirim tampil di tab <b>PO Indent</b> (menu Surat Jalan).</div></div>{% field header.indent_deadline %}</div></div>
-<div class="totals" style="margin-top:1rem">
+</div>
+<div class="panel qd-panel" id="term-panel"><div class="qd-title"><h2>Payment terms</h2><span class="muted qd-hint">DP / progress payment — kosong = normal (1 invoice, tempo TOP pelanggan)</span></div>
+<div class="term-chips" id="term-chips"><button class="term-chip" type="button" data-k="">Normal — 1 invoice</button>{% for k, p in term_presets.items %}<button class="term-chip" type="button" data-k="{{ k }}">{{ p.name }}</button>{% endfor %}</div>
+<div class="table-wrap" id="term-table" hidden><table class="table lines-table"><thead><tr><th>Termin</th><th style="width:10%" class="num">%</th><th style="width:22%">Syarat tagih</th><th style="width:11%" class="num">Tempo (hari)</th><th style="width:16%" class="num">Nilai (sebelum GST)</th><th style="width:3%"></th></tr></thead>
+<tbody id="term-lines"></tbody><tfoot><tr><td colspan="6" id="term-check"></td></tr></tfoot></table></div>
+<button class="btn btn-sm" type="button" id="term-add">+ Tambah termin</button>
+<p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Tiap termin dibuatkan invoice sendiri. <b>Sebelum kirim (CBD)</b> belum lunas → muncul peringatan saat membuat surat jalan. Tempo dihitung dari tanggal invoice.</p></div>
+<div class="panel qd-bar">
+<div class="totals sd-totals">
 <div class="row"><span>Subtotal</span><span id="t-sub">S$ 0.00</span></div>
 <div class="row"><span>Diskon</span><span id="t-disc">S$ 0.00</span></div>
 <div class="row" id="t-ship-row"><span>Ongkos kirim</span><span id="t-ship">S$ 0.00</span></div>
@@ -38,15 +65,32 @@
 <div class="row grand"><span>Total (sebelum GST)</span><span id="t-total">S$ 0.00</span></div>
 <p class="muted" style="font-size:.78rem">Perkiraan. Nilai final dihitung ulang oleh server (pembulatan ke rupiah per baris).</p></div>
 </div>
-<div class="panel" id="term-panel"><div class="panel-head"><h2>Termin pembayaran</h2><span class="muted" style="font-size:.85rem">DP / progress payment — kosong = normal (1 invoice, tempo TOP pelanggan)</span></div>
-<div class="term-chips" id="term-chips"><button class="term-chip" type="button" data-k="">Normal — 1 invoice</button>{% for k, p in term_presets.items %}<button class="term-chip" type="button" data-k="{{ k }}">{{ p.name }}</button>{% endfor %}</div>
-<div class="table-wrap" id="term-table" hidden><table class="table lines-table"><thead><tr><th>Termin</th><th style="width:10%" class="num">%</th><th style="width:22%">Syarat tagih</th><th style="width:11%" class="num">Tempo (hari)</th><th style="width:16%" class="num">Nilai (sebelum GST)</th><th style="width:3%"></th></tr></thead>
-<tbody id="term-lines"></tbody><tfoot><tr><td colspan="6" id="term-check"></td></tr></tfoot></table></div>
-<button class="btn btn-sm" type="button" id="term-add">+ Tambah termin</button>
-<p class="muted" style="font-size:.8rem;margin:.4rem 0 0">Tiap termin dibuatkan invoice sendiri. <b>Sebelum kirim (CBD)</b> belum lunas → muncul peringatan saat membuat surat jalan. Tempo dihitung dari tanggal invoice.</p></div>
-<div class="form-actions"><button class="btn" type="submit" name="action" value="save">Simpan sebagai draft</button>
-<button class="btn btn-success" type="submit" name="action" value="confirm" data-confirm-msg="1">Simpan &amp; konfirmasi pesanan</button></div>
+<div class="qd-actions"><button class="btn" type="submit" name="action" value="save">Simpan sebagai draft</button>
+<button class="btn btn-primary" type="submit" name="action" value="confirm" data-confirm-msg="1">Simpan &amp; konfirmasi pesanan</button></div>
+</div>
+<aside class="qd-side">
+{% if caps.pricelist_view %}<div class="panel qd-panel"><div class="qd-title"><h2>Pricing</h2></div>
+<div class="form-grid price-calc" id="price-calc" data-step="{{ settings.price_level_step|stringformat:"s" }}">{% field header.eur_rate %}<div class="level-pick"><div>{% field header.price_up %}</div><div>{% field header.price_level %}</div><div>{% field header.price_minus %}</div></div><div id="manual-factor-box" hidden>{% field header.price_factor %}</div>{% if show_header_ship %}{% field header.shipping_cost help="Ongkir lama per transaksi — ditambahkan ke total. Sebaiknya kosongkan dan isi Ongkir / pc di tiap barang." %}{% else %}{{ header.shipping_cost.as_hidden }}{% endif %}</div>
+<p class="muted js-level-info" style="font-size:.8rem;margin-top:-.3rem"></p>
+</div>{% else %}{% if show_header_ship %}<div class="panel qd-panel"><div class="form-grid">{% field header.shipping_cost %}</div>{% else %}{{ header.shipping_cost.as_hidden }}{% endif %}{{ header.eur_rate.as_hidden }}{{ header.price_factor.as_hidden }}{{ header.price_level.as_hidden }}{{ header.price_minus.as_hidden }}{{ header.price_up.as_hidden }}{% if show_header_ship %}</div>{% endif %}{% endif %}
+<div class="panel qd-panel">
+  <div class="qd-title"><h2>Transactions</h2><span class="qd-req-count">{{ recent|length }} recent{% if drafts %} · <b>{{ drafts|length }} draft</b>{% endif %}</span></div>
+  <select class="input" id="sd-open" aria-label="Open a transaction" onchange="if(this.value)location.href=this.value">
+    <option value="">Select a transaction…</option>
+    {% if drafts %}<optgroup label="Drafts">{% for d in drafts %}<option value="{% url 'sale_detail' d.pk %}">{{ d.number }} · {{ d.customer_name|truncatechars:26 }}</option>{% endfor %}</optgroup>{% endif %}
+    {% if recent %}<optgroup label="Recent">{% for r in recent %}<option value="{% url 'sale_detail' r.pk %}">{{ r.number }} · {{ r.customer_name|truncatechars:26 }}</option>{% endfor %}</optgroup>{% endif %}
+  </select>
+</div>
+<div class="panel qd-panel">
+  <div class="qd-title"><h2>Sales order</h2></div>
+  <div class="qd-f"><label for="id_number">{{ header.number.label }}</label>{{ header.number }}{% for e in header.number.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
+  <div class="qd-f"><label for="id_date">{{ header.date.label }} <span class="req">*</span></label>{{ header.date }}{% for e in header.date.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
+  {% if header.salesperson %}<div class="qd-f"><label for="id_salesperson">{{ header.salesperson.label }}</label>{{ header.salesperson }}</div>{% endif %}
+</div>
+</aside>
+</div>
 </form>
+</div>
 <template id="line-template"><tr class="line">
 <td class="product-cell" data-label="Barang"><div class="ac">{{ lines.empty_form.product }}{{ lines.empty_form.set_of }}<div class="ac-list" hidden></div></div><div class="js-pname product-name"></div><div class="stock-hint"></div><div class="js-free free-box" hidden><span class="badge b-info">Di luar katalog</span><div class="free-kind">{{ lines.empty_form.free_kind }}</div>{{ lines.empty_form.free_name }}</div><details class="sn-box"><summary>Serial number</summary>{{ lines.empty_form.serial_numbers }}</details><button class="btn btn-sm set-add js-set-add" type="button" title="Tambah komponen — barang dijual 1 set">+ Komponen</button></td><td data-label="Qty">{{ lines.empty_form.qty }}<div class="supply-pick">{{ lines.empty_form.supply }}</div></td><td class="js-unit muted" data-label="Satuan"></td>
 {% if caps.pricelist_view %}{% include "partials/p1_cell.html" with f=lines.empty_form %}{% else %}<td hidden>{{ lines.empty_form.price_factor.as_hidden }}{{ lines.empty_form.price_level.as_hidden }}{{ lines.empty_form.price_minus.as_hidden }}{{ lines.empty_form.price_up.as_hidden }}{{ lines.empty_form.ship_per_unit.as_hidden }}{{ lines.empty_form.list_price.as_hidden }}{{ lines.empty_form.list_currency.as_hidden }}</td>{% endif %}

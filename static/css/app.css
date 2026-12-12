@@ -1449,3 +1449,17 @@ input[type="date"].input::-webkit-date-and-time-value { text-align: left; min-he
   .qd-desk .qd-head { flex-wrap: wrap; }
   .qd-head-right { margin-left: 0; align-items: flex-start; }
 }
+/* Sales Transaction memakai tata letak Quotation Desk */
+.sd .qd-side .form-grid { grid-template-columns: 1fr; gap: 0; }
+.sd .qd-side .level-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.sd .qd-side .level-pick .field label { font-size: .74rem; }
+.sd .qd-title .qtt-pick { width: min(100%, 24rem); }
+.sd .qd-title .qtt-pick .field { margin: 0; }
+.sd .qd-f .ts-wrapper, .sd .qd-f select.input { width: 100%; }
+.sd .panel.qd-bar { justify-content: flex-end; }
+.sd .sd-totals { margin: 0 0 0 auto; min-width: 18rem; max-width: 24rem; width: 100%; }
+.sd .qd-actions { justify-content: flex-end; margin: -.2rem 0 1.25rem; }
+.sd #term-panel .term-chips { margin-bottom: .8rem; }
+.sd .qd-side .price-calc { background: none; border: 0; padding: 0; }
+.sd .qd-side .level-pick { grid-template-columns: 1fr; gap: 0; }
+.sd .qd-side .js-level-info { margin-top: .2rem !important; line-height: 1.45; }
