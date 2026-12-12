@@ -215,3 +215,19 @@ def push_sid(context):
     request = context.get("request")
     key = getattr(getattr(request, "session", None), "session_key", None) or ""
     return hashlib.sha256(("push:" + key).encode()).hexdigest()[:12] if key else ""
+
+
+@register.simple_tag
+def asset(path):
+    """URL berkas statis. Saat DEBUG ditambah ?v=<waktu ubah> agar browser tidak memakai CSS/JS lama dari cache
+    (produksi sudah memakai nama berkas ber-hash dari ManifestStaticFilesStorage)."""
+    from django.conf import settings
+    from django.contrib.staticfiles import finders
+    from django.templatetags.static import static
+    url = static(path)
+    if settings.DEBUG:
+        import os
+        found = finders.find(path)
+        if found:
+            url += "?v=%d" % int(os.path.getmtime(found))
+    return url

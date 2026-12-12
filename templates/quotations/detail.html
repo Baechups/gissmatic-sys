@@ -1,5 +1,5 @@
 {% load static erp %}<!doctype html><html lang="{{ lang|default:"id" }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ q.number }} · Penawaran</title>
-<link rel="stylesheet" href="{% static 'css/app.css' %}">{% include "documents/_doc_css.html" %}
+<link rel="stylesheet" href="{% asset 'css/app.css' %}">{% include "documents/_doc_css.html" %}
 <style>
 body { background: #e9edf2; }
 .sheet { background: #fff; width: 215mm; min-height: 330mm; margin: 1rem auto 2rem; padding: 10mm 14mm; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
@@ -35,5 +35,5 @@ body { background: #e9edf2; }
 {% if q.shipping_cost %}Ongkir lama per penawaran {{ q.currency|cur_symbol }} {{ q.shipping_cost|angka_koma }} dibagi ke harga barang di dokumen.{% endif %}</div></div>{% endif %}
 {% if q.margin_percent is not None %}<div class="msgs"><div class="msg info"><b>Internal (tidak dicetak):</b> margin {{ q.margin_percent|floatformat:-2 }}%{% if q.discount_percent %} · diskon tambahan {{ q.discount_percent|floatformat:-2 }}%{% endif %}{% if q.eur_rate %} · 1 EUR = S$ {{ q.eur_rate|kurs }}{% endif %}{% if q.currency == "USD" and q.usd_rate %} · 1 EUR = US$ {{ q.usd_rate|kurs }}{% endif %}</div></div>{% endif %}
 <div class="sheet">{% include "quotations/_body.html" %}</div>
-<script src="{% static 'js/app.js' %}"></script>
+<script src="{% asset 'js/app.js' %}"></script>
 </body></html>

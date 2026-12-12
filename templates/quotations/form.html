@@ -124,4 +124,4 @@
 <td><button class="btn-x js-remove" type="button" title="Hapus baris">✕</button></td></tr></template>
 {{ wh_codes|json_script:"wh-codes" }}{{ cust_info|json_script:"cust-info" }}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/quotation.js' %}"></script><script src="{% static 'js/contacts.js' %}"></script><script src="{% static 'js/autosave.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% asset 'js/quotation.js' %}"></script><script src="{% asset 'js/contacts.js' %}"></script><script src="{% asset 'js/autosave.js' %}"></script>{% endblock %}
