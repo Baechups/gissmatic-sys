@@ -9682,5 +9682,5 @@ msgstr "order list"
 msgid "serial number"
 msgstr "serial number"
 
-msgid "FP \"P default\" = Up/Level/Minus di samping. Pilih \"× manual\" untuk markup harga vendor / jasa (mis. × 1,2). Kolom abu-abu hanya untuk internal, tidak dicetak."
+msgid "FP \"P default\" = Up/Level/Minus di panel Default rates. Pilih \"× manual\" untuk markup harga vendor / jasa (mis. × 1,2). Kolom abu-abu hanya untuk internal, tidak dicetak."
 msgstr "FP \"P default\" = Up/Level/Minus in Default rates. Choose \"× manual\" to mark up a vendor price / service (e.g. × 1.2). Grey columns are internal only, not printed."

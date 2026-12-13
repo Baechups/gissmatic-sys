@@ -13,7 +13,8 @@
 <form method="post" novalidate id="q-form" class="qd"{% if not quo %} data-autosave-url="{% url 'quotation_autosave' %}" data-kind="project"{% endif %}>{% csrf_token %}<input type="hidden" name="autosave_id" value="{{ autosave_id }}">{% include "partials/form_errors.html" with form=header %}
 {% if lines.non_form_errors %}<div class="form-errors"><ul>{% for e in lines.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
 {{ header.token }}{{ header.new_contacts }}
-<div class="qd-grid" id="q-editor" data-search-url="{% url 'product_search' %}" data-step="{{ co.price_level_step|stringformat:"s" }}">
+<div id="q-editor" data-search-url="{% url 'product_search' %}" data-step="{{ co.price_level_step|stringformat:"s" }}">
+<div class="qd-grid">
 <div class="qd-main">
 
 <div class="panel qd-panel">
@@ -28,15 +29,35 @@
   {% field header.project_title %}
   {% field header.intro %}
 </div>
+</div>
+<aside class="qd-side">
+<div class="panel qd-panel">
+  <div class="qd-title"><h2>Quotation</h2></div>
+  {% field header.number %}{{ header.number_auto }}
+  {% field header.date %}
+  {% if header.sales_code %}{% field header.sales_code %}{% endif %}
+  {% field header.use_signature %}
+  <p class="muted" style="font-size:.8rem;margin-top:-.4rem">{% if request.user.signature_data %}Memakai tanda tangan dari <a href="{% url 'profile' %}">Profil</a>.{% else %}Anda belum mengunggah tanda tangan — <a href="{% url 'profile' %}">unggah di Profil</a>.{% endif %}</p>
+  {% if header.use_stamp %}{% field header.use_stamp %}{% endif %}
+</div>
+<div class="panel qd-panel">
+  <div class="qd-title"><h2>Default rates</h2></div>
+  <div class="price-calc proj-calc qd-side-calc">{% field header.eur_rate %}<div class="level-pick"><div>{% field header.price_up %}</div><div>{% field header.price_level %}</div><div>{% field header.price_minus %}</div></div></div>
+</aside>
+</div>
 
+<div class="qd-wide">
 {{ lines.management_form }}{{ panels.management_form }}
 {% if panels.non_form_errors %}<div class="form-errors"><ul>{% for e in panels.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
 <div class="panel qd-panel">
-  <div class="qd-title"><h2>Panels</h2><span class="muted qd-hint">FP "P default" = Up/Level/Minus di samping. Pilih "× manual" untuk markup harga vendor / jasa (mis. × 1,2). Kolom abu-abu hanya untuk internal, tidak dicetak.</span></div>
+  <div class="qd-title"><h2>Panels</h2><span class="muted qd-hint">FP "P default" = Up/Level/Minus di panel Default rates. Pilih "× manual" untuk markup harga vendor / jasa (mis. × 1,2). Kolom abu-abu hanya untuk internal, tidak dicetak.</span></div>
   <div id="panel-blocks">{% for b in blocks %}{% include "quotations/_project_panel.html" with pf=b.form mat_forms=b.mat_forms svc_forms=b.svc_forms %}{% endfor %}</div>
   <p class="panel-add"><button class="btn js-add-panel" type="button">+ Tambah panel</button> <span class="muted" style="font-size:.85rem">Untuk penawaran berisi beberapa panel: tiap panel punya material, jasa & harga sendiri, grand total di bawah.</span></p>
 </div>
+</div>
 
+<div class="qd-grid">
+<div class="qd-main">
 <div class="panel qd-panel">
   <div class="qd-title"><h2>Commercial terms</h2></div>
   <div class="form-grid">{% field header.price_term %}{% field header.delivery_term %}</div>
@@ -66,11 +87,7 @@
   <div class="qd-actions-row">{% if not quo %}<a class="btn" href="{% url 'project_create' %}">New blank request</a>{% endif %}<button class="btn btn-primary" type="submit">Simpan penawaran project</button></div>
 </div>
 </div>
-
 <aside class="qd-side">
-<div class="panel qd-panel">
-  <div class="qd-title"><h2>Default rates</h2></div>
-  <div class="price-calc proj-calc qd-side-calc">{% field header.eur_rate %}<div class="level-pick"><div>{% field header.price_up %}</div><div>{% field header.price_level %}</div><div>{% field header.price_minus %}</div></div></div>
 </div>
 <div class="panel qd-panel">
   <div class="qd-title"><h2>Requests</h2><span class="qd-req-count">{{ recent|length }} recent</span></div>
@@ -79,16 +96,8 @@
     {% for r in recent %}<option value="{% url 'project_detail' r.pk %}">{{ r.number }} · {{ r.customer_name|truncatechars:28 }}</option>{% endfor %}
   </select>
 </div>
-<div class="panel qd-panel">
-  <div class="qd-title"><h2>Quotation</h2></div>
-  {% field header.number %}{{ header.number_auto }}
-  {% field header.date %}
-  {% if header.sales_code %}{% field header.sales_code %}{% endif %}
-  {% field header.use_signature %}
-  <p class="muted" style="font-size:.8rem;margin-top:-.4rem">{% if request.user.signature_data %}Memakai tanda tangan dari <a href="{% url 'profile' %}">Profil</a>.{% else %}Anda belum mengunggah tanda tangan — <a href="{% url 'profile' %}">unggah di Profil</a>.{% endif %}</p>
-  {% if header.use_stamp %}{% field header.use_stamp %}{% endif %}
-</div>
 </aside>
+</div>
 </div>
 </form>
 </div>
